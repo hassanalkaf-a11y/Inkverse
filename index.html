@@ -849,7 +849,7 @@ if("serviceWorker" in navigator){
   function paint(){
     if(sess){
       btn.innerHTML=ICON_IN;
-      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك، وتقدر تكمل من أي جهاز تدخل منه بنفس الإيميل.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><button class="out" data-out>تسجيل الخروج</button>`;
+      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><button class="out" data-out>تسجيل الخروج</button>`;
       body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
