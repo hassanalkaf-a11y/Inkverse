@@ -35,6 +35,14 @@
   --gold:#c9a35a;--gold2:#e7cd94;--goldd:#7d6230;--goldline:rgba(201,163,90,.28);
   --display:"Amiri",serif;--ui:"IBM Plex Sans Arabic",system-ui,sans-serif;--latin:"Cormorant Garamond",serif;
 }
+#acct{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:41;background:rgba(10,10,10,.97);border:1px solid var(--goldline);border-radius:16px;padding:18px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.7);transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#acct.on{transform:none}
+#acct h5{margin:0 0 6px;font-family:var(--display);font-size:19px;color:var(--gold2);font-weight:700}
+#acct p{margin:0;font-size:14px;line-height:1.9;color:var(--ink)}
+#acct .x{position:absolute;top:8px;left:10px;background:none;border:0;color:var(--muted);font-size:22px;padding:4px 8px;cursor:pointer}
+#acct .gbtn{margin-top:12px;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+#acct .out{margin-top:12px;background:none;border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+#acctBtn .av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
 #a2hs{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;background:rgba(10,10,10,.96);border:1px solid var(--goldline);border-radius:16px;padding:16px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.7);transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #a2hs.on{transform:none}
 #a2hs h5{margin:0 0 6px;font-family:var(--display);font-size:19px;color:var(--gold2);font-weight:700}
@@ -242,7 +250,7 @@ textarea:focus,.field input:focus{outline:none;border-color:var(--gold)}
   <div class="wrap">
     <div class="top">
       <div class="brand"><img src="icon-192.png" alt=""><b>Inkverse</b></div>
-      <div style="display:flex;gap:2px"><button class="iconbtn" id="bellBtn" aria-label="تفعيل الإشعارات" style="display:none;position:relative;color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i style="position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold2)"></i></button><button class="iconbtn" id="searchBtn" aria-label="بحث"></button></div>
+      <div style="display:flex;gap:2px"><button class="iconbtn" id="acctBtn" aria-label="حسابي" style="color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg></button><button class="iconbtn" id="bellBtn" aria-label="تفعيل الإشعارات" style="display:none;position:relative;color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i style="position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold2)"></i></button><button class="iconbtn" id="searchBtn" aria-label="بحث"></button></div>
     </div>
     <div class="searchrow" id="searchRow"><input id="q" placeholder="ابحث في القصص…" autocomplete="off"></div>
     <div class="tabs" id="tabs"></div>
@@ -311,7 +319,7 @@ let view = {shelf:"all",q:"",genre:"",sort:"recent"};
 let BOOKS = [], LOADED = false;
 const books = () => BOOKS;
 const st = id => state[id] || (state[id] = {shelf:"",rating:0,progress:0,fav:false,notes:""});
-const save = () => store.set("state",state);
+const save = () => { store.set("state",state); try{ window.cloudSave && window.cloudSave(); }catch(e){} };
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash = s => [...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const errMsg = e => (e&&e.message)||(e&&e.code)||"حدث خطأ";
@@ -762,6 +770,80 @@ if("serviceWorker" in navigator){
   let lat=0; try{ lat=+localStorage.getItem(NK)||0; }catch(e){}
   if(Notification.permission==="default" && Date.now()-lat > 864e5) setTimeout(()=>{ if(Notification.permission==="default") offer(); }, standalone ? 3500 : 9000);
 })();
+</script>
+<script>document.getElementById("acctBtn").onclick=()=>{ try{ toast("تسجيل الدخول يحتاج اتصال بالإنترنت"); }catch(e){} };</script>
+<div id="acct" role="dialog" aria-label="حسابي"><button class="x" aria-label="إغلاق">×</button><div id="acctBody"></div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCkmQnueNTqvNCHi0joxX8UxUO_kTtC9ms",
+  authDomain: "inkverse-9fdc5.firebaseapp.com",
+  projectId: "inkverse-9fdc5",
+  storageBucket: "inkverse-9fdc5.firebasestorage.app",
+  messagingSenderId: "734205386653",
+  appId: "1:734205386653:web:bf298ad694370184111974"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const box = document.getElementById("acct"), body = document.getElementById("acctBody"), btn = document.getElementById("acctBtn");
+let user = null, ready = false, timer = null;
+const G = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const esc2 = s => String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const empty = s => !s || (!s.shelf && !s.rating && !s.progress && !s.fav && !(s.notes||"").trim() && !s.opened && !(s.marks&&s.marks.length) && !s.page);
+function merge(local, remote){
+  const out = {...remote};
+  for(const [id,l] of Object.entries(local||{})){
+    const r = remote[id];
+    if(!r) out[id] = l;
+    else if(empty(l)) out[id] = r;
+    else out[id] = {...r, ...l, progress: Math.max(l.progress||0, r.progress||0), opened: !!(l.opened||r.opened)};
+  }
+  return out;
+}
+async function push(){
+  if(!user || !ready) return;
+  try{ await setDoc(doc(db,"users",user.uid), { state: JSON.stringify(state), name: user.displayName||"", updated: serverTimestamp() }); }catch(e){ console.warn("sync", e); }
+}
+window.cloudSave = () => { if(!user || !ready) return; clearTimeout(timer); timer = setTimeout(push, 1200); };
+addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden" && timer){ clearTimeout(timer); push(); } });
+function paint(){
+  if(user){
+    btn.innerHTML = user.photoURL ? `<img class="av" src="${esc2(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4z"/></svg>`;
+    body.innerHTML = `<h5>أهلًا ${esc2((user.displayName||"").split(" ")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك، وتقدر تكمل من أي جهاز تدخل منه بنفس الحساب.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(user.email||"")}</p><button class="out" data-out>تسجيل الخروج</button>`;
+    body.querySelector("[data-out]").onclick = async()=>{ await push(); await signOut(auth); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
+  } else {
+    btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>`;
+    body.innerHTML = `<h5>احفظ قراءتك ✦</h5><p>سجّل دخولك عشان تنحفظ قصصك وتقييماتك وملاحظاتك ومكان وقوفك، وتكمل من أي جهاز. التسجيل اختياري.</p><button class="gbtn" data-in>${G} الدخول بحساب Google</button>`;
+    body.querySelector("[data-in]").onclick = login;
+  }
+}
+async function login(){
+  const p = new GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"});
+  try{ await signInWithPopup(auth, p); box.classList.remove("on"); }
+  catch(e){
+    const c = e && e.code || "";
+    if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){ try{ await signInWithRedirect(auth, p); }catch(e2){ try{ toast("تعذّر تسجيل الدخول"); }catch(_){} } }
+    else if(!/popup-closed|cancelled-popup/.test(c)){ try{ toast("تعذّر تسجيل الدخول"); }catch(_){} console.warn(e); }
+  }
+}
+getRedirectResult(auth).catch(()=>{});
+btn.onclick = ()=>{ paint(); box.classList.add("on"); };
+box.querySelector(".x").onclick = ()=> box.classList.remove("on");
+onAuthStateChanged(auth, async u=>{
+  user = u; ready = false; paint();
+  if(!u) return;
+  try{
+    const snap = await getDoc(doc(db,"users",u.uid));
+    let remote = {}; if(snap.exists()){ try{ remote = JSON.parse(snap.data().state||"{}"); }catch(e){} }
+    state = merge(state, remote);
+    store.set("state", state);
+    try{ render(); }catch(e){}
+    ready = true; push();
+    if(!sessionStorage.getItem("inkverse:hi")){ sessionStorage.setItem("inkverse:hi","1"); try{ toast("قراءتك متزامنة مع حسابك ✦"); }catch(e){} }
+  }catch(e){ console.warn("load", e); ready = true; }
+});
+paint();
 </script>
 </body>
 </html>
