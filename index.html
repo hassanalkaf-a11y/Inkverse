@@ -329,7 +329,7 @@ let view = {shelf:"all",q:"",genre:"",sort:"recent"};
 let BOOKS = [], LOADED = false;
 const books = () => BOOKS;
 const st = id => state[id] || (state[id] = {shelf:"",rating:0,progress:0,fav:false,notes:""});
-const needLogin = (msg) => { if(window.__user) return false; if(window.openAcct) window.openAcct(msg||"سجّل دخولك عشان تقيّم القصص وتكتب ملاحظاتك وتحفظها في رفّك."); else toast("سجّل دخولك أول"); return true; };
+const needLogin = (msg) => { if(window.__user) return false; if(window.openAcct) window.openAcct(msg||"سجّل دخولك عشان تقيّم القصص وتكتب ملاحظاتك وتحفظها في رفّك."); else { window.__wantAcct=true; toast("لحظة… جاري التحميل"); } return true; };
 const save = () => { store.set("state",state); try{ window.cloudSave && window.cloudSave(); }catch(e){} };
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash = s => [...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
@@ -786,7 +786,13 @@ if("serviceWorker" in navigator){
   if(Notification.permission==="default" && Date.now()-lat > 864e5) setTimeout(()=>{ if(Notification.permission==="default") offer(); }, standalone ? 3500 : 9000);
 })();
 </script>
-<script>document.getElementById("acctBtn").onclick=()=>{ try{ toast("تسجيل الدخول يحتاج اتصال بالإنترنت"); }catch(e){} };</script>
+<script>
+document.getElementById("acctBtn").onclick=()=>{
+  window.__wantAcct=true;
+  try{ toast(navigator.onLine===false ? "تسجيل الدخول يحتاج اتصال بالإنترنت" : "لحظة… جاري التحميل"); }catch(e){}
+  clearTimeout(window.__acctT); window.__acctT=setTimeout(()=>{ if(!window.__acctReady){ try{ toast("تعذّر التحميل، سكّر التطبيق وافتحه مرة ثانية"); }catch(e){} } },12000);
+};
+</script>
 <div id="acct" role="dialog" aria-label="حسابي"><button class="x" aria-label="إغلاق">×</button><div id="acctBody"></div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -880,6 +886,8 @@ onAuthStateChanged(auth, async u=>{
   }catch(e){ console.warn("load", e); ready = true; }
 });
 paint();
+window.__acctReady = true;
+if(window.__wantAcct){ window.__wantAcct=false; paint(); box.classList.add("on"); }
 </script>
 </body>
 </html>
