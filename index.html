@@ -454,7 +454,7 @@ function openBook(id){
      ${[["want","سأقرأها","bookmark"],["reading","أقرأها","book"],["done","أنهيتها","check"]].map(([k,l,ic])=>`<button class="btn ${s.shelf===k?"on":""}" data-shelfset="${k}">${I[ic]} ${l}</button>`).join("")}
      <button class="btn ${s.fav?"on":""}" data-fav>${s.fav?I.heartf:I.heart} المفضلة</button>
    </div></div>
-   <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"سجّل دخولك عشان تكتب ملاحظتك ✦"}">${esc(s.notes)}</textarea><div class="hint">ملاحظاتك وتقييمك يصلون للكاتب تلقائيًا مع إيميل حسابك، لتحسين القصص.</div></div>
+   <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"سجّل دخولك عشان تكتب ملاحظتك ✦"}">${esc(s.notes)}</textarea><div class="hint">ملاحظاتك وتقييمك يصلون للكاتب تلقائيًا لتحسين القصص.</div></div>
 `;
   m.dataset.id = id; delete m.dataset.edit;
   $("scrim").classList.add("on");
@@ -877,12 +877,12 @@ if("serviceWorker" in navigator){
   function paint(){
     if(sess){
       btn.innerHTML=ICON_IN;
-      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12px;margin-top:4px">الكاتب يشوف إيميلك وآخر دخول لك وتقييماتك وملاحظاتك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>تسجيل الخروج</button>`;
+      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>تسجيل الخروج</button>`;
       body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
     btn.innerHTML=ICON_OUT;
-    body.innerHTML=`<h5>حسابك ✦</h5><p>سجّل دخولك عشان تقيّم وتكتب ملاحظاتك، وتنحفظ قراءتك وتكمل من أي جهاز.</p><p style="color:var(--muted);font-size:12px;margin-top:4px">الكاتب يشوف إيميل حسابك وآخر دخول وتقييماتك وملاحظاتك.</p>
+    body.innerHTML=`<h5>حسابك ✦</h5><p>سجّل دخولك عشان تقيّم وتكتب ملاحظاتك، وتنحفظ قراءتك وتكمل من أي جهاز.</p>
       <div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">تسجيل الدخول</button><button data-m="up" class="${mode==="up"?"on":""}">حساب جديد</button></div>
       <form class="f" novalidate><input type="email" name="e" placeholder="الإيميل" autocomplete="email" inputmode="email">
       <input type="password" name="p" placeholder="كلمة السر${mode==="up"?" (٦ أحرف أو أكثر)":""}" autocomplete="${mode==="up"?"new-password":"current-password"}">
