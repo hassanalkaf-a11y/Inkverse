@@ -330,7 +330,13 @@ let BOOKS = [], LOADED = false;
 const books = () => BOOKS;
 const st = id => state[id] || (state[id] = {shelf:"",rating:0,progress:0,fav:false,notes:""});
 const needLogin = (msg) => { if(window.__user) return false; if(window.openAcct) window.openAcct(msg||"سجّل دخولك عشان تقيّم القصص وتكتب ملاحظاتك وتحفظها في رفّك."); else toast("سجّل دخولك أول"); return true; };
-const save = () => { store.set("state",state); try{ window.cloudSave && window.cloudSave(); }catch(e){} };
+let SNAP = {};
+const snapOf = s => { const {t:_t, ...rest} = s||{}; return JSON.stringify(rest); };
+const resnap = () => { SNAP = {}; for(const [id,s] of Object.entries(state)) SNAP[id] = snapOf(s); };
+resnap(); window.__resnap = resnap;
+const save = () => { const now = Date.now();
+  for(const [id,s] of Object.entries(state)){ const j = snapOf(s); if(SNAP[id] !== j){ s.t = now; SNAP[id] = j; } }
+  store.set("state",state); try{ window.cloudSave && window.cloudSave(); }catch(e){} };
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash = s => [...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const errMsg = e => (e&&e.message)||(e&&e.code)||"حدث خطأ";
@@ -811,7 +817,9 @@ if("serviceWorker" in navigator){
   const empty=s=>!s||(!s.shelf&&!s.rating&&!s.progress&&!s.fav&&!(s.notes||"").trim()&&!s.opened&&!(s.marks&&s.marks.length)&&!s.page);
   function merge(local,remote){ const out={...remote};
     for(const [id,l] of Object.entries(local||{})){ const r=remote[id];
-      if(!r) out[id]=l; else if(empty(l)) out[id]=r;
+      if(!r) out[id]=l;
+      else if((l.t||0)||(r.t||0)) out[id] = (l.t||0) > (r.t||0) ? l : r;
+      else if(empty(l)) out[id]=r;
       else out[id]={...r,...l,progress:Math.max(l.progress||0,r.progress||0),opened:!!(l.opened||r.opened)}; }
     return out; }
   async function pull(){
@@ -820,7 +828,8 @@ if("serviceWorker" in navigator){
       const r=await fetch(FS+sess.uid,{headers:{Authorization:"Bearer "+tk}});
       let remote={}; if(r.ok){ const j=await r.json(); try{ remote=JSON.parse(j.fields&&j.fields.state&&j.fields.state.stringValue||"{}"); }catch(e){} }
       else if(r.status!==404) throw new Error("pull "+r.status);
-      state=merge(state,remote); store.set("state",state); try{ render(); }catch(e){}
+      state=merge(state,remote); store.set("state",state); try{ window.__resnap(); }catch(e){} try{ render(); }catch(e){}
+      try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")&&document.activeElement&&document.activeElement.id!=="notes") openBook(m.dataset.id); }catch(e){}
       ready=true; push();
     }catch(e){ console.warn(e); ready=true; }
   }
@@ -829,8 +838,13 @@ if("serviceWorker" in navigator){
     try{ await fetch(FS+sess.uid,{method:"PATCH",keepalive:true,headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},
       body:JSON.stringify({fields:{state:{stringValue:JSON.stringify(state)},email:{stringValue:sess.email||""},updated:{timestampValue:new Date().toISOString()}}})}); }catch(e){ console.warn(e); }
   }
-  window.cloudSave=()=>{ if(!sess||!ready) return; clearTimeout(timer); timer=setTimeout(push,1200); };
-  addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&timer){ clearTimeout(timer); push(); } });
+  window.cloudSave=()=>{ if(!sess||!ready) return; clearTimeout(timer); timer=setTimeout(()=>{ timer=null; push(); },1200); };
+  let pulling=false, lastPull=0;
+  async function refresh(){ if(!sess||!ready||pulling||Date.now()-lastPull<4000) return; pulling=true; lastPull=Date.now();
+    try{ if(timer){ clearTimeout(timer); timer=null; await push(); } await pull(); }finally{ pulling=false; } }
+  addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&timer){ clearTimeout(timer); timer=null; push(); } else if(document.visibilityState==="visible") refresh(); });
+  addEventListener("focus",refresh);
+  setInterval(()=>{ if(document.visibilityState==="visible") refresh(); }, 30000);
   function setUser(){ window.__user = sess ? {uid:sess.uid} : null; paint();
     try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")) openBook(m.dataset.id); }catch(e){} }
   const ICON_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
