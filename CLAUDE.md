@@ -3,6 +3,7 @@
 A private Arabic short-story library (PWA) written by the repo owner and shared with friends.
 Live: https://hassanalkaf-a11y.github.io/Inkverse/ — GitHub Pages, branch `main`, root folder.
 Every push to `main` is the release; friends get it at the same link automatically.
+**Commit and push straight to `main`** (no PRs or feature branches) unless the owner asks otherwise — he can't merge PRs from his phone.
 
 ## Talking to the owner
 - Reply in Arabic (Gulf dialect), short and clear. He uses an iPhone; give copy-paste values in separate code blocks.
