@@ -798,7 +798,8 @@ if("serviceWorker" in navigator){
   const KEY="AIzaSyCkmQnueNTqvNCHi0joxX8UxUO_kTtC9ms", PROJ="inkverse-9fdc5";
   const ID="https://identitytoolkit.googleapis.com/v1/accounts:", FS="https://firestore.googleapis.com/v1/projects/"+PROJ+"/databases/(default)/documents/users/";
   const box=document.getElementById("acct"), body=document.getElementById("acctBody"), btn=document.getElementById("acctBtn");
-  let sess=null, ready=false, timer=null, mode="in";
+  let sess=null, ready=false, timer=null, mode="in", syncInfo="";
+  const mark=(ok,msg)=>{ const d=new Date(); syncInfo = ok ? "✓ آخر مزامنة "+d.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"}) : "⚠︎ "+msg; const el=document.getElementById("syncInfo"); if(el) el.textContent=syncInfo; };
   try{ sess=JSON.parse(localStorage.getItem("inkverse:session")||"null"); }catch(e){}
   const keep=()=>{ try{ sess?localStorage.setItem("inkverse:session",JSON.stringify(sess)):localStorage.removeItem("inkverse:session"); }catch(e){} };
   const esc2=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -827,7 +828,7 @@ if("serviceWorker" in navigator){
     try{
       const r=await fetch(FS+sess.uid,{headers:{Authorization:"Bearer "+tk}});
       let remote={}; if(r.ok){ const j=await r.json(); try{ remote=JSON.parse(j.fields&&j.fields.state&&j.fields.state.stringValue||"{}"); }catch(e){} }
-      else if(r.status!==404) throw new Error("pull "+r.status);
+      else if(r.status!==404){ mark(false,"تعذّر جلب الحساب ("+r.status+")"); throw new Error("pull "+r.status); }
       state=merge(state,remote); store.set("state",state); try{ window.__resnap(); }catch(e){} try{ render(); }catch(e){}
       try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")&&document.activeElement&&document.activeElement.id!=="notes") openBook(m.dataset.id); }catch(e){}
       ready=true; push();
@@ -835,8 +836,9 @@ if("serviceWorker" in navigator){
   }
   async function push(){
     if(!sess||!ready) return; const tk=await token(); if(!tk) return;
-    try{ await fetch(FS+sess.uid,{method:"PATCH",keepalive:true,headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},
-      body:JSON.stringify({fields:{state:{stringValue:JSON.stringify(state)},email:{stringValue:sess.email||""},updated:{timestampValue:new Date().toISOString()}}})}); }catch(e){ console.warn(e); }
+    try{ const r=await fetch(FS+sess.uid,{method:"PATCH",keepalive:true,headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},
+      body:JSON.stringify({fields:{state:{stringValue:JSON.stringify(state)},email:{stringValue:sess.email||""},updated:{timestampValue:new Date().toISOString()}}})});
+      if(r.ok) mark(true); else { let m=""; try{ m=(await r.json()).error.status||""; }catch(_){} mark(false,"تعذّر الحفظ ("+r.status+" "+m+")"); } }catch(e){ mark(false,"تعذّر الاتصال"); console.warn(e); }
   }
   window.cloudSave=()=>{ if(!sess||!ready) return; clearTimeout(timer); timer=setTimeout(()=>{ timer=null; push(); },1200); };
   let pulling=false, lastPull=0;
@@ -863,7 +865,7 @@ if("serviceWorker" in navigator){
   function paint(){
     if(sess){
       btn.innerHTML=ICON_IN;
-      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><button class="out" data-out>تسجيل الخروج</button>`;
+      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>تسجيل الخروج</button>`;
       body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
