@@ -454,7 +454,7 @@ function openBook(id){
      ${[["want","سأقرأها","bookmark"],["reading","أقرأها","book"],["done","أنهيتها","check"]].map(([k,l,ic])=>`<button class="btn ${s.shelf===k?"on":""}" data-shelfset="${k}">${I[ic]} ${l}</button>`).join("")}
      <button class="btn ${s.fav?"on":""}" data-fav>${s.fav?I.heartf:I.heart} المفضلة</button>
    </div></div>
-   <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"سجّل دخولك عشان تكتب ملاحظتك ✦"}">${esc(s.notes)}</textarea><div class="hint">ملاحظاتك وتقييمك يصلون للكاتب تلقائيًا مع نوع جهازك، لتحسين القصص.</div></div>
+   <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"سجّل دخولك عشان تكتب ملاحظتك ✦"}">${esc(s.notes)}</textarea><div class="hint">ملاحظاتك وتقييمك يصلون للكاتب تلقائيًا مع إيميل حسابك، لتحسين القصص.</div></div>
 `;
   m.dataset.id = id; delete m.dataset.edit;
   $("scrim").classList.add("on");
@@ -634,7 +634,7 @@ function sendNote(id){
   const fail = ()=>{ s.sentKey=""; save(); };
   try{
     fetch(NOTES_URL,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({"القصة":title,"التقييم":stars,"الملاحظة":note||"—","الجهاز":os+" · "+br,_subject:kind+" على «"+title+"» "+(rating?rating+"★":"")})})
+      body:JSON.stringify({"القصة":title,"التقييم":stars,"الملاحظة":note||"—","الحساب":(window.__user&&window.__user.email)||"—","الجهاز":os+" · "+br,_subject:kind+" على «"+title+"» "+(rating?rating+"★":"")})})
       .then(r=>{ if(!r.ok) fail(); }).catch(fail);
   }catch(e){ fail(); }
 }
@@ -837,8 +837,20 @@ if("serviceWorker" in navigator){
   async function push(){
     if(!sess||!ready) return; const tk=await token(); if(!tk) return;
     try{ const r=await fetch(FS+sess.uid,{method:"PATCH",keepalive:true,headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},
-      body:JSON.stringify({fields:{state:{stringValue:JSON.stringify(state)},email:{stringValue:sess.email||""},updated:{timestampValue:new Date().toISOString()}}})});
+      body:JSON.stringify({fields:summary()})});
       if(r.ok) mark(true); else { let m=""; try{ m=(await r.json()).error.status||""; }catch(_){} mark(false,"تعذّر الحفظ ("+r.status+" "+m+")"); } }catch(e){ mark(false,"تعذّر الاتصال"); console.warn(e); }
+  }
+  function devName(){ const ua=navigator.userAgent;
+    const os=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"iPad":/iPhone/.test(ua)?"iPhone":/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"Mac":"جهاز آخر";
+    const app=(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?"التطبيق":"المتصفح"; return os+" · "+app; }
+  function summary(){
+    const now=new Date().toISOString(), title=id=>{ try{ const b=books().find(x=>x.id===id); return b?b.title:id; }catch(e){ return id; } };
+    const notes={}, ratings={}, finished=[];
+    for(const [id,s] of Object.entries(state)){ const n=(s.notes||"").trim(); if(n) notes[title(id)]={stringValue:n}; if(s.rating) ratings[title(id)]={integerValue:String(s.rating)}; if(s.shelf==="done") finished.push({stringValue:title(id)}); }
+    let last=""; try{ const l=store.get("lastRead",""); if(l) last=title(l); }catch(e){}
+    return { email:{stringValue:sess.email||""}, lastSeen:{timestampValue:now}, updated:{timestampValue:now}, device:{stringValue:devName()},
+      lastStory:{stringValue:last}, notes:{mapValue:{fields:notes}}, ratings:{mapValue:{fields:ratings}}, finished:{arrayValue:{values:finished}},
+      state:{stringValue:JSON.stringify(state)} };
   }
   window.cloudSave=()=>{ if(!sess||!ready) return; clearTimeout(timer); timer=setTimeout(()=>{ timer=null; push(); },1200); };
   let pulling=false, lastPull=0;
@@ -847,7 +859,7 @@ if("serviceWorker" in navigator){
   addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&timer){ clearTimeout(timer); timer=null; push(); } else if(document.visibilityState==="visible") refresh(); });
   addEventListener("focus",refresh);
   setInterval(()=>{ if(document.visibilityState==="visible") refresh(); }, 30000);
-  function setUser(){ window.__user = sess ? {uid:sess.uid} : null; paint();
+  function setUser(){ window.__user = sess ? {uid:sess.uid, email:sess.email} : null; paint();
     try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")) openBook(m.dataset.id); }catch(e){} }
   const ICON_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
   const ICON_IN='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4z"/></svg>';
@@ -865,12 +877,12 @@ if("serviceWorker" in navigator){
   function paint(){
     if(sess){
       btn.innerHTML=ICON_IN;
-      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>تسجيل الخروج</button>`;
+      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12px;margin-top:4px">الكاتب يشوف إيميلك وآخر دخول لك وتقييماتك وملاحظاتك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>تسجيل الخروج</button>`;
       body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
     btn.innerHTML=ICON_OUT;
-    body.innerHTML=`<h5>حسابك ✦</h5><p>سجّل دخولك عشان تقيّم وتكتب ملاحظاتك، وتنحفظ قراءتك وتكمل من أي جهاز.</p>
+    body.innerHTML=`<h5>حسابك ✦</h5><p>سجّل دخولك عشان تقيّم وتكتب ملاحظاتك، وتنحفظ قراءتك وتكمل من أي جهاز.</p><p style="color:var(--muted);font-size:12px;margin-top:4px">الكاتب يشوف إيميل حسابك وآخر دخول وتقييماتك وملاحظاتك.</p>
       <div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">تسجيل الدخول</button><button data-m="up" class="${mode==="up"?"on":""}">حساب جديد</button></div>
       <form class="f" novalidate><input type="email" name="e" placeholder="الإيميل" autocomplete="email" inputmode="email">
       <input type="password" name="p" placeholder="كلمة السر${mode==="up"?" (٦ أحرف أو أكثر)":""}" autocomplete="${mode==="up"?"new-password":"current-password"}">
