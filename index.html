@@ -688,6 +688,10 @@ let rsz; window.addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(
     BOOKS = (await res.json()).map((b,i,a)=>({...b,fileId:b.file||null,fileType:b.file&&/\.txt$/i.test(b.file)?"txt":"pdf",createdAt:a.length-i}));
   }catch(e){ BOOKS = FALLBACK.map((b,i,a)=>({...b,createdAt:a.length-i})); }
   LOADED = true; render();
+  try{
+    const sp=new URLSearchParams(location.search), sid=sp.get("story");
+    if(sid && BOOKS.find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
+  }catch(e){}
 })();
 if("serviceWorker" in navigator){
   // an update never interrupts reading: refresh only when no story is open, otherwise wait until it is closed
@@ -735,6 +739,7 @@ if("serviceWorker" in navigator){
       + "<br><span style=\"color:var(--muted);font-size:12.5px\">فاتحه من الواتساب؟ اضغط أيقونة البوصلة أو «فتح في Safari».</span>";
   };
   if(ios && !standalone){
+    window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent="لا تفوّتك قصة ✦"; box.classList.add("on"); };
     iosMsg();
     if(fresh) setTimeout(()=>box.classList.add("on"),5500);
     bell.style.display="grid";
@@ -745,6 +750,7 @@ if("serviceWorker" in navigator){
   if(webview){
     const intent="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
     msg.innerHTML="أنت فاتحه من داخل تطبيق ثاني، والإشعارات والتثبيت ما يشتغلون هنا. افتحه في <b>Chrome</b> عشان يوصلك كل جديد.<br><a class=\"go\" style=\"display:inline-block;text-decoration:none\" href=\""+intent+"\">افتح في Chrome</a>";
+    window.offerNotif=()=>box.classList.add("on");
     setTimeout(()=>box.classList.add("on"),4500);
     bell.style.display="grid";
     bell.onclick=()=>box.classList.add("on");
@@ -786,6 +792,7 @@ if("serviceWorker" in navigator){
     box.querySelector("[data-later]").onclick=later; box.querySelector(".x").onclick=later;
   };
   refresh();
+  window.offerNotif=()=>{ if(Notification.permission==="default") offer(); else if(Notification.permission==="denied") deniedCard(); };
   bell.onclick=()=> Notification.permission==="denied" ? deniedCard() : offer();
   if(Notification.permission==="granted"){ register(); return; }
   let lat=0; try{ lat=+localStorage.getItem(NK)||0; }catch(e){}
@@ -859,7 +866,9 @@ if("serviceWorker" in navigator){
   addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&timer){ clearTimeout(timer); timer=null; push(); } else if(document.visibilityState==="visible") refresh(); });
   addEventListener("focus",refresh);
   setInterval(()=>{ if(document.visibilityState==="visible") refresh(); }, 30000);
-  function setUser(){ window.__user = sess ? {uid:sess.uid, email:sess.email} : null; paint();
+  function linkPush(){ const em=sess&&sess.email; window.OneSignalDeferred=window.OneSignalDeferred||[];
+    OneSignalDeferred.push(async OS=>{ try{ if(em){ if(OS.User.externalId!==em) await OS.login(em); OS.User.addTag("email",em); } else if(OS.User.externalId) await OS.logout(); }catch(e){} }); }
+  function setUser(){ linkPush(); window.__user = sess ? {uid:sess.uid, email:sess.email} : null; paint();
     try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")) openBook(m.dataset.id); }catch(e){} }
   const ICON_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
   const ICON_IN='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4z"/></svg>';
@@ -900,6 +909,7 @@ if("serviceWorker" in navigator){
         keep(); ready=false; setUser(); box.classList.remove("on");
         try{ toast(mode==="up"?"تم إنشاء حسابك ✦":"أهلًا بعودتك ✦"); }catch(e){}
         pull();
+        setTimeout(()=>{ try{ if(!("Notification" in window) || Notification.permission!=="granted") window.offerNotif && window.offerNotif(); }catch(e){} }, 1600);
       }catch(e){ err.textContent=arErr(e); go.disabled=false; }
     };
     const rs=body.querySelector("[data-reset]");
