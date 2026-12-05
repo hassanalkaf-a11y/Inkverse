@@ -741,7 +741,7 @@ if("serviceWorker" in navigator){
   if(ios && !standalone){
     window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent="لا تفوّتك قصة ✦"; box.classList.add("on"); };
     iosMsg();
-    if(fresh) setTimeout(()=>box.classList.add("on"),5500);
+    if(fresh) setTimeout(()=>{ if(window.__user) box.classList.add("on"); },5500);
     bell.style.display="grid";
     bell.onclick=()=>{ iosMsg(); box.classList.add("on"); };
     return;
@@ -751,7 +751,7 @@ if("serviceWorker" in navigator){
     const intent="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
     msg.innerHTML="أنت فاتحه من داخل تطبيق ثاني، والإشعارات والتثبيت ما يشتغلون هنا. افتحه في <b>Chrome</b> عشان يوصلك كل جديد.<br><a class=\"go\" style=\"display:inline-block;text-decoration:none\" href=\""+intent+"\">افتح في Chrome</a>";
     window.offerNotif=()=>box.classList.add("on");
-    setTimeout(()=>box.classList.add("on"),4500);
+    setTimeout(()=>{ if(window.__user) box.classList.add("on"); },4500);
     bell.style.display="grid";
     bell.onclick=()=>box.classList.add("on");
     return;
@@ -761,7 +761,7 @@ if("serviceWorker" in navigator){
       e.preventDefault();
       msg.innerHTML="ثبّته على جوالك عشان يفتح معك كتطبيق ويوصلك كل جديد.<br><button class=\"go\">تثبيت</button>";
       box.querySelector(".go").onclick=()=>{ hide(); e.prompt(); };
-      if(fresh) setTimeout(()=>box.classList.add("on"),5500);
+      if(fresh) setTimeout(()=>{ if(window.__user) box.classList.add("on"); },5500);
     });
   }
   // ---- notifications: native permission (needs a tap on iPhone), then OneSignal registers the device ----
@@ -796,7 +796,7 @@ if("serviceWorker" in navigator){
   bell.onclick=()=> Notification.permission==="denied" ? deniedCard() : offer();
   if(Notification.permission==="granted"){ register(); return; }
   let lat=0; try{ lat=+localStorage.getItem(NK)||0; }catch(e){}
-  if(Notification.permission==="default" && Date.now()-lat > 864e5) setTimeout(()=>{ if(Notification.permission==="default") offer(); }, standalone ? 3500 : 9000);
+  if(Notification.permission==="default" && Date.now()-lat > 864e5) setTimeout(()=>{ if(Notification.permission==="default" && window.__user) offer(); }, standalone ? 3500 : 9000);
 })();
 </script>
 <div id="acct" role="dialog" aria-label="حسابي"><button class="x" aria-label="إغلاق">×</button><div id="acctBody"></div></div>
@@ -906,7 +906,7 @@ if("serviceWorker" in navigator){
       try{
         const j=await api(mode==="up"?"signUp":"signInWithPassword",{email:em,password:pw,returnSecureToken:true});
         sess={uid:j.localId,email:j.email||em,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};
-        keep(); ready=false; setUser(); box.classList.remove("on");
+        keep(); ready=false; setUser(); box.classList.remove("on"); try{ localStorage.setItem("inkverse:hadAcct","1"); }catch(e){}
         try{ toast(mode==="up"?"تم إنشاء حسابك ✦":"أهلًا بعودتك ✦"); }catch(e){}
         pull();
         setTimeout(()=>{ try{ if(!("Notification" in window) || Notification.permission!=="granted") window.offerNotif && window.offerNotif(); }catch(e){} }, 1600);
@@ -921,6 +921,16 @@ if("serviceWorker" in navigator){
   box.querySelector(".x").onclick=()=>box.classList.remove("on");
   setUser();
   if(sess) pull();
+  try{ if(sess) localStorage.setItem("inkverse:hadAcct","1"); }catch(e){}
+  let asked=false; try{ asked=!!sessionStorage.getItem("inkverse:askedAcct"); }catch(e){}
+  if(!sess && !asked) setTimeout(()=>{
+    const rd=document.querySelector(".reader");
+    if(sess || box.classList.contains("on") || (rd && rd.classList.contains("on"))) return;
+    try{ sessionStorage.setItem("inkverse:askedAcct","1"); }catch(e){}
+    let had=false; try{ had=!!localStorage.getItem("inkverse:hadAcct"); }catch(e){}
+    mode = had ? "in" : "up";
+    window.openAcct("سجّل حسابك عشان تنحفظ قراءتك، وتقيّم القصص وتكتب ملاحظاتك.");
+  }, 4600);
 })();
 </script>
 </body>
