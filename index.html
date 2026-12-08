@@ -292,6 +292,13 @@ main.wrap{padding-bottom:120px}
 #acct{bottom:calc(96px + env(safe-area-inset-bottom))!important}
 .toast{bottom:calc(100px + env(safe-area-inset-bottom))!important}
 .toast{opacity:0;transition:transform .25s,opacity .25s!important}.toast.on{opacity:1}
+#feat .feat{display:flex;gap:18px;align-items:center;padding:16px;margin:0 0 30px;border-radius:30px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.45);cursor:pointer}
+#feat .feat:hover{transform:none}
+#feat .fimg{width:132px;flex:none;--tf:18px}
+#feat .finfo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+#feat .newb2{font-size:12px;color:#1a1307;background:linear-gradient(180deg,#dcbb78,#c09a52);padding:4px 11px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,250,230,.7)}
+#feat .ft{font-family:var(--display);font-size:30px;font-weight:700;color:#f3ead7;line-height:1.25}
+#feat .cover .badge,#feat .cover .ca{display:none}
 </style>
 </head>
 <body>
@@ -327,6 +334,7 @@ main.wrap{padding-bottom:120px}
       </select>
     </div>
   </div>
+  <div id="feat"></div>
   <div class="grid" id="grid"></div>
 </main>
 
@@ -463,7 +471,9 @@ function render(){
      <div class="p">${ls.page?`صفحة ${ls.page}${lb.pages?` من ${lb.pages}`:""} · `:""}${ls.progress||0}%</div><div class="bar2"><i style="width:${ls.progress||0}%"></i></div></div>
      <button class="btn primary go">${I.book} تابع</button></div>` : "";
 
-  const list = filtered(), grid = $("grid");
+  const fb = !view.q && all.find(b=>b.new);
+  $("feat").innerHTML = fb ? `<div class="feat card" data-id="${esc(fb.id)}"><div class="fimg">${coverHTML(fb)}</div><div class="finfo"><span class="newb2">قصة جديدة</span><div class="ft" dir="auto">${esc(fb.title)}</div><button class="btn primary big" data-feat-read="${esc(fb.id)}">${I.book} اقرأ</button></div></div>` : "";
+  const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
   const W = grid.clientWidth || 360, mobile = W < 560;
   const gap = mobile?14:22;
   const n = Math.max(3, Math.floor((W+gap)/((mobile?96:128)+gap)));
@@ -692,6 +702,7 @@ $("q").oninput = e=>{view.q=e.target.value;render()};
 $("genre").onchange = e=>{view.genre=e.target.value;render()};
 $("sort").onchange = e=>{view.sort=e.target.value;render()};
 $("grid").onclick = e=>{const c=e.target.closest(".card");if(c)openBook(c.dataset.id)};
+$("feat").onclick = e=>{const r=e.target.closest("[data-feat-read]");if(r){e.stopPropagation();openReader(r.dataset.featRead);return}const c=e.target.closest(".card");if(c)openBook(c.dataset.id)};
 $("cont").onclick = e=>{const c=e.target.closest("[data-cont]");if(c)openReader(c.dataset.cont)};
 $("scrim").onclick = e=>{ if(e.target.id==="scrim") closeModal(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
