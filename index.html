@@ -320,12 +320,20 @@ main.wrap{padding-bottom:120px}
 .reader.txt .rfade{display:block;position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none;z-index:2;background:linear-gradient(to bottom,rgba(0,0,0,0),#000 78%);transition:opacity .35s}
 .reader.txt #rZoomIn,.reader.txt #rZoomOut,.reader.txt #rMark,.reader.txt #rMarks{display:none}
 .reader.txt .rtext{padding-bottom:190px}
-.rdrow{display:flex;gap:10px}
-.rcap{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;grid-auto-flow:column;align-items:baseline;justify-content:center;color:#fff;cursor:pointer;border:1px solid transparent;background-image:linear-gradient(rgba(16,15,13,.88),rgba(16,15,13,.88)),linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.45));background-origin:border-box;background-clip:padding-box,border-box;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 10px 26px rgba(0,0,0,.5)}
-.rcap svg{align-self:center}
+.rdrow{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid transparent;background-image:linear-gradient(rgba(16,15,13,.82),rgba(16,15,13,.82)),linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.42));background-origin:border-box;background-clip:padding-box,border-box;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.rcap{width:44px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;background:none;border:0;cursor:pointer;transition:background .2s}
+.rcap svg{align-self:center}.rcap:active,.rcap.on{background:rgba(255,255,255,.14)}
+.rsep{width:1px;height:20px;background:rgba(255,255,255,.18)}
+.rfpop{display:flex;align-items:center;gap:10px;padding:8px 14px;margin-bottom:8px;border-radius:999px;border:1px solid transparent;background-image:linear-gradient(rgba(16,15,13,.86),rgba(16,15,13,.86)),linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.42));background-origin:border-box;background-clip:padding-box,border-box;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 28px rgba(0,0,0,.5);color:#fff;direction:ltr;opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.rfpop.on{opacity:1;transform:none;pointer-events:auto}
+.rfb{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+#rFval{min-width:24px;text-align:center;font:600 15px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f3e2b8}
+#rFrange{-webkit-appearance:none;appearance:none;width:150px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e6cf9a var(--p,38%),rgba(255,255,255,.22) var(--p,38%));outline:none;margin:0}
+#rFrange::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer}
+#rFrange::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .rhide{width:44px;height:30px;background:none;border:0;color:rgba(255,255,255,.7);cursor:pointer;display:grid;place-items:center;transition:transform .35s}
 .rdrow{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
-.reader.dockoff .rdrow{transform:translateY(40px) scale(.9);opacity:0;pointer-events:none}
+.reader.dockoff .rdrow,.reader.dockoff .rfpop{transform:translateY(40px) scale(.9);opacity:0;pointer-events:none}
 .reader.dockoff .rhide{transform:rotate(180deg)}
 .reader.dockoff .rfade{opacity:.35}
 /* paper mode */
@@ -339,7 +347,7 @@ main.wrap{padding-bottom:120px}
 .reader.light .rbar .rbtn{color:#2a2219!important;background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.12)!important}
 .reader.light .rprog{background:#e2d7c3}
 .reader.light .rfade{background:linear-gradient(to bottom,rgba(241,235,223,0),#f1ebdf 78%)}
-.reader.light .rcap{background-image:linear-gradient(#141210,#141210),linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.05))}
+.reader.light .rdrow,.reader.light .rfpop{background-image:linear-gradient(#141210,#141210),linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.05))}
 .reader.light .rhide{color:#2a2219}
 </style>
 </head>
@@ -397,9 +405,16 @@ main.wrap{padding-bottom:120px}
   <div class="rstage" id="rStage"></div>
   <div class="rfade"></div>
   <div class="rdock" id="rDock">
-    <div class="rdrow">
-      <button class="rcap" id="rTheme" aria-label="الإضاءة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
-      <button class="rcap" id="rFont" aria-label="حجم الخط" dir="ltr"><span style="font:600 19px/1 Georgia,serif">T</span><span style="font:600 13px/1 Georgia,serif;margin-inline-start:1px">T</span></button>
+    <div class="rfpop" id="rFpop" role="dialog" aria-label="حجم الخط">
+      <button class="rfb" id="rFdec" aria-label="أصغر" dir="ltr"><span style="font:600 13px/1 Georgia,serif">A</span></button>
+      <input type="range" id="rFrange" min="7" max="20" step="1" value="12" aria-label="حجم الخط">
+      <button class="rfb" id="rFinc" aria-label="أكبر" dir="ltr"><span style="font:600 20px/1 Georgia,serif">A</span></button>
+      <output id="rFval">12</output>
+    </div>
+    <div class="rdrow" id="rPill">
+      <button class="rcap" id="rTheme" aria-label="الإضاءة"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+      <i class="rsep"></i>
+      <button class="rcap" id="rFont" aria-label="حجم الخط" dir="ltr"><span style="font:600 17px/1 Georgia,serif">T</span><span style="font:600 12px/1 Georgia,serif;margin-inline-start:1px">T</span></button>
     </div>
     <button class="rhide" id="rHide" aria-label="إخفاء الأدوات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
@@ -692,12 +707,18 @@ $("rNext").onclick=()=>go(R.page+1);
 $("rNum").onchange=e=>go(+e.target.value||1);
 const txtSize = d => { const t=$("rText"); if(t) t.style.fontSize=Math.min(34,Math.max(14,parseFloat(getComputedStyle(t).fontSize)+d))+"px"; };
 
-const FS=[18,21,24,28];
+const fsN = () => Math.min(20,Math.max(7, +store.get("rFsN",12)||12));
 function applyRead(){ const r=$("reader"); r.classList.toggle("light", store.get("rLight",false)); r.classList.toggle("dockoff", store.get("rDockOff",false));
-  const t=$("rText"); if(t) t.style.fontSize=FS[store.get("rFs",1)%FS.length]+"px"; }
+  const n=fsN(), t=$("rText"); if(t) t.style.fontSize=(n*1.75)+"px";
+  $("rFrange").value=n; $("rFval").textContent=n; $("rFrange").style.setProperty("--p",((n-7)/13*100)+"%"); }
+const setFs = n => { store.set("rFsN", Math.min(20,Math.max(7,n))); applyRead(); };
 $("rTheme").onclick=()=>{ store.set("rLight",!store.get("rLight",false)); applyRead(); };
-$("rFont").onclick=()=>{ store.set("rFs",(store.get("rFs",1)+1)%FS.length); applyRead(); };
-$("rHide").onclick=()=>{ store.set("rDockOff",!store.get("rDockOff",false)); applyRead(); };
+$("rFont").onclick=e=>{ e.stopPropagation(); const on=!$("rFpop").classList.contains("on"); $("rFpop").classList.toggle("on",on); $("rFont").classList.toggle("on",on); };
+$("rFrange").oninput=e=>setFs(+e.target.value);
+$("rFdec").onclick=()=>setFs(fsN()-1); $("rFinc").onclick=()=>setFs(fsN()+1);
+$("rStage").addEventListener("pointerdown",()=>{ $("rFpop").classList.remove("on"); $("rFont").classList.remove("on"); });
+$("rHide").onclick=()=>{ $("rFpop").classList.remove("on"); $("rFont").classList.remove("on"); store.set("rDockOff",!store.get("rDockOff",false)); applyRead(); };
+applyRead();
 $("rZoomIn").onclick=()=>{ if(R.type==="txt") txtSize(2); else if(R.pdf) rezoom(Math.min(R.zoom+.25,3)); };
 $("rZoomOut").onclick=()=>{ if(R.type==="txt") txtSize(-2); else if(R.pdf) rezoom(Math.max(R.zoom-.25,.5)); };
 $("rClose").onclick=()=>{ $("reader").classList.remove("on"); R.pdf=null; $("rStage").onscroll=null; save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
