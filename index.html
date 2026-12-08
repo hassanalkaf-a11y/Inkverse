@@ -290,7 +290,7 @@ main.wrap{padding-bottom:120px}
 #a2hs{background:rgba(24,22,19,.62)!important;-webkit-backdrop-filter:blur(34px) saturate(170%);backdrop-filter:blur(34px) saturate(170%);border:.5px solid rgba(255,255,255,.16)!important;border-radius:32px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 50px rgba(0,0,0,.6)!important;bottom:calc(96px + env(safe-area-inset-bottom))!important}
 #a2hs .go{border-radius:999px!important;background:linear-gradient(180deg,#dcbb78,#c09a52)!important;box-shadow:inset 0 1px 0 rgba(255,250,230,.7)}
 #acct{bottom:calc(96px + env(safe-area-inset-bottom))!important}
-#a2hs:not(.on),#acct:not(.on){transform:translateY(calc(100% + 200px))!important;visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+#a2hs:not(.on),#acct:not(.on){display:none!important}
 #a2hs.on,#acct.on{visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .toast{bottom:calc(100px + env(safe-area-inset-bottom))!important}
 .toast{opacity:0;transition:transform .25s,opacity .25s!important}.toast.on{opacity:1}
@@ -298,6 +298,8 @@ main.wrap{padding-bottom:120px}
 #feat .feat:hover{transform:none}
 #feat .fimg{width:132px;flex:none;--tf:18px}
 #feat .finfo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+#feat .feat{position:relative}
+#feat .newc{position:absolute;top:14px;left:16px;font:700 11px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:1.5px;color:#1a1307;background:linear-gradient(180deg,#dcbb78,#c09a52);padding:6px 10px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,250,230,.7),0 4px 12px rgba(0,0,0,.4)}
 #feat .newb2{font-size:12px;color:#1a1307;background:linear-gradient(180deg,#dcbb78,#c09a52);padding:4px 11px;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,250,230,.7)}
 #feat .ft{font-family:var(--display);font-size:30px;font-weight:700;color:#f3ead7;line-height:1.25}
 #feat .cover .badge,#feat .cover .ca{display:none}
@@ -474,7 +476,7 @@ function render(){
      <button class="btn primary go">${I.book} تابع</button></div>` : "";
 
   const fb = !view.q && all.find(b=>b.new);
-  $("feat").innerHTML = fb ? `<div class="feat card" data-id="${esc(fb.id)}"><div class="fimg">${coverHTML(fb)}</div><div class="finfo"><span class="newb2">قصة جديدة</span><div class="ft" dir="auto">${esc(fb.title)}</div><button class="btn primary big" data-feat-read="${esc(fb.id)}">${I.book} اقرأ</button></div></div>` : "";
+  $("feat").innerHTML = fb ? `<div class="feat card" data-id="${esc(fb.id)}"><div class="fimg">${coverHTML(fb)}</div><span class="newc">NEW</span><div class="finfo"><div class="ft" dir="auto">${esc(fb.title)}</div><button class="btn primary big" data-feat-read="${esc(fb.id)}">${I.book} اقرأ</button></div></div>` : "";
   const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
   const W = grid.clientWidth || 360, mobile = W < 560;
   const gap = mobile?14:22;
