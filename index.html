@@ -293,7 +293,7 @@ main.wrap{padding-bottom:120px}
 #a2hs:not(.on),#acct:not(.on){display:none!important}
 #a2hs.on,#acct.on{visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .toast{bottom:calc(100px + env(safe-area-inset-bottom))!important}
-.toast{opacity:0;transition:transform .25s,opacity .25s!important}.toast.on{opacity:1}
+.toast{opacity:0;pointer-events:none;transition:transform .25s,opacity .25s!important}.toast.on{opacity:1}
 #feat .feat{display:flex;gap:18px;align-items:center;padding:16px;margin:0 0 30px;border-radius:30px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.45);cursor:pointer}
 #feat .feat:hover{transform:none}
 #feat .fimg{width:132px;flex:none;--tf:18px}
@@ -313,6 +313,34 @@ main.wrap{padding-bottom:120px}
 .modal .btn.primary.big{padding:10px 20px!important;font-size:15px!important}
 #feat .newc{font-size:9.5px!important;padding:5px 9px!important;letter-spacing:1.5px!important;top:12px!important;left:14px!important}
 #feat .newc{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0!important;top:18px!important;left:22px!important;font-size:11px!important;letter-spacing:2.5px!important;color:#e6cf9a!important}
+
+/* reader dock (txt) */
+.reader .rdock,.reader .rfade{display:none}
+.reader.txt .rdock{display:flex;flex-direction:column;align-items:center;gap:4px;position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.reader.txt .rfade{display:block;position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none;z-index:2;background:linear-gradient(to bottom,rgba(0,0,0,0),#000 78%);transition:opacity .35s}
+.reader.txt #rZoomIn,.reader.txt #rZoomOut,.reader.txt #rMark,.reader.txt #rMarks{display:none}
+.reader.txt .rtext{padding-bottom:190px}
+.rdrow{display:flex;gap:10px}
+.rcap{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;grid-auto-flow:column;align-items:baseline;justify-content:center;color:#fff;cursor:pointer;border:1px solid transparent;background-image:linear-gradient(rgba(16,15,13,.88),rgba(16,15,13,.88)),linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.45));background-origin:border-box;background-clip:padding-box,border-box;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.rcap svg{align-self:center}
+.rhide{width:44px;height:30px;background:none;border:0;color:rgba(255,255,255,.7);cursor:pointer;display:grid;place-items:center;transition:transform .35s}
+.rdrow{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.reader.dockoff .rdrow{transform:translateY(40px) scale(.9);opacity:0;pointer-events:none}
+.reader.dockoff .rhide{transform:rotate(180deg)}
+.reader.dockoff .rfade{opacity:.35}
+/* paper mode */
+.reader.light{background:#f1ebdf}
+.reader.light .rtext{color:#2a2219}
+.reader.light .sthead h1,.reader.light .rtext h2,.reader.light .rtext p.stclue,.reader.light .stbreak{color:#8a6a33}
+.reader.light .sthead{border-color:#d9ccb3}
+.reader.light .stcover{filter:brightness(1) saturate(.9);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%)}
+.reader.light .rbar{background:rgba(241,235,223,.72)!important}
+.reader.light .rbar .rt{color:#8a6a33}
+.reader.light .rbar .rbtn{color:#2a2219!important;background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.12)!important}
+.reader.light .rprog{background:#e2d7c3}
+.reader.light .rfade{background:linear-gradient(to bottom,rgba(241,235,223,0),#f1ebdf 78%)}
+.reader.light .rcap{background-image:linear-gradient(#141210,#141210),linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.05))}
+.reader.light .rhide{color:#2a2219}
 </style>
 </head>
 <body>
@@ -367,6 +395,14 @@ main.wrap{padding-bottom:120px}
   <div class="rprog"><i id="rProg"></i></div>
   <div class="rmarks" id="rMarkList"></div>
   <div class="rstage" id="rStage"></div>
+  <div class="rfade"></div>
+  <div class="rdock" id="rDock">
+    <div class="rdrow">
+      <button class="rcap" id="rTheme" aria-label="الإضاءة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+      <button class="rcap" id="rFont" aria-label="حجم الخط" dir="ltr"><span style="font:600 19px/1 Georgia,serif">T</span><span style="font:600 13px/1 Georgia,serif;margin-inline-start:1px">T</span></button>
+    </div>
+    <button class="rhide" id="rHide" aria-label="إخفاء الأدوات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
   <div class="rnav" id="rNav">
     <button class="rbtn" id="rPrev" aria-label="السابقة"></button>
     <div class="rpage"><input id="rNum" type="number" min="1"><span id="rTotal"></span></div>
@@ -585,10 +621,11 @@ async function openReader(id){
   try{
     const rec = await loadBook(b); if(!rec) throw new Error("هذه القصة غير متاحة بعد.");
     R.type = rec.type;
+    $("reader").classList.toggle("txt", rec.type==="txt");
     if(rec.type==="txt"){
       $("rNav").style.display="none"; $("rStage").style.display="flex";
       $("rStage").innerHTML = `<article class="rtext" id="rText"></article>`;
-      renderStory($("rText"), b, rec.text);
+      renderStory($("rText"), b, rec.text); applyRead();
       requestAnimationFrame(()=>{const el=$("rStage");el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight)});
       return;
     }
@@ -654,6 +691,13 @@ $("rPrev").onclick=()=>go(R.page-1);
 $("rNext").onclick=()=>go(R.page+1);
 $("rNum").onchange=e=>go(+e.target.value||1);
 const txtSize = d => { const t=$("rText"); if(t) t.style.fontSize=Math.min(34,Math.max(14,parseFloat(getComputedStyle(t).fontSize)+d))+"px"; };
+
+const FS=[18,21,24,28];
+function applyRead(){ const r=$("reader"); r.classList.toggle("light", store.get("rLight",false)); r.classList.toggle("dockoff", store.get("rDockOff",false));
+  const t=$("rText"); if(t) t.style.fontSize=FS[store.get("rFs",1)%FS.length]+"px"; }
+$("rTheme").onclick=()=>{ store.set("rLight",!store.get("rLight",false)); applyRead(); };
+$("rFont").onclick=()=>{ store.set("rFs",(store.get("rFs",1)+1)%FS.length); applyRead(); };
+$("rHide").onclick=()=>{ store.set("rDockOff",!store.get("rDockOff",false)); applyRead(); };
 $("rZoomIn").onclick=()=>{ if(R.type==="txt") txtSize(2); else if(R.pdf) rezoom(Math.min(R.zoom+.25,3)); };
 $("rZoomOut").onclick=()=>{ if(R.type==="txt") txtSize(-2); else if(R.pdf) rezoom(Math.max(R.zoom-.25,.5)); };
 $("rClose").onclick=()=>{ $("reader").classList.remove("on"); R.pdf=null; $("rStage").onscroll=null; save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
