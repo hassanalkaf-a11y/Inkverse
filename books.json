@@ -1,5 +1,16 @@
 [
  {
+  "id": "rahn-addayn",
+  "title": "رهن الدّيْن..",
+  "genre": "Science Fiction",
+  "tag": "قصة قصيرة",
+  "year": 2026,
+  "minutes": 4,
+  "cover": "stories/rahn-addayn.jpg",
+  "file": "stories/rahn-addayn.txt",
+  "draft": true
+ },
+ {
   "id": "laqta-nadira",
   "title": "وهْج..",
   "genre": "Thriller",
