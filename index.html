@@ -519,7 +519,7 @@ function openBook(id){
    </div>
    <div class="section"><h4>تقييمي</h4><div class="stars">${[1,2,3,4,5].map(i=>`<span data-r="${i}" class="${i<=s.rating?"on":""}">${I.star}</span>`).join("")}</div></div>
    <div class="section"><h4>رفّي</h4><div class="row2">
-     ${[["want","سأقرأها","bookmark"],["reading","أقرأها","book"],["done","أنهيتها","check"]].map(([k,l,ic])=>`<button class="btn ${s.shelf===k?"on":""}" data-shelfset="${k}">${I[ic]} ${l}</button>`).join("")}
+     ${[["done","أنهيتها","check"]].map(([k,l,ic])=>`<button class="btn ${s.shelf===k?"on":""}" data-shelfset="${k}">${I[ic]} ${l}</button>`).join("")}
      <button class="btn ${s.fav?"on":""}" data-fav>${s.fav?I.heartf:I.heart} المفضلة</button>
    </div></div>
    <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"سجّل دخولك عشان تكتب ملاحظتك ✦"}">${esc(s.notes)}</textarea><div class="hint">ملاحظاتك وتقييمك يصلون للكاتب تلقائيًا لتحسين القصص.</div></div>
