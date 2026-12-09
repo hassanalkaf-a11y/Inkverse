@@ -351,6 +351,14 @@ main.wrap{padding-bottom:120px}
 .reader.light .rhide{color:#2a2219}
 .draftb{position:absolute;top:-7px;left:-6px;z-index:2;font:600 11px/1 var(--ui);color:#fff;padding:5px 9px 6px;border-radius:999px;border:1px dashed rgba(255,255,255,.55);background:rgba(20,19,17,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
 .card.isdraft .cover{opacity:.72;outline:1px dashed rgba(230,207,154,.55);outline-offset:3px}
+#welcome{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(18px + env(safe-area-inset-bottom));background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}
+#welcome.on{opacity:1;pointer-events:auto}
+#welcome .wcard{width:100%;max-width:440px;text-align:center;padding:26px 22px 20px;border-radius:34px;background:rgba(24,22,19,.66);-webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);border:.5px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 80px rgba(0,0,0,.7);transform:translateY(40px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#welcome.on .wcard{transform:none}
+#welcome h3{margin:10px 0 6px;font-family:var(--display);font-size:24px;color:#f3ead7}
+#welcome p{margin:0 0 18px;font-size:14px;line-height:1.9;color:#cfc6b2}
+.wbtn{display:block;width:100%;height:50px;margin-top:10px;border-radius:999px;font:inherit;font-size:15px;color:#f3e7cc;cursor:pointer;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.16)}
+.wbtn.wmain{color:#fff;border:1px solid transparent;background-image:linear-gradient(rgba(20,19,17,.55),rgba(20,19,17,.55)),linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.45));background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 10px 26px rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
@@ -810,7 +818,7 @@ document.addEventListener("visibilitychange",()=>{ const id=$("modal").dataset.i
 
 // ---- splash screen ----
 (()=>{ const sp=$("splash"); if(!sp) return;
-  let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); };
+  let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); setTimeout(()=>{ try{ window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
   const start=()=>{ sp.classList.add("go"); setTimeout(hide,4000); };
   sp.addEventListener("click",hide);
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(r=>setTimeout(r,700))]).then(start);
@@ -879,7 +887,7 @@ if("serviceWorker" in navigator){
   if(ios && !standalone){
     window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent="لا تفوّتك قصة ✦"; box.classList.add("on"); };
     iosMsg();
-    if(fresh) setTimeout(()=>box.classList.add("on"),5500);
+    if(fresh) setTimeout(function tryShow(){ const wl=document.getElementById("welcome"); if(wl&&wl.classList.contains("on")) return setTimeout(tryShow,3000); box.classList.add("on"); },5500);
     bell.style.display="grid";
     bell.onclick=()=>{ iosMsg(); box.classList.add("on"); };
     return;
@@ -899,7 +907,7 @@ if("serviceWorker" in navigator){
       e.preventDefault();
       msg.innerHTML="ثبّته على جوالك عشان يفتح معك كتطبيق ويوصلك كل جديد.<br><button class=\"go\">تثبيت</button>";
       box.querySelector(".go").onclick=()=>{ hide(); e.prompt(); };
-      if(fresh) setTimeout(()=>box.classList.add("on"),5500);
+      if(fresh) setTimeout(function tryShow(){ const wl=document.getElementById("welcome"); if(wl&&wl.classList.contains("on")) return setTimeout(tryShow,3000); box.classList.add("on"); },5500);
     });
   }
   // ---- notifications: native permission (needs a tap on iPhone), then OneSignal registers the device ----
@@ -1078,6 +1086,25 @@ tb.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset
 // keep tab bar hidden while reader/sheet open
 const upd=()=>{const hide=document.getElementById("reader").classList.contains("on")||document.getElementById("scrim").classList.contains("on");tb.style.opacity=hide?0:1;tb.style.pointerEvents=hide?"none":"auto"};
 new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});}
+</script>
+<div id="welcome" role="dialog" aria-label="أهلًا بك">
+  <div class="wcard">
+    <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 14c-6-4-14-5-22-4v36c8-1 16 0 22 4 6-4 14-5 22-4V10c-8-1-16 0-22 4z" stroke="#c9a35a" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 14v36" stroke="#c9a35a" stroke-width="1.8"/></svg>
+    <h3>أهلًا بك في Inkverse</h3>
+    <p>سجّل حساب عشان تنحفظ قراءتك وتقيّم القصص وتكتب ملاحظاتك، أو ادخل واقرأ كضيف.</p>
+    <button class="wbtn wmain" id="wAcct">تسجيل / حساب جديد</button>
+    <button class="wbtn" id="wGuest">ادخل كضيف</button>
+  </div>
+</div>
+<script>
+(function(){
+  const w=document.getElementById("welcome"), K="inkverse:welcomed";
+  const done=()=>{ w.classList.remove("on"); try{ localStorage.setItem(K,"1"); }catch(e){} };
+  window.showWelcome=()=>{ let seen=false; try{ seen=!!localStorage.getItem(K)||!!localStorage.getItem("inkverse:session")||!!localStorage.getItem("inkverse:hadAcct"); }catch(e){}
+    if(seen||window.__user) return; if(new URLSearchParams(location.search).get("story")) return; w.classList.add("on"); };
+  document.getElementById("wGuest").onclick=done;
+  document.getElementById("wAcct").onclick=()=>{ done(); setTimeout(()=>{ if(window.openAcct) window.openAcct(); },250); };
+})();
 </script>
 </body>
 </html>
