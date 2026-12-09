@@ -8,7 +8,7 @@
   "minutes": 4,
   "cover": "stories/rahn-addayn.jpg",
   "file": "stories/rahn-addayn.txt",
-  "draft": true
+  "new": true
  },
  {
   "id": "laqta-nadira",
@@ -18,8 +18,7 @@
   "year": 2026,
   "minutes": 2,
   "cover": "stories/laqta-nadira.jpg",
-  "file": "stories/laqta-nadira.txt",
-  "new": true
+  "file": "stories/laqta-nadira.txt"
  },
  {
   "id": "tawqeet-sayyi",
