@@ -1,5 +1,16 @@
 [
  {
+  "id": "lujub-alablaq",
+  "title": "لُجُب ألابْلقْ",
+  "genre": "Thriller",
+  "tag": "قصة قصيرة",
+  "year": 2026,
+  "minutes": 18,
+  "cover": "stories/lujub-alablaq.jpg",
+  "file": "stories/lujub-alablaq.enc",
+  "draft": true
+ },
+ {
   "id": "rahn-addayn",
   "title": "رهْن الدّيْن",
   "genre": "Science Fiction",
