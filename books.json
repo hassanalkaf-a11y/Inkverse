@@ -7,8 +7,8 @@
   "year": 2026,
   "minutes": 18,
   "cover": "stories/lujub-alablaq.jpg",
-  "file": "stories/lujub-alablaq.txt",
-  "new": true
+  "file": "stories/lujub-alablaq.enc",
+  "draft": true
  },
  {
   "id": "rahn-addayn",
@@ -18,7 +18,8 @@
   "year": 2026,
   "minutes": 4,
   "cover": "stories/rahn-addayn.jpg",
-  "file": "stories/rahn-addayn.txt"
+  "file": "stories/rahn-addayn.txt",
+  "new": true
  },
  {
   "id": "laqta-nadira",
