@@ -591,22 +591,6 @@ function openBook(id){
   $("scrim").classList.add("on");
 }
 
-// private drafts: text is AES-GCM encrypted in the repo; the owner unlocks it once with a passphrase
-async function decryptStory(buf){
-  const j = JSON.parse(new TextDecoder().decode(buf)), b64 = x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
-  let pw = store.get("pk","");
-  for(let tries=0; tries<3; tries++){
-    if(!pw){ pw = (prompt("كلمة سر المسودة:")||"").trim(); if(!pw) break; }
-    try{
-      const base = await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
-      const key = await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(j.s),iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
-      const out = await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.i)},key,b64(j.c));
-      store.set("pk",pw); return new TextDecoder().decode(out);
-    }catch(e){ store.set("pk",""); pw=""; }
-  }
-  throw new Error("هذه المسودة مقفلة.");
-}
-
 async function loadBook(b){
   if(!b.fileId) return null;
   const isTxt = b.fileType==="txt";
@@ -617,7 +601,7 @@ async function loadBook(b){
   catch(e){ const cached = await files.get(b.fileId); if(cached) return cached; throw new Error("لا يوجد اتصال بالإنترنت."); }
   if(!res.ok){ const cached = await files.get(b.fileId); if(cached) return cached; throw new Error(res.status===404?"القصة غير متاحة بعد.":"تعذّر تحميل القصة."); }
   const buf = await res.arrayBuffer();
-  const rec = isTxt ? {type:"txt",text:/\.enc$/i.test(b.fileId) ? await decryptStory(buf) : new TextDecoder().decode(buf)} : {type:"pdf",data:buf};
+  const rec = isTxt ? {type:"txt",text:new TextDecoder().decode(buf)} : {type:"pdf",data:buf};
   files.put(b.fileId,rec);
   return rec;
 }
@@ -847,7 +831,7 @@ let rsz; window.addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(
   try{
     const res = await fetch("books.json",{cache:"no-cache"});
     if(!res.ok) throw 0;
-    BOOKS = (await res.json()).map((b,i,a)=>({...b,fileId:b.file||null,fileType:b.file&&/\.(txt|enc)$/i.test(b.file)?"txt":"pdf",createdAt:a.length-i}));
+    BOOKS = (await res.json()).map((b,i,a)=>({...b,fileId:b.file||null,fileType:b.file&&/\.txt$/i.test(b.file)?"txt":"pdf",createdAt:a.length-i}));
   }catch(e){ BOOKS = FALLBACK.map((b,i,a)=>({...b,createdAt:a.length-i})); }
   LOADED = true; render();
   try{
