@@ -17,6 +17,7 @@ Every push to `main` is the release; friends get it at the same link automatical
   `{"id","title","genre","tag","year","minutes","cover":"stories/<id>.jpg","file":"stories/<id>.txt","new":true?,"coverInvert":true?}`
   `genre` is an English key mapped by `GENRES` in index.html (Horror, Mystery, Thriller, Detective, Science Fiction, …).
   `draft: true` hides the story from everyone except the owner account (alkafabuali@gmail.com), shown with a dashed «مسودة» badge. Remove `draft` to publish. Files are still publicly fetchable on GitHub.
+  `only: ["email",…]` shows the story only to those accounts (plus the owner); with `draft: true` they see it as a draft too. Owner sees a «خاصة» badge on non-draft `only` stories.
   `new: true` shows the gold «جديد» badge until the reader opens it — move it to the newest story.
 - `stories/<id>.txt` — story text. Blank line = paragraph, `# ` = heading, `***` = scene break. Short Latin-only lines render as gold centered clues.
 - `stories/<id>.jpg` — cover, resized to max 900px.

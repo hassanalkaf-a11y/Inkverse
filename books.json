@@ -8,7 +8,10 @@
   "minutes": 18,
   "cover": "stories/lujub-alablaq.jpg",
   "file": "stories/lujub-alablaq.txt",
-  "draft": true
+  "draft": true,
+  "only": [
+   "joyhoy2000@gmail.com"
+  ]
  },
  {
   "id": "rahn-addayn",
