@@ -42,7 +42,8 @@
   "year": 2026,
   "minutes": 2,
   "cover": "stories/tawqeet-sayyi.jpg",
-  "file": "stories/tawqeet-sayyi.txt"
+  "file": "stories/tawqeet-sayyi.txt",
+  "fill": true
  },
  {
   "id": "qitat-jareeda",
