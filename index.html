@@ -376,6 +376,8 @@ body>header{background:rgba(16,8,28,.78)!important;border-bottom-color:rgba(155,
 .sthead h1{text-shadow:0 0 16px rgba(225,228,240,.25)}
 #splash{background:radial-gradient(ellipse 60% 45% at 50% 45%,#1a0d2b 0%,#07040c 70%)!important}
 #splash .sp-icon{border-radius:24px}
+#acct[dir=ltr] .x,#a2hs[dir=ltr] .x{left:auto!important;right:10px!important}
+#acct[dir=ltr],#a2hs[dir=ltr]{text-align:left}
 .bans{display:flex;flex-direction:column;gap:14px;margin-top:0;padding-bottom:110px}
 #feat:not(:empty){margin-bottom:14px}
 #feat .ban{margin-top:6px}
@@ -501,7 +503,7 @@ const myEmail = () => ((window.__user||{}).email||"").toLowerCase();
 const canSee = b => b.only ? b.only.map(e=>e.toLowerCase()).includes(myEmail()) : !b.draft;
 const books = () => isOwner() ? BOOKS : BOOKS.filter(canSee);
 const st = id => state[id] || (state[id] = {shelf:"",rating:0,progress:0,fav:false,notes:""});
-const needLogin = (msg) => { if(window.__user) return false; if(window.openAcct) window.openAcct(msg||"سجّل دخولك عشان تقيّم القصص وتكتب ملاحظاتك وتحفظها في رفّك."); else toast("سجّل دخولك أول"); return true; };
+const needLogin = (msg) => { if(window.__user) return false; if(window.openAcct) window.openAcct(msg||"Sign in to rate stories and write notes."); else toast("سجّل دخولك أول"); return true; };
 let SNAP = {};
 const snapOf = s => { const {t:_t, ...rest} = s||{}; return JSON.stringify(rest); };
 const resnap = () => { SNAP = {}; for(const [id,s] of Object.entries(state)) SNAP[id] = snapOf(s); };
@@ -622,7 +624,7 @@ function openBook(id){
      ${[["done","أنهيتها","check"]].map(([k,l,ic])=>`<button class="btn ${s.shelf===k?"on":""}" data-shelfset="${k}">${I[ic]} ${l}</button>`).join("")}
      <button class="btn ${s.fav?"on":""}" data-fav>${s.fav?I.heartf:I.heart} المفضلة</button>
    </div></div>
-   <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"سجّل دخولك عشان تكتب ملاحظتك ✦"}">${esc(s.notes)}</textarea><div class="hint">ملاحظاتك وتقييمك يصلون للكاتب تلقائيًا لتحسين القصص.</div></div>
+   <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"Sign in to write a note ✦"}">${esc(s.notes)}</textarea><div class="hint" dir="ltr" style="text-align:right">Your notes and rating go straight to the writer.</div></div>
 `;
   m.dataset.id = id; delete m.dataset.edit;
   $("scrim").classList.add("on");
@@ -898,13 +900,13 @@ if("serviceWorker" in navigator){
       notifyButton: { enable: false },
       promptOptions: { slidedown: { prompts: [{
         type: "push", autoPrompt: false,
-        text: { actionMessage: "تبي يوصلك إشعار أول ما تنزل قصة جديدة في plũme؟", acceptButton: "إيه", cancelButton: "لاحقًا" },
+        text: { actionMessage: "Get notified when a new story is out?", acceptButton: "Yes", cancelButton: "Later" },
         delay: { pageViews: 1, timeDelay: 8 }
       }]}}
     });
   });
 </script>
-<div id="a2hs" role="dialog" aria-label="أضف التطبيق"><button class="x" aria-label="إغلاق">×</button><h5>خلّ plũme على شاشتك ✦</h5><p id="a2hsMsg"></p></div>
+<div id="a2hs" role="dialog" aria-label="Add the app" dir="ltr"><button class="x" aria-label="Close">×</button><h5>Get the app ✦</h5><p id="a2hsMsg"></p></div>
 <script>
 (function(){
   const KEY="inkverse:a2hs", box=document.getElementById("a2hs"), msg=document.getElementById("a2hsMsg"), bell=document.getElementById("bellBtn");
@@ -917,12 +919,12 @@ if("serviceWorker" in navigator){
   box.querySelector(".x").onclick=hide;
   const iosMsg=()=>{
     const inApp=/Instagram|FBAN|FBAV|Snapchat|Line\//.test(ua) || !/Safari/.test(ua);
-    msg.innerHTML = (inApp ? "افتح الرابط في <b>Safari</b> أول، وبعدها " : "")
-      + "اضغط "+share+" ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة عشان يوصلك إشعار مع كل قصة جديدة."
-      + "<br><span style=\"color:var(--muted);font-size:12.5px\">فاتحه من الواتساب؟ اضغط أيقونة البوصلة أو «فتح في Safari».</span>";
+    msg.innerHTML = (inApp ? "Open this link in <b>Safari</b> first. Then " : "")
+      + "Tap "+share+" → <b>Add to Home Screen</b>.<br>Open it from the icon to get new stories."
+      + "<br><span style=\"color:var(--muted);font-size:12.5px\">In WhatsApp? Tap the compass or <b>Open in Safari</b>.</span>";
   };
   if(ios && !standalone){
-    window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent="لا تفوّتك قصة ✦"; box.classList.add("on"); };
+    window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent="Never miss a story ✦"; box.classList.add("on"); };
     iosMsg();
     if(fresh) setTimeout(function tryShow(){ const wl=document.getElementById("welcome"); if(wl&&wl.classList.contains("on")) return setTimeout(tryShow,3000); box.classList.add("on"); },5500);
     bell.style.display="grid";
@@ -932,7 +934,7 @@ if("serviceWorker" in navigator){
   const android=/Android/.test(ua), webview=android && (/; wv\)/.test(ua) || /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|TikTok/.test(ua));
   if(webview){
     const intent="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
-    msg.innerHTML="أنت فاتحه من داخل تطبيق ثاني، والإشعارات والتثبيت ما يشتغلون هنا. افتحه في <b>Chrome</b> عشان يوصلك كل جديد.<br><a class=\"go\" style=\"display:inline-block;text-decoration:none\" href=\""+intent+"\">افتح في Chrome</a>";
+    msg.innerHTML="This won't work inside other apps. Open it in <b>Chrome</b>.<br><a class=\"go\" style=\"display:inline-block;text-decoration:none\" href=\""+intent+"\">Open in Chrome</a>";
     window.offerNotif=()=>box.classList.add("on");
     setTimeout(()=>box.classList.add("on"),4500);
     bell.style.display="grid";
@@ -942,7 +944,7 @@ if("serviceWorker" in navigator){
   if(!standalone){
     addEventListener("beforeinstallprompt",e=>{
       e.preventDefault();
-      msg.innerHTML="ثبّته على جوالك عشان يفتح معك كتطبيق ويوصلك كل جديد.<br><button class=\"go\">تثبيت</button>";
+      msg.innerHTML="Install it to use it like an app and get new stories.<br><button class=\"go\">Install</button>";
       box.querySelector(".go").onclick=()=>{ hide(); e.prompt(); };
       if(fresh) setTimeout(function tryShow(){ const wl=document.getElementById("welcome"); if(wl&&wl.classList.contains("on")) return setTimeout(tryShow,3000); box.classList.add("on"); },5500);
     });
@@ -953,10 +955,10 @@ if("serviceWorker" in navigator){
   const register=()=>withOS(async OS=>{ try{ await OS.User.PushSubscription.optIn(); }catch(e){} });
   const NK="inkverse:notif-later";
   const refresh=()=>{ bell.style.display = Notification.permission==="granted" ? "none" : "grid"; };
-  const card=(html)=>{ box.querySelector("h5").textContent="لا تفوّتك قصة ✦"; msg.innerHTML=html; box.classList.add("on"); };
+  const card=(html)=>{ box.querySelector("h5").textContent="Never miss a story ✦"; msg.innerHTML=html; box.classList.add("on"); };
   const deniedCard=()=>card(ios
-    ? "الإشعارات مقفلة عندك. افتح <b>الإعدادات ← الإشعارات ← plũme</b> وفعّل «السماح بالإشعارات»."
-    : "الإشعارات مقفلة عندك. اضغط 🔒 جنب الرابط فوق ← <b>الأذونات ← الإشعارات</b> وفعّلها.");
+    ? "Notifications are off.<br>Go to <b>Settings → Notifications → plũme</b> and turn on <b>Allow Notifications</b>."
+    : "Notifications are off.<br>Tap 🔒 next to the link → <b>Permissions → Notifications</b> and turn them on.");
   const ask=()=>{
     box.classList.remove("on");
     if(Notification.permission==="denied") return deniedCard();
@@ -964,7 +966,7 @@ if("serviceWorker" in navigator){
     Promise.resolve(pr).then(p=>{
       p = p || Notification.permission;
       refresh();
-      if(p==="granted"){ register(); try{ toast("تم ✦ بيوصلك إشعار مع كل قصة جديدة"); }catch(e){} }
+      if(p==="granted"){ register(); try{ toast("Done ✦ You'll get new stories"); }catch(e){} }
       else if(p==="denied") deniedCard();
     });
   };
@@ -982,14 +984,14 @@ if("serviceWorker" in navigator){
   if(Notification.permission==="default" && Date.now()-lat > 864e5) setTimeout(()=>{ if(Notification.permission==="default") offer(); }, standalone ? 3500 : 9000);
 })();
 </script>
-<div id="acct" role="dialog" aria-label="حسابي"><button class="x" aria-label="إغلاق">×</button><div id="acctBody"></div></div>
+<div id="acct" role="dialog" aria-label="Account" dir="ltr"><button class="x" aria-label="Close">×</button><div id="acctBody"></div></div>
 <script>
 (function(){
   const KEY="AIzaSyCkmQnueNTqvNCHi0joxX8UxUO_kTtC9ms", PROJ="inkverse-9fdc5";
   const ID="https://identitytoolkit.googleapis.com/v1/accounts:", FS="https://firestore.googleapis.com/v1/projects/"+PROJ+"/databases/(default)/documents/users/";
   const box=document.getElementById("acct"), body=document.getElementById("acctBody"), btn=document.getElementById("acctBtn");
   let sess=null, ready=false, timer=null, mode="in", syncInfo="";
-  const mark=(ok,msg)=>{ const d=new Date(); syncInfo = ok ? "✓ آخر مزامنة "+d.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"}) : "⚠︎ "+msg; const el=document.getElementById("syncInfo"); if(el) el.textContent=syncInfo; };
+  const mark=(ok,msg)=>{ const d=new Date(); syncInfo = ok ? "✓ Synced "+d.toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}) : "⚠︎ "+msg; const el=document.getElementById("syncInfo"); if(el) el.textContent=syncInfo; };
   try{ sess=JSON.parse(localStorage.getItem("inkverse:session")||"null"); }catch(e){}
   const keep=()=>{ try{ sess?localStorage.setItem("inkverse:session",JSON.stringify(sess)):localStorage.removeItem("inkverse:session"); }catch(e){} };
   const esc2=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1056,35 +1058,35 @@ if("serviceWorker" in navigator){
   const ICON_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
   const ICON_IN='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4z"/></svg>';
   function arErr(e){ const c=(e&&e.code)||"";
-    if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(c)) return "الإيميل أو كلمة السر غلط. ما عندك حساب؟ اضغط «حساب جديد».";
-    if(/EMAIL_EXISTS/.test(c)) return "هذا الإيميل عنده حساب، اضغط «تسجيل الدخول».";
-    if(/WEAK_PASSWORD/.test(c)) return "كلمة السر لازم تكون ٦ أحرف أو أكثر.";
-    if(/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return "الإيميل مو صحيح.";
-    if(/MISSING_PASSWORD/.test(c)) return "اكتب كلمة السر.";
-    if(/TOO_MANY_ATTEMPTS/.test(c)) return "محاولات كثيرة، جرّب بعد شوي.";
-    if(/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(c)) return "التسجيل بالإيميل مو مفعّل للحين.";
-    if(/USER_DISABLED/.test(c)) return "هذا الحساب موقوف.";
-    if(e instanceof TypeError) return "فيه مشكلة في الاتصال.";
-    console.warn(e); return "صار خطأ، جرّب مرة ثانية."; }
+    if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(c)) return "Wrong email or password. New here? Tap Sign up.";
+    if(/EMAIL_EXISTS/.test(c)) return "This email already has an account. Tap Sign in.";
+    if(/WEAK_PASSWORD/.test(c)) return "Password must be 6+ characters.";
+    if(/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return "Invalid email.";
+    if(/MISSING_PASSWORD/.test(c)) return "Enter your password.";
+    if(/TOO_MANY_ATTEMPTS/.test(c)) return "Too many tries. Try again later.";
+    if(/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(c)) return "Email sign-in isn't enabled yet.";
+    if(/USER_DISABLED/.test(c)) return "This account is disabled.";
+    if(e instanceof TypeError) return "Connection problem.";
+    console.warn(e); return "Something went wrong. Try again."; }
   function paint(){
     if(sess){
       btn.innerHTML=ICON_IN;
-      body.innerHTML=`<h5>أهلًا ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>تسجيل الخروج</button>`;
+      body.innerHTML=`<h5>Hi ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>Your reading, ratings and notes are saved to your account.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>Sign out</button>`;
       body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
     btn.innerHTML=ICON_OUT;
-    body.innerHTML=`<h5>حسابك ✦</h5><p>سجّل دخولك عشان تقيّم وتكتب ملاحظاتك، وتنحفظ قراءتك وتكمل من أي جهاز.</p>
-      <div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">تسجيل الدخول</button><button data-m="up" class="${mode==="up"?"on":""}">حساب جديد</button></div>
-      <form class="f" novalidate><input type="email" name="e" placeholder="الإيميل" autocomplete="email" inputmode="email">
-      <input type="password" name="p" placeholder="كلمة السر${mode==="up"?" (٦ أحرف أو أكثر)":""}" autocomplete="${mode==="up"?"new-password":"current-password"}">
-      <div class="err"></div><button class="go2" type="submit">${mode==="up"?"إنشاء الحساب":"دخول"}</button>
-      ${mode==="in"?`<button class="lnk" type="button" data-reset>نسيت كلمة السر؟</button>`:""}</form>`;
+    body.innerHTML=`<h5>Your account ✦</h5><p>Sign in to rate stories, write notes, and continue on any device.</p>
+      <div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">Sign in</button><button data-m="up" class="${mode==="up"?"on":""}">Sign up</button></div>
+      <form class="f" novalidate><input type="email" name="e" placeholder="Email" autocomplete="email" inputmode="email">
+      <input type="password" name="p" placeholder="Password${mode==="up"?" (6+ characters)":""}" autocomplete="${mode==="up"?"new-password":"current-password"}">
+      <div class="err"></div><button class="go2" type="submit">${mode==="up"?"Create account":"Sign in"}</button>
+      ${mode==="in"?`<button class="lnk" type="button" data-reset>Forgot password?</button>`:""}</form>`;
     body.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ const msg=body.querySelector("p").textContent; mode=b.dataset.m; paint(); body.querySelector("p").textContent=msg; });
     const f=body.querySelector("form"), err=body.querySelector(".err");
     f.onsubmit=async ev=>{ ev.preventDefault(); err.style.color=""; err.textContent="";
       const em=f.e.value.trim(), pw=f.p.value, go=f.querySelector(".go2");
-      if(!em||!pw){ err.textContent="اكتب الإيميل وكلمة السر"; return; }
+      if(!em||!pw){ err.textContent="Enter your email and password."; return; }
       go.disabled=true;
       try{
         const j=await api(mode==="up"?"signUp":"signInWithPassword",{email:em,password:pw,returnSecureToken:true});
@@ -1096,8 +1098,8 @@ if("serviceWorker" in navigator){
       }catch(e){ err.textContent=arErr(e); go.disabled=false; }
     };
     const rs=body.querySelector("[data-reset]");
-    if(rs) rs.onclick=async()=>{ const em=f.e.value.trim(); err.style.color=""; if(!em){ err.textContent="اكتب إيميلك فوق أول"; return; }
-      try{ await api("sendOobCode",{requestType:"PASSWORD_RESET",email:em}); err.style.color="var(--gold2)"; err.textContent="أرسلنا لك رابط تغيير كلمة السر على الإيميل ✦"; }catch(e){ err.textContent=arErr(e); } };
+    if(rs) rs.onclick=async()=>{ const em=f.e.value.trim(); err.style.color=""; if(!em){ err.textContent="Enter your email first."; return; }
+      try{ await api("sendOobCode",{requestType:"PASSWORD_RESET",email:em}); err.style.color="var(--gold2)"; err.textContent="Check your email for a reset link ✦"; }catch(e){ err.textContent=arErr(e); } };
   }
   window.openAcct=(msg)=>{ paint(); if(msg&&!sess){ const pp=body.querySelector("p"); if(pp) pp.textContent=msg; } box.classList.add("on"); };
   btn.onclick=()=>{ paint(); box.classList.add("on"); };
@@ -1125,12 +1127,12 @@ const upd=()=>{const hide=document.getElementById("reader").classList.contains("
 new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});}
 </script>
 <div id="welcome" role="dialog" aria-label="أهلًا بك">
-  <div class="wcard">
+  <div class="wcard" dir="ltr">
     <img src="icon-192.png?v=2" alt="" width="58" height="58" style="border-radius:14px;box-shadow:0 0 0 1px rgba(155,107,214,.4),0 0 22px rgba(155,107,214,.3)">
-    <h3>أهلًا بك في plũme</h3>
-    <p>سجّل حساب عشان تنحفظ قراءتك وتقيّم القصص وتكتب ملاحظاتك، أو ادخل واقرأ كضيف.</p>
-    <button class="wbtn wmain" id="wAcct">تسجيل / حساب جديد</button>
-    <button class="wbtn" id="wGuest">ادخل كضيف</button>
+    <h3>Welcome to plũme</h3>
+    <p>Sign in to save your reading, rate stories and leave notes.<br>Or just read as a guest.</p>
+    <button class="wbtn wmain" id="wAcct">Sign in / Sign up</button>
+    <button class="wbtn" id="wGuest">Continue as guest</button>
   </div>
 </div>
 <script>
