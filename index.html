@@ -378,6 +378,26 @@ body>header{background:transparent!important;border-bottom:0!important;-webkit-b
 .sthead h1{text-shadow:0 0 16px rgba(225,228,240,.25)}
 #splash{background:radial-gradient(ellipse 60% 45% at 50% 45%,#1a0d2b 0%,#07040c 70%)!important}
 #splash .sp-icon{border-radius:24px}
+#dash{position:fixed;inset:0;z-index:90;background:#07040c;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding:env(safe-area-inset-top) 0 40px}
+#dash.on{display:block}
+#dash .dhead{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:14px 18px;background:#07040c;border-bottom:1px solid rgba(155,107,214,.2)}
+#dash h2{margin:0;font-family:var(--display);font-size:22px;color:#e6d8fa}
+#dash .dx{width:36px;height:36px;border-radius:50%;border:1px solid rgba(155,107,214,.35);background:transparent;color:#e6d8fa;font-size:20px}
+#dash .dbody{padding:6px 18px}
+#dash h3{font-size:14px;color:#b48ce6;margin:22px 0 8px;font-weight:500}
+#dash .dstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#dash .dstats div{background:rgba(155,107,214,.12);border:1px solid rgba(155,107,214,.25);border-radius:14px;padding:12px;text-align:center}
+#dash .dstats b{display:block;font-size:26px;color:#f4eeff;font-weight:500}
+#dash .dstats span,#dash .dmuted{font-size:12.5px;color:#9d92b0}
+#dash .drow{padding:10px 0;border-bottom:1px solid rgba(155,107,214,.12)}
+#dash .dt{font-size:15px;color:#efe8fb}
+#dash .dt i{font-style:normal;font-size:11px;color:#b48ce6}
+#dash .dn{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;font-size:12.5px;color:#a99bbd}
+#dash .dnote{background:rgba(155,107,214,.08);border:1px solid rgba(155,107,214,.18);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+#dash .dnh{display:flex;gap:6px;align-items:center;font-size:13px;color:#d9c2ff}
+#dash .dnh span{margin-inline-start:auto;font-size:11.5px;color:#9d92b0}
+#dash .dnote p{margin:6px 0 4px;font-size:14px;line-height:1.8;color:#efe8fb}
+#dash .dlink{display:inline-block;margin-top:8px;color:#c9a8f0;font-size:13px}
 .top{justify-content:center;position:relative}
 .top .brand{margin:0 auto!important}
 .top .brand img{display:none}
@@ -873,6 +893,11 @@ $("modal").addEventListener("focusout",e=>{ const id=$("modal").dataset.id; if(i
 document.addEventListener("visibilitychange",()=>{ const id=$("modal").dataset.id; if(document.visibilityState==="hidden" && id) sendNote(id); });
 
 
+
+// offline reading: quietly save every story the reader can see, so it opens without internet later
+function prefetchStories(){ try{ if(!navigator.onLine) return; const list=books().filter(b=>b.file&&!/\.enc$/i.test(b.file));
+  let i=0; const next=()=>{ const b=list[i++]; if(!b) return; fetch(b.file).catch(()=>{}).finally(()=>setTimeout(next,400)); }; setTimeout(next,3000); }catch(e){} }
+addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still open"); }catch(e){} });
 // ---- splash screen ----
 (()=>{ const sp=$("splash"); if(!sp) return;
   let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); setTimeout(()=>{ try{ window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
@@ -890,7 +915,7 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
     if(!res.ok) throw 0;
     BOOKS = (await res.json()).map((b,i,a)=>({...b,fileId:b.file||null,fileType:b.file&&/\.txt$/i.test(b.file)?"txt":"pdf",createdAt:a.length-i}));
   }catch(e){ BOOKS = FALLBACK.map((b,i,a)=>({...b,createdAt:a.length-i})); }
-  LOADED = true; render();
+  LOADED = true; render(); prefetchStories();
   try{
     const sp=new URLSearchParams(location.search), sid=sp.get("story");
     if(sid && books().find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
@@ -1089,7 +1114,8 @@ if("serviceWorker" in navigator){
   function paint(){
     if(sess){
       btn.innerHTML=ICON_IN;
-      body.innerHTML=`<h5>Hi ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>Your reading, ratings and notes are saved to your account.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p><button class="out" data-out>Sign out</button>`;
+      body.innerHTML=`<h5>Hi ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>Your reading, ratings and notes are saved to your account.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p>${(sess.email||"").toLowerCase()==="alkafabuali@gmail.com"?`<button class="out" data-dash style="margin-bottom:8px;border-color:rgba(155,107,214,.5);color:#e6d8fa">لوحة الكاتب ✦</button>`:""}<button class="out" data-out>Sign out</button>`;
+      { const db=body.querySelector("[data-dash]"); if(db) db.onclick=()=>{ box.classList.remove("on"); openDash(); }; }
       body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
@@ -1119,6 +1145,43 @@ if("serviceWorker" in navigator){
     if(rs) rs.onclick=async()=>{ const em=f.e.value.trim(); err.style.color=""; if(!em){ err.textContent="Enter your email first."; return; }
       try{ await api("sendOobCode",{requestType:"PASSWORD_RESET",email:em}); err.style.color="var(--gold2)"; err.textContent="Check your email for a reset link ✦"; }catch(e){ err.textContent=arErr(e); } };
   }
+
+  // ---- writer dashboard (owner only): reads every reader's doc (Firestore rule lets the owner read users/*) ----
+  async function openDash(){
+    let el=document.getElementById("dash");
+    if(!el){ el=document.createElement("div"); el.id="dash"; document.body.appendChild(el); }
+    el.innerHTML=`<div class="dhead"><button class="dx" aria-label="إغلاق">×</button><h2>لوحة الكاتب</h2></div><div class="dbody"><p class="dmuted">جارٍ التحميل…</p></div>`;
+    el.classList.add("on"); el.querySelector(".dx").onclick=()=>el.classList.remove("on");
+    const out=el.querySelector(".dbody"), E=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    try{
+      const tk=await token(); if(!tk) throw new Error("سجّل دخولك أول");
+      let docs=[], pt="";
+      do{ const r=await fetch(FS.slice(0,-1)+"?pageSize=300"+(pt?"&pageToken="+encodeURIComponent(pt):""),{headers:{Authorization:"Bearer "+tk}});
+        if(r.status===403) throw new Error("rules");
+        if(!r.ok) throw new Error("تعذّر الجلب ("+r.status+")");
+        const j=await r.json(); docs=docs.concat(j.documents||[]); pt=j.nextPageToken||""; }while(pt);
+      const users=docs.map(d=>{ const f=d.fields||{}; let st={}; try{ st=JSON.parse(f.state&&f.state.stringValue||"{}"); }catch(e){}
+        return {email:f.email&&f.email.stringValue||"", device:f.device&&f.device.stringValue||"", seen:f.lastSeen&&f.lastSeen.timestampValue||"", last:f.lastStory&&f.lastStory.stringValue||"", st}; })
+        .filter(u=>u.email.toLowerCase()!=="alkafabuali@gmail.com");
+      const now=Date.now(), week=users.filter(u=>u.seen&&now-new Date(u.seen)<7*864e5).length;
+      const rows=BOOKS.map(b=>{ let op=0,fin=0,rs=[],nn=0; for(const u of users){ const x=u.st[b.id]; if(!x) continue; if(x.opened||x.p||x.pos||x.shelf) op++; if(x.shelf==="done") fin++; if(x.rating) rs.push(+x.rating); if((x.notes||"").trim()) nn++; }
+        const avg=rs.length?(rs.reduce((a,c)=>a+c,0)/rs.length).toFixed(1):"—"; return {b,op,fin,avg,rc:rs.length,nn}; });
+      const notes=[]; for(const u of users) for(const [id,x] of Object.entries(u.st)){ const n=(x.notes||"").trim(); if(n||x.rating){ const b=BOOKS.find(q=>q.id===id); if(n) notes.push({t:x.t||0,title:b?b.title:id,n,r:x.rating||0,email:u.email}); } }
+      notes.sort((a,c)=>c.t-a.t);
+      const fmt=t=>{ try{ return new Date(t).toLocaleDateString("ar",{day:"numeric",month:"short"}); }catch(e){ return ""; } };
+      out.innerHTML=`<div class="dstats"><div><b>${users.length}</b><span>قارئ بحساب</span></div><div><b>${week}</b><span>نشط هالأسبوع</span></div></div>
+        <h3>القصص</h3>${rows.map(r=>`<div class="drow"><div class="dt">${E(r.b.title)}${r.b.draft?' <i>مسودة</i>':""}</div><div class="dn"><span>👁 ${r.op}</span><span>✓ ${r.fin}</span><span>★ ${r.avg}${r.rc?` (${r.rc})`:""}</span><span>✎ ${r.nn}</span></div></div>`).join("")}
+        <h3>آخر الملاحظات</h3>${notes.length?notes.slice(0,40).map(n=>`<div class="dnote"><div class="dnh"><b>${E(n.title)}</b>${n.r?` · ${"★".repeat(n.r)}`:""}<span>${E(n.t?fmt(n.t):"")}</span></div><p>${E(n.n)}</p><div class="dmuted">${E(n.email)}</div></div>`).join(""):`<p class="dmuted">ما فيه ملاحظات للحين.</p>`}
+        <h3>القرّاء</h3>${users.sort((a,c)=>String(c.seen).localeCompare(String(a.seen))).map(u=>`<div class="drow"><div class="dt" dir="ltr" style="text-align:right">${E(u.email)}</div><div class="dn"><span>${E(u.device)}</span><span>${u.seen?fmt(u.seen):""}</span>${u.last?`<span>آخر قصة: ${E(u.last)}</span>`:""}</div></div>`).join("")}
+        <p class="dmuted" style="margin-top:18px">الأرقام للقرّاء اللي عندهم حساب بس. الزوار والضيوف تشوفهم في Umami.</p>
+        <a class="dlink" href="https://cloud.umami.is/" target="_blank" rel="noopener">افتح Umami ↗</a>`;
+    }catch(e){
+      out.innerHTML = e.message==="rules"
+        ? `<p>اللوحة تحتاج تعديل بسيط في قواعد Firebase عشان تقدر تقرأ بيانات القرّاء. أرسل لي «قواعد اللوحة» وأعطيك النص.</p>`
+        : `<p class="dmuted">${E(e.message)}</p>`;
+    }
+  }
+  window.openDash=openDash;
   window.openAcct=(msg)=>{ paint(); if(msg&&!sess){ const pp=body.querySelector("p"); if(pp) pp.textContent=msg; } box.classList.add("on"); };
   btn.onclick=()=>{ paint(); box.classList.add("on"); };
   box.querySelector(".x").onclick=()=>box.classList.remove("on");

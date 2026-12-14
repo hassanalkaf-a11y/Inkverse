@@ -13,7 +13,7 @@ Every push to `main` is the release; friends get it at the same link automatical
 
 ## Files
 - App display name is **Plũme** (header, capital P) / plũme elsewhere; repo/URL stay `Inkverse`. Name font: Italiana.
-- `index.html` — the whole app (HTML + CSS + JS, no build step). RTL, dark purple theme with silver glow (`<style id="purpletheme">`), fonts Amiri, IBM Plex Sans Arabic, Cormorant Garamond, Italiana. Library = big featured banner (NEW story, fades on scroll) + square tiles two per row. Guidance/instruction cards (welcome, account, add-to-home, notifications) are in simple English.
+- `index.html` — the whole app (HTML + CSS + JS, no build step). RTL, dark purple theme with silver glow (`<style id="purpletheme">`), fonts Amiri, IBM Plex Sans Arabic, Cormorant Garamond, Italiana. Library = big featured banner (NEW story) + square tiles two per row. Guidance/instruction cards (welcome, account, add-to-home, notifications) are in simple English.
 - `books.json` — catalog, newest first:
   `{"id","title","genre","tag","year","minutes","cover":"stories/<id>.jpg","file":"stories/<id>.txt","new":true?,"coverInvert":true?}`
   `genre` is an English key mapped by `GENRES` in index.html (Horror, Mystery, Thriller, Detective, Science Fiction, …).
@@ -23,7 +23,8 @@ Every push to `main` is the release; friends get it at the same link automatical
   `new: true` shows the gold «جديد» badge until the reader opens it — move it to the newest story.
 - `stories/<id>.txt` — story text. Blank line = paragraph, `# ` = heading, `***` = scene break. Short Latin-only lines render as gold centered clues.
 - `stories/<id>.jpg` — cover, resized to max 900px.
-- `sw.js` — service worker, network-first. **Bump `CACHE` (`inkverse-vNN`) on every change.**
+- `sw.js` — service worker, network-first. **Bump `CACHE` (`inkverse-vNN`) on every change.** Story texts, covers and fonts go to the separate `inkverse-stories` cache (kept across updates) so stories open offline; the app prefetches all visible stories after load.
+- Writer dashboard (`openDash`, owner only, button in the account card): lists every `users/*` doc; needs the Firestore rule that lets the owner email read all user docs.
 - `push/OneSignalSDKWorker.js` — OneSignal worker (scope `/Inkverse/push/`).
 - `manifest.webmanifest`, icons, `og.png` (link preview).
 
