@@ -17,8 +17,8 @@
 <meta property="og:locale" content="ar_AR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://hassanalkaf-a11y.github.io/Inkverse/og.png">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -394,24 +394,23 @@ body>header{background:rgba(16,8,28,.78)!important;border-bottom-color:rgba(155,
 .ban .bfav{left:40px}
 .ban .bdone svg{width:16px;height:16px}
 #splash .sp-rise,#splash .sp-line{display:none!important}
-#splash .sp-word{margin:0!important;font-size:64px!important;letter-spacing:.12em!important;filter:drop-shadow(0 0 16px rgba(225,228,240,.28));
-  background:linear-gradient(100deg,#7a52b8 0%,#c9a8f0 30%,#ffffff 45%,#c9a8f0 60%,#7a52b8 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
+#splash .sp-word{margin:0!important;font-size:64px!important;letter-spacing:.12em!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#dcc6fa!important;-webkit-text-fill-color:#dcc6fa!important;text-shadow:0 0 18px rgba(225,228,240,.45),0 0 34px rgba(155,107,214,.55)}
 #splash .sp-word>span{transform:scale(.6) translateY(14px);filter:blur(12px)}
 #splash.go .sp-word>span{animation:spBloom 1.1s cubic-bezier(.2,.8,.2,1) forwards!important;animation-delay:calc(.3s + var(--i)*.12s)!important}
-#splash.go .sp-word{animation:spShine 1.8s ease 1.3s forwards!important}
+#splash.go .sp-word{animation:none!important}
 @keyframes spBloom{to{opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-  <div class="sp-rise"><img class="sp-icon" src="icon-512.png" alt=""></div>
+  <div class="sp-rise"><img class="sp-icon" src="icon-512.png?v=2" alt=""></div>
   <div class="sp-line"></div>
   <div class="sp-word"><span style="--i:0">p</span><span style="--i:1">l</span><span style="--i:2">ũ</span><span style="--i:3">m</span><span style="--i:4">e</span></div>
 </div>
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="brand"><img src="icon-192.png" alt=""><b>plũme</b></div>
+      <div class="brand"><img src="icon-192.png?v=2" alt=""><b>plũme</b></div>
       <div style="display:flex;gap:2px"><button class="iconbtn" id="acctBtn" aria-label="حسابي" style="color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg></button><button class="iconbtn" id="bellBtn" aria-label="تفعيل الإشعارات" style="display:none;position:relative;color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i style="position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold2)"></i></button><button class="iconbtn" id="searchBtn" aria-label="بحث"></button></div>
     </div>
     <div class="searchrow" id="searchRow"><input id="q" placeholder="ابحث في القصص…" autocomplete="off"></div>
@@ -1127,7 +1126,7 @@ new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,at
 </script>
 <div id="welcome" role="dialog" aria-label="أهلًا بك">
   <div class="wcard">
-    <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 14c-6-4-14-5-22-4v36c8-1 16 0 22 4 6-4 14-5 22-4V10c-8-1-16 0-22 4z" stroke="#9b6bd6" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 14v36" stroke="#9b6bd6" stroke-width="1.8"/></svg>
+    <img src="icon-192.png?v=2" alt="" width="58" height="58" style="border-radius:14px;box-shadow:0 0 0 1px rgba(155,107,214,.4),0 0 22px rgba(155,107,214,.3)">
     <h3>أهلًا بك في plũme</h3>
     <p>سجّل حساب عشان تنحفظ قراءتك وتقيّم القصص وتكتب ملاحظاتك، أو ادخل واقرأ كضيف.</p>
     <button class="wbtn wmain" id="wAcct">تسجيل / حساب جديد</button>
