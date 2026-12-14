@@ -938,8 +938,8 @@ if("serviceWorker" in navigator){
   OneSignalDeferred.push(async function(OneSignal){
     await OneSignal.init({
       appId: "71dc64cd-88e5-4f88-b6c0-6095817b4430",
-      serviceWorkerPath: "Inkverse/push/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: "/Inkverse/push/" },
+      serviceWorkerPath: (location.pathname.startsWith("/Inkverse/")?"Inkverse/":"")+"push/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: (location.pathname.startsWith("/Inkverse/")?"/Inkverse":"")+"/push/" },
       notifyButton: { enable: false },
       promptOptions: { slidedown: { prompts: [{
         type: "push", autoPrompt: false,
