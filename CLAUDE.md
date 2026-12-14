@@ -12,12 +12,14 @@ Every push to `main` is the release; friends get it at the same link automatical
 - Story titles: two words, understated (e.g. «توقيت سيئ»), never lifted from the story text.
 
 ## Files
-- `index.html` — the whole app (HTML + CSS + JS, no build step). RTL, black/gold, fonts Amiri, IBM Plex Sans Arabic, Cormorant Garamond.
+- App display name is **Plũme** (header, capital P) / plũme elsewhere; repo/URL stay `Inkverse`. Name font: Italiana.
+- `index.html` — the whole app (HTML + CSS + JS, no build step). RTL, dark purple theme with silver glow (`<style id="purpletheme">`), fonts Amiri, IBM Plex Sans Arabic, Cormorant Garamond, Italiana. Library = big featured banner (NEW story, fades on scroll) + square tiles two per row. Guidance/instruction cards (welcome, account, add-to-home, notifications) are in simple English.
 - `books.json` — catalog, newest first:
   `{"id","title","genre","tag","year","minutes","cover":"stories/<id>.jpg","file":"stories/<id>.txt","new":true?,"coverInvert":true?}`
   `genre` is an English key mapped by `GENRES` in index.html (Horror, Mystery, Thriller, Detective, Science Fiction, …).
   `draft: true` hides the story from everyone except the owner account (alkafabuali@gmail.com), shown with a dashed «مسودة» badge. Remove `draft` to publish. Files are still publicly fetchable on GitHub.
   `only: ["email",…]` shows the story only to those accounts (plus the owner); with `draft: true` they see it as a draft too. Owner sees a «خاصة» badge on non-draft `only` stories.
+  `fill: true` makes the cover fill its square tile (default shows the whole cover).
   `new: true` shows the gold «جديد» badge until the reader opens it — move it to the newest story.
 - `stories/<id>.txt` — story text. Blank line = paragraph, `# ` = heading, `***` = scene break. Short Latin-only lines render as gold centered clues.
 - `stories/<id>.jpg` — cover, resized to max 900px.
