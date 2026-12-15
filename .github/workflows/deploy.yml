@@ -1,0 +1,10 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -X POST https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/d4001f62-d0b0-4518-a74d-665c84ebd1a6
