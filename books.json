@@ -1,5 +1,16 @@
 [
  {
+  "id": "daeni-ashrah",
+  "title": "دعني أشرح",
+  "genre": "Thriller",
+  "tag": "قصة قصيرة",
+  "year": 2026,
+  "minutes": 4,
+  "cover": "stories/daeni-ashrah.jpg",
+  "file": "stories/daeni-ashrah.txt",
+  "draft": true
+ },
+ {
   "id": "lujub-alablaq",
   "title": "صخبْ ألابْلقْ",
   "genre": "Thriller",
