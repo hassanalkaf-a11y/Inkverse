@@ -1234,11 +1234,9 @@ new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,at
   const m=document.getElementById("moved"), K="inkverse:movedSeen3";
   let from=false; try{ const u=new URL(location.href); if(u.searchParams.get("from")==="old"){ from=true; u.searchParams.delete("from"); history.replaceState(null,"",u.pathname+(u.search||"")+u.hash); } }catch(e){}
   let seen=false; try{ seen=!!localStorage.getItem(K); }catch(e){}
-  const PUBLIC=false; // owner-only test for now; set true to show to everyone coming from the old link
-  window.__showMoved = PUBLIC && from && !seen;
-  if(!seen){ let n=0; const iv=setInterval(()=>{ n++; let own=false; try{ own=isOwner(); }catch(e){}
-    if(own && !document.querySelector("#splash")){ clearInterval(iv); if(!m.classList.contains("on")){ document.getElementById("welcome").classList.remove("on"); m.classList.add("on"); } }
-    if(n>40) clearInterval(iv); },500); }
+  // everyone sees it once, except people already using the new installed app (they have the new icon)
+  let standalone=false; try{ standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){}
+  window.__showMoved = !seen && (from || !standalone);
   document.getElementById("movedOk").onclick=()=>{ m.classList.remove("on"); try{ localStorage.setItem(K,"1"); }catch(e){} setTimeout(()=>{ try{ window.showWelcome&&window.showWelcome(); }catch(e){} },350); };
   window.showMoved=()=>{ if(!window.__showMoved) return false; window.__showMoved=false; m.classList.add("on"); return true; };
 })();
