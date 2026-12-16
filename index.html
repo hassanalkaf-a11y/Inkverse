@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script>(function(h){if(h==="hassanalkaf-a11y.github.io"||h==="plume-stories.github.io"){location.replace("https://plumestories.pages.dev"+location.pathname.replace(/^\/Inkverse/,"")+location.search+location.hash)}})(location.hostname)</script>
+<script>(function(h){if(h==="hassanalkaf-a11y.github.io"||h==="plume-stories.github.io"){location.replace("https://plumestories.pages.dev"+location.pathname.replace(/^\/Inkverse/,"")+(location.search?location.search+"&":"?")+"from=old"+location.hash)}})(location.hostname)</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -360,6 +360,13 @@ main.wrap{padding-bottom:120px}
 #welcome .wcard{width:100%;max-width:440px;text-align:center;padding:26px 22px 20px;border-radius:34px;background:rgba(22,17,30,.66);-webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);border:.5px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 80px rgba(0,0,0,.7);transform:translateY(40px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 #welcome.on .wcard{transform:none}
 #welcome h3{margin:10px 0 6px;font-family:var(--display);font-size:24px;color:#f3ead7}
+#moved{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(18px + env(safe-area-inset-bottom));background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}
+#moved.on{opacity:1;pointer-events:auto}
+#moved .wcard{width:100%;max-width:440px;text-align:center;padding:26px 22px 20px;border-radius:34px;background:rgba(22,17,30,.66);-webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);border:.5px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 80px rgba(0,0,0,.7);transform:translateY(40px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#moved.on .wcard{transform:none}
+#moved h3{margin:10px 0 6px;font-family:var(--display);font-size:24px;color:#f3ead7}
+#moved p{margin:0 0 18px;font-size:14px;line-height:1.9;color:#cfc6b2}
+#moved ol{margin:0 0 18px;padding-left:20px;text-align:left;font-size:14px;line-height:1.9;color:#cfc6b2}
 #welcome p{margin:0 0 18px;font-size:14px;line-height:1.9;color:#cfc6b2}
 .wbtn{display:block;width:100%;height:50px;margin-top:10px;border-radius:999px;font:inherit;font-size:15px;color:#ece0fb;cursor:pointer;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.16)}
 .wbtn.wmain{color:#fff;border:1px solid transparent;background-image:linear-gradient(rgba(18,14,24,.55),rgba(18,14,24,.55)),linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.45));background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 10px 26px rgba(0,0,0,.55)}
@@ -907,7 +914,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
 
 // ---- splash screen ----
 (()=>{ const sp=$("splash"); if(!sp) return;
-  let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); setTimeout(()=>{ try{ window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
+  let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); setTimeout(()=>{ try{ if(!(window.showMoved&&window.showMoved())) window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
   const start=()=>{ sp.classList.add("go"); setTimeout(hide,3300); };
   sp.addEventListener("click",hide);
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(r=>setTimeout(r,700))]).then(start);
@@ -1213,6 +1220,33 @@ tb.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset
 // keep tab bar hidden while reader/sheet open
 const upd=()=>{const hide=document.getElementById("reader").classList.contains("on")||document.getElementById("scrim").classList.contains("on");tb.style.opacity=hide?0:1;tb.style.pointerEvents=hide?"none":"auto"};
 new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});}
+</script>
+<div id="moved" role="dialog" aria-label="New logo">
+  <div class="wcard" dir="ltr">
+    <img src="icon-192.png?v=2" alt="" width="58" height="58" style="border-radius:14px;box-shadow:0 0 0 1px rgba(155,107,214,.4),0 0 22px rgba(155,107,214,.3)">
+    <h3>plũme has a new look ✦</h3>
+    <p>New logo, new home. To get it:</p>
+    <ol>
+      <li>Open <b>plumestories.pages.dev</b> in Safari.</li>
+      <li>Tap Share, then "Add to Home Screen". (Android: Chrome ⋮ menu.)</li>
+      <li>Delete the old app. Open the new one, sign in again and turn on notifications.</li>
+    </ol>
+    <button class="wbtn wmain" id="movedOk">Got it</button>
+  </div>
+</div>
+<script>
+(function(){
+  const m=document.getElementById("moved"), K="inkverse:movedSeen";
+  let from=false; try{ const u=new URL(location.href); if(u.searchParams.get("from")==="old"){ from=true; u.searchParams.delete("from"); history.replaceState(null,"",u.pathname+(u.search||"")+u.hash); } }catch(e){}
+  let seen=false; try{ seen=!!localStorage.getItem(K); }catch(e){}
+  const PUBLIC=false; // owner-only test for now; set true to show to everyone coming from the old link
+  window.__showMoved = PUBLIC && from && !seen;
+  if(!seen){ let n=0; const iv=setInterval(()=>{ n++; let own=false; try{ own=isOwner(); }catch(e){}
+    if(own && !document.querySelector("#splash")){ clearInterval(iv); if(!m.classList.contains("on")){ document.getElementById("welcome").classList.remove("on"); m.classList.add("on"); } }
+    if(n>40) clearInterval(iv); },500); }
+  document.getElementById("movedOk").onclick=()=>{ m.classList.remove("on"); try{ localStorage.setItem(K,"1"); }catch(e){} setTimeout(()=>{ try{ window.showWelcome&&window.showWelcome(); }catch(e){} },350); };
+  window.showMoved=()=>{ if(!window.__showMoved) return false; window.__showMoved=false; m.classList.add("on"); return true; };
+})();
 </script>
 <div id="welcome" role="dialog" aria-label="أهلًا بك">
   <div class="wcard" dir="ltr">
