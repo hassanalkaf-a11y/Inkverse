@@ -418,7 +418,7 @@ body>header{background:transparent!important;border-bottom:0!important;-webkit-b
 .bans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0;padding-bottom:110px}
 .bans .ban{aspect-ratio:1/1;border-radius:16px}
 .ban .bbg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(18px) saturate(1.2);opacity:.45;transform:translateZ(0)}
-.bans .ban .bimg{object-fit:contain;object-position:center;inset:0}
+.bans .ban .bimg{object-fit:cover;object-position:center;inset:0}
 .bans .ban.fill .bimg{object-fit:cover}
 .ban .bbg.inv{filter:invert(1) blur(18px)}
 .bans .ban .bshade{background:linear-gradient(to top,rgba(18,8,32,.95),rgba(18,8,32,.15) 45%,transparent 60%)}
@@ -472,6 +472,12 @@ body.ringon #grid,body.ringon #feat{display:none}
 #ring .rhint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:rgba(220,205,245,.4);pointer-events:none}
 
 /* ring mode : story card pops out in the middle instead of sliding up */
+/* story card slides up from the bottom */
+body:not(.ringon) .scrim{align-items:flex-end!important;padding:0!important}
+body:not(.ringon) .modal{margin:0 6px!important;border-radius:34px 34px 0 0!important;max-height:88vh}
+body:not(.ringon) .scrim.on{animation:scrIn .28s ease-out both}
+body:not(.ringon) .scrim.on .modal{animation:sheetUp .46s cubic-bezier(.22,1,.36,1) both}
+@keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 body.ringon .scrim{align-items:center!important;padding:16px!important}
 body.ringon .modal{border-radius:30px!important;margin:0!important;max-height:84vh}
 body.ringon .modal::before{display:none}
