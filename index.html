@@ -477,28 +477,28 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 .twbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:18px!important;font:400 19px "Special Elite","Italiana",serif!important;letter-spacing:.04em;position:relative}
 .twbtn .twico{opacity:.9}
 .twbtn .twdot{position:absolute;top:12px;left:16px;width:7px;height:7px;border-radius:50%;background:#c9a8f0;box-shadow:0 0 8px #c9a8f0}
-#tw{position:fixed;inset:0;z-index:40;background:radial-gradient(130% 70% at 50% 40%,#2c2926 0%,#1c1a18 55%,#0f0e0d 100%);color:#efe2c8;display:none;opacity:0;transition:opacity .3s,background .5s}
+#tw{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 60% at 50% 42%,#161412 0%,#0b0a09 55%,#050504 100%);color:#efe2c8;display:none;opacity:0;transition:opacity .3s,background .5s}
 #tw.on{display:block}#tw.vis{opacity:1}
 #tw.light{background:#ece5d6;color:#2b2621}
 #tw .twtop{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
 #tw .twtop button{width:44px;height:44px;border:0;background:none;color:inherit;opacity:.6;font-size:22px;cursor:pointer}
-#tw .twttl{font:400 20px "Special Elite",serif;letter-spacing:.06em;opacity:.75}
+#tw .twttl{font:400 20px "Special Elite",serif;letter-spacing:.06em;opacity:.55}
 #tw .twcnt{font:12px "Special Elite",monospace;opacity:.4;min-width:44px;text-align:center}
-#tw .twhdr{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 70px);left:0;right:0;text-align:center;font:13px "Special Elite","Amiri",serif;opacity:.3}
+#tw .twhdr{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 70px);left:0;right:0;text-align:center;font:13px "Special Elite","Amiri",serif;opacity:.18}
 #tw .stage{position:absolute;left:22px;right:22px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);height:200px}
 #tw .bm{position:absolute;left:0;right:0;bottom:-24px;height:250px;pointer-events:none}
-#tw .beam{position:absolute;bottom:0;left:0;width:340px;height:250px;margin-left:-170px;will-change:transform;transition:opacity .5s;
-  background:radial-gradient(60% 100% at 50% 100%,rgba(255,238,205,.95) 0%,rgba(255,226,182,.6) 16%,rgba(255,214,160,.18) 46%,rgba(255,214,160,0) 72%);
-  -webkit-mask-image:conic-gradient(from -50deg at 50% 100%,transparent 0deg,#000 28deg,#000 72deg,transparent 100deg);mask-image:conic-gradient(from -50deg at 50% 100%,transparent 0deg,#000 28deg,#000 72deg,transparent 100deg)}
-#tw .gd{position:absolute;bottom:0;left:0;width:120px;height:60px;margin-left:-60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,200,.9),rgba(255,226,180,0));will-change:transform;transition:opacity .5s}
+#tw .beam{position:absolute;bottom:0;left:0;width:280px;height:210px;margin-left:-140px;will-change:transform;transition:opacity .5s;
+  background:radial-gradient(55% 100% at 50% 100%,rgba(255,240,210,1) 0%,rgba(255,228,186,.75) 18%,rgba(255,214,160,.2) 42%,rgba(255,214,160,0) 62%);
+  -webkit-mask-image:conic-gradient(from -40deg at 50% 100%,transparent 0deg,#000 20deg,#000 60deg,transparent 80deg);mask-image:conic-gradient(from -40deg at 50% 100%,transparent 0deg,#000 20deg,#000 60deg,transparent 80deg)}
+#tw .gd{position:absolute;bottom:0;left:0;width:90px;height:44px;margin-left:-45px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,200,.85),rgba(255,226,180,0));will-change:transform;transition:opacity .5s}
 #tw.light .beam,#tw.light .gd,#tw.light .mist{opacity:0}
 #twta{position:absolute;left:0;right:0;bottom:0;height:36px;max-height:160px;resize:none;border:0;outline:0;background:transparent;padding:0 2px;
-  font:400 21px/1.7 "Special Elite","Reem Kufi",serif;color:#14110e;caret-color:#7a2f1e;overflow:hidden;
+  font:400 21px/1.7 "Special Elite","Reem Kufi",serif;color:#0d0b09;caret-color:#7a2f1e;overflow:hidden;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%)}
 #twta{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important;min-height:0!important;-webkit-appearance:none;appearance:none}
-#twta{filter:url(#twrough);text-shadow:0 0 .7px rgba(21,18,15,.85),.3px .2px 0 rgba(21,18,15,.35)}
+#twta{filter:url(#twrough);text-shadow:0 0 .7px rgba(13,11,9,.85),.3px .2px 0 rgba(13,11,9,.35)}
 #tw.light #twta{color:#2b2621}
-#twta::placeholder{color:rgba(20,17,14,.9)}#tw.light #twta::placeholder{color:rgba(43,38,33,.35)}
+#twta::placeholder{color:#0d0b09}#tw.light #twta::placeholder{color:rgba(43,38,33,.35)}
 #tw .rail{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 308px);height:60px}
 #tw .rod{position:absolute;left:12px;right:12px;top:22px;height:9px;border-radius:5px;background:linear-gradient(#5a5c60,#2d2f32 55%,#1b1c1e);box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22)}
 #tw .rod::before,#tw .rod::after{content:"";position:absolute;top:-6px;width:10px;height:21px;border-radius:3px;background:linear-gradient(#4a4c50,#202224)}
@@ -511,7 +511,7 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw .car .ham{position:absolute;left:50%;top:-20px;width:3px;height:18px;margin-left:-1.5px;background:linear-gradient(#bbb,#666);border-radius:2px;transition:transform .06s}
 #tw .car .ham::before{content:"";position:absolute;top:-2px;left:-6px;width:15px;height:4px;border-radius:2px;background:#ddd}
 #tw .car.strike .ham{transform:translateY(-5px)}
-#tw .mist{position:absolute;left:-30px;right:-30px;top:calc(max(12px,env(safe-area-inset-top)) + 296px);height:80px;pointer-events:none;opacity:.55;transition:opacity .5s}
+#tw .mist{position:absolute;left:-30px;right:-30px;top:calc(max(12px,env(safe-area-inset-top)) + 296px);height:80px;pointer-events:none;opacity:.3;transition:opacity .5s}
 #tw .mist i{position:absolute;width:180px;height:38px;border-radius:50%;background:radial-gradient(closest-side,rgba(220,215,205,.16),rgba(220,215,205,0));animation:twDrift 9s ease-in-out infinite alternate}
 #tw .mist i:nth-child(1){left:0;top:10px}#tw .mist i:nth-child(2){left:38%;top:26px;animation-duration:11s}#tw .mist i:nth-child(3){right:0;top:6px;animation-duration:13s}
 @keyframes twDrift{to{transform:translate3d(40px,-6px,0)}}
