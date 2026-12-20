@@ -496,6 +496,7 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
   font:400 21px/1.7 "Special Elite","Amiri",serif;color:#14110e;caret-color:#7a2f1e;overflow:hidden;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%)}
 #twta{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important;min-height:0!important;-webkit-appearance:none;appearance:none}
+#twta{filter:url(#twrough);text-shadow:0 0 .7px rgba(21,18,15,.85),.3px .2px 0 rgba(21,18,15,.35)}
 #tw.light #twta{color:#2b2621}
 #twta::placeholder{color:rgba(20,17,14,.9)}#tw.light #twta::placeholder{color:rgba(43,38,33,.35)}
 #tw .rail{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 308px);height:60px}
@@ -514,6 +515,7 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw .mist i{position:absolute;width:180px;height:38px;border-radius:50%;background:radial-gradient(closest-side,rgba(220,215,205,.16),rgba(220,215,205,0));animation:twDrift 9s ease-in-out infinite alternate}
 #tw .mist i:nth-child(1){left:0;top:10px}#tw .mist i:nth-child(2){left:38%;top:26px;animation-duration:11s}#tw .mist i:nth-child(3){right:0;top:6px;animation-duration:13s}
 @keyframes twDrift{to{transform:translate3d(40px,-6px,0)}}
+#tw .twbar>span{flex:1}
 #tw .twbar{position:absolute;left:22px;right:22px;top:calc(max(12px,env(safe-area-inset-top)) + 384px);display:flex;align-items:center;justify-content:space-between}
 #tw .twsend{height:44px;padding:0 24px;border-radius:14px;border:0;background:#e9e1d1;color:#1e1b17;font:16px "Special Elite","Amiri",serif;box-shadow:0 6px 14px rgba(0,0,0,.35);cursor:pointer}
 #tw .twsend[disabled]{opacity:.35}
@@ -560,13 +562,14 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
   <div class="grid" id="grid"></div>
 </main>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="twrough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
 <div id="tw" role="dialog" aria-label="Thoughts" dir="rtl">
   <div class="twtop"><button id="twx" aria-label="Back">→</button><span class="twttl" dir="ltr">Thoughts</span><span class="twcnt" id="twcnt" dir="ltr">0 / 1000</span></div>
   <div class="twhdr" id="twhdr"></div>
   <div class="stage" id="twst"><div class="bm"><div class="beam" id="twbeam"></div><div class="gd" id="twgd"></div></div><textarea id="twta" maxlength="1000" dir="auto" placeholder="ابدأ هنا."></textarea></div>
   <div class="mist"><i></i><i></i><i></i></div>
   <div class="rail"><div class="rod"></div><div class="car" id="twcar"><div class="ham"></div><div class="cb"><i></i><i></i></div></div></div>
-  <div class="twbar"><button class="twsend" id="twsend" disabled>أرسل</button><button class="twmode" id="twmode" aria-label="Light">☼</button></div>
+  <div class="twbar"><button class="twsend" id="twsend" disabled>أرسل</button><span></span><button class="twmode" id="twfont" aria-label="Font" style="font:16px 'Special Elite',serif">Aa</button><button class="twmode" id="twmode" aria-label="Light">☼</button></div>
 </div>
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
@@ -1059,6 +1062,12 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
     car.classList.add("strike"); clearTimeout(hT); hT=setTimeout(()=>car.classList.remove("strike"),60); });
   ["click","keyup"].forEach(e=>ta.addEventListener(e,()=>{ lastLine=caret().line; place(false); }));
   document.getElementById("twmode").onclick=()=>tw.classList.toggle("light");
+  const TWF=[["Noto Naskh Arabic","نسخ"],["Markazi Text","مركزي"],["Scheherazade New","شهرزاد"],["Noto Kufi Arabic","كوفي"],["Reem Kufi","ريم كوفي"]];
+  let twfi=-1;
+  const loadF=()=>{ if(document.getElementById("twfonts")) return; const l=document.createElement("link"); l.id="twfonts"; l.rel="stylesheet";
+    l.href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500&family=Markazi+Text:wght@500&family=Scheherazade+New:wght@500&family=Noto+Kufi+Arabic:wght@400&family=Reem+Kufi:wght@400&display=swap"; document.head.appendChild(l); };
+  document.getElementById("twfont").onclick=()=>{ loadF(); twfi=(twfi+1)%TWF.length; const f=TWF[twfi];
+    ta.style.fontFamily=`"Special Elite","${f[0]}",serif`; toast((twfi+1)+" · "+f[1]); setTimeout(()=>place(false),150); };
   document.getElementById("twx").onclick=()=>{ if(sid){ st(sid).notes=ta.value; save(); } close(); if(sid) openBook(sid); };
   send.onclick=()=>{ if(!sid||!ta.value.trim()) return; zip(); st(sid).notes=ta.value.trim(); save(); sendNote(sid); car.classList.add("back"); car.style.transform="translate3d(22px,0,0)";
     setTimeout(()=>{ close(); openBook(sid); toast("Sent to the writer ✦"); },380); };
