@@ -8,8 +8,8 @@
   "minutes": 4,
   "cover": "stories/daeni-ashrah.jpg",
   "file": "stories/daeni-ashrah.txt",
-  "draft": true,
-  "fill": true
+  "fill": true,
+  "new": true
  },
  {
   "id": "lujub-alablaq",
@@ -33,8 +33,7 @@
   "year": 2026,
   "minutes": 4,
   "cover": "stories/rahn-addayn.jpg",
-  "file": "stories/rahn-addayn.txt",
-  "new": true
+  "file": "stories/rahn-addayn.txt"
  },
  {
   "id": "laqta-nadira",
