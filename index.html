@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="plũme">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&family=Italiana&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&family=Italiana&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#000;--s1:#0a0a0a;--s2:#111;--s3:#171717;--line:#1c1c1c;--line2:#2a2a2a;
@@ -472,6 +472,52 @@ body.ringon .scrim.on{animation:scrIn .25s ease-out both}
 body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) both;transform-origin:50% 40%}
 @keyframes scrIn{from{opacity:0}to{opacity:1}}
 @keyframes popIn{from{opacity:0;transform:scale(.55) translate3d(0,20px,0)}to{opacity:1;transform:none}}
+
+/* Thoughts: typewriter overlay (owner test) */
+.twbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:18px!important;font:400 19px "Special Elite","Italiana",serif!important;letter-spacing:.04em;position:relative}
+.twbtn .twico{opacity:.9}
+.twbtn .twdot{position:absolute;top:12px;left:16px;width:7px;height:7px;border-radius:50%;background:#c9a8f0;box-shadow:0 0 8px #c9a8f0}
+#tw{position:fixed;inset:0;z-index:40;background:radial-gradient(130% 70% at 50% 40%,#2c2926 0%,#1c1a18 55%,#0f0e0d 100%);color:#efe2c8;display:none;opacity:0;transition:opacity .3s,background .5s}
+#tw.on{display:block}#tw.vis{opacity:1}
+#tw.light{background:#ece5d6;color:#2b2621}
+#tw .twtop{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+#tw .twtop button{width:44px;height:44px;border:0;background:none;color:inherit;opacity:.6;font-size:22px;cursor:pointer}
+#tw .twttl{font:400 20px "Special Elite",serif;letter-spacing:.06em;opacity:.75}
+#tw .twcnt{font:12px "Special Elite",monospace;opacity:.4;min-width:44px;text-align:center}
+#tw .twhdr{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 70px);left:0;right:0;text-align:center;font:13px "Special Elite","Amiri",serif;opacity:.3}
+#tw .stage{position:absolute;left:22px;right:22px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);height:200px}
+#tw .bm{position:absolute;left:0;right:0;bottom:-24px;height:250px;pointer-events:none}
+#tw .beam{position:absolute;bottom:0;left:0;width:340px;height:250px;margin-left:-170px;will-change:transform;transition:opacity .5s;
+  background:radial-gradient(60% 100% at 50% 100%,rgba(255,238,205,.95) 0%,rgba(255,226,182,.6) 16%,rgba(255,214,160,.18) 46%,rgba(255,214,160,0) 72%);
+  -webkit-mask-image:conic-gradient(from -50deg at 50% 100%,transparent 0deg,#000 28deg,#000 72deg,transparent 100deg);mask-image:conic-gradient(from -50deg at 50% 100%,transparent 0deg,#000 28deg,#000 72deg,transparent 100deg)}
+#tw .gd{position:absolute;bottom:0;left:0;width:120px;height:60px;margin-left:-60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,200,.9),rgba(255,226,180,0));will-change:transform;transition:opacity .5s}
+#tw.light .beam,#tw.light .gd,#tw.light .mist{opacity:0}
+#twta{position:absolute;left:0;right:0;bottom:0;height:36px;max-height:160px;resize:none;border:0;outline:0;background:transparent;padding:0 2px;
+  font:400 21px/1.7 "Special Elite","Amiri",serif;color:#14110e;caret-color:#7a2f1e;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%)}
+#twta{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important;min-height:0!important;-webkit-appearance:none;appearance:none}
+#tw.light #twta{color:#2b2621}
+#twta::placeholder{color:rgba(20,17,14,.9)}#tw.light #twta::placeholder{color:rgba(43,38,33,.35)}
+#tw .rail{position:absolute;left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 308px);height:60px}
+#tw .rod{position:absolute;left:12px;right:12px;top:22px;height:9px;border-radius:5px;background:linear-gradient(#5a5c60,#2d2f32 55%,#1b1c1e);box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22)}
+#tw .rod::before,#tw .rod::after{content:"";position:absolute;top:-6px;width:10px;height:21px;border-radius:3px;background:linear-gradient(#4a4c50,#202224)}
+#tw .rod::before{left:-3px}#tw .rod::after{right:-3px}
+#tw .car{position:absolute;top:10px;left:0;width:64px;height:30px;margin-left:-32px;will-change:transform;transition:transform .09s cubic-bezier(.3,1.4,.5,1)}
+#tw .car.back{transition:transform .4s cubic-bezier(.25,.9,.3,1)}
+#tw .car .cb{position:absolute;inset:0;border-radius:12px;background:linear-gradient(#5d6448,#3b402c 60%,#2a2e20);box-shadow:0 6px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:5px}
+#tw .car .cb i{width:5px;height:5px;border-radius:50%;background:#c86f2d;box-shadow:0 0 6px #ff9a4a}
+#tw .car .cb i+i{background:#8fd16b;box-shadow:0 0 6px #9fe07a}
+#tw .car .ham{position:absolute;left:50%;top:-20px;width:3px;height:18px;margin-left:-1.5px;background:linear-gradient(#bbb,#666);border-radius:2px;transition:transform .06s}
+#tw .car .ham::before{content:"";position:absolute;top:-2px;left:-6px;width:15px;height:4px;border-radius:2px;background:#ddd}
+#tw .car.strike .ham{transform:translateY(-5px)}
+#tw .mist{position:absolute;left:-30px;right:-30px;top:calc(max(12px,env(safe-area-inset-top)) + 296px);height:80px;pointer-events:none;opacity:.55;transition:opacity .5s}
+#tw .mist i{position:absolute;width:180px;height:38px;border-radius:50%;background:radial-gradient(closest-side,rgba(220,215,205,.16),rgba(220,215,205,0));animation:twDrift 9s ease-in-out infinite alternate}
+#tw .mist i:nth-child(1){left:0;top:10px}#tw .mist i:nth-child(2){left:38%;top:26px;animation-duration:11s}#tw .mist i:nth-child(3){right:0;top:6px;animation-duration:13s}
+@keyframes twDrift{to{transform:translate3d(40px,-6px,0)}}
+#tw .twbar{position:absolute;left:22px;right:22px;top:calc(max(12px,env(safe-area-inset-top)) + 384px);display:flex;align-items:center;justify-content:space-between}
+#tw .twsend{height:44px;padding:0 24px;border-radius:14px;border:0;background:#e9e1d1;color:#1e1b17;font:16px "Special Elite","Amiri",serif;box-shadow:0 6px 14px rgba(0,0,0,.35);cursor:pointer}
+#tw .twsend[disabled]{opacity:.35}
+#tw .twmode{width:44px;height:44px;border-radius:50%;border:0;background:none;color:inherit;opacity:.55;font-size:20px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -514,6 +560,14 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
   <div class="grid" id="grid"></div>
 </main>
 
+<div id="tw" role="dialog" aria-label="Thoughts" dir="rtl">
+  <div class="twtop"><button id="twx" aria-label="Back">→</button><span class="twttl" dir="ltr">Thoughts</span><span class="twcnt" id="twcnt" dir="ltr">0 / 1000</span></div>
+  <div class="twhdr" id="twhdr"></div>
+  <div class="stage" id="twst"><div class="bm"><div class="beam" id="twbeam"></div><div class="gd" id="twgd"></div></div><textarea id="twta" maxlength="1000" dir="auto" placeholder="ابدأ هنا."></textarea></div>
+  <div class="mist"><i></i><i></i><i></i></div>
+  <div class="rail"><div class="rod"></div><div class="car" id="twcar"><div class="ham"></div><div class="cb"><i></i><i></i></div></div></div>
+  <div class="twbar"><button class="twsend" id="twsend" disabled>أرسل</button><button class="twmode" id="twmode" aria-label="Light">☼</button></div>
+</div>
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -682,6 +736,7 @@ function render(){
   setH(grid, list.length ? `<div class="bans">${list.map(b=>banHTML(b,0,false)).join("")}</div>` : `<div class="empty">${I.book}${msg}</div>`);
 }
 
+const TWICON=`<svg class="twico" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V2.5h12V6"/><rect x="2" y="6" width="26" height="7" rx="2"/><path d="M1 8.5h1M28 8.5h1"/><path d="M4 13l-1.5 8.5h25L26 13"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="13" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/><circle cx="21" cy="17" r=".9" fill="currentColor"/><path d="M11 19.6h8"/></svg>`;
 function openBook(id){
   const b = books().find(x=>x.id===id); if(!b) return;
   const s = st(id), m = $("modal");
@@ -703,7 +758,7 @@ function openBook(id){
      ${[["done","أنهيتها","check"]].map(([k,l,ic])=>`<button class="btn ${s.shelf===k?"on":""}" data-shelfset="${k}">${I[ic]} ${l}</button>`).join("")}
      <button class="btn ${s.fav?"on":""}" data-fav>${s.fav?I.heartf:I.heart} المفضلة</button>
    </div></div>
-   <div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"Sign in to write a note ✦"}">${esc(s.notes)}</textarea><div class="hint" dir="ltr" style="text-align:right">Your notes and rating go straight to the writer.</div></div>
+   ${isOwner()?`<div class="section"><button class="btn twbtn" data-thoughts>${TWICON}<span>Thoughts</span>${s.notes?`<i class="twdot"></i>`:""}</button><div class="hint" dir="ltr" style="text-align:right">Your thoughts and rating go straight to the writer.</div></div>`:`<div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"Sign in to write a note ✦"}">${esc(s.notes)}</textarea><div class="hint" dir="ltr" style="text-align:right">Your notes and rating go straight to the writer.</div></div>`}
 `;
   m.dataset.id = id; delete m.dataset.edit;
   $("scrim").classList.add("on");
@@ -927,6 +982,7 @@ $("modal").addEventListener("click",e=>{
   if(r){ const v=+r.dataset.r; s.rating=s.rating===v?0:v; save(); openBook(id); return; }
   const sh = e.target.closest("[data-shelfset]");
   if(sh){ const k=sh.dataset.shelfset; s.shelf=s.shelf===k?"":k; if(k==="done"&&s.shelf) s.progress=100; save(); openBook(id); toast(s.shelf?"أُضيفت إلى رفّك":"أُزيلت من الرف"); return; }
+  if(e.target.closest("[data-thoughts]")){ window.openThoughts&&window.openThoughts(id); return; }
   if(e.target.closest("[data-fav]")){ s.fav=!s.fav; save(); openBook(id); return; }
 });
 $("modal").addEventListener("focusin",e=>{ if(e.target.id==="notes" && !window.__user){ e.target.blur(); needLogin(); } });
@@ -967,6 +1023,32 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
       if(y>30 && y<r.height-90){ if(Math.abs(x)<90){ try{ openBook(items[front].dataset.id); }catch(_){} } else { vel=0; ang+= (x<0?1:-1)*step; } } }
     kick(); });
   el.addEventListener("pointercancel",()=>{ drag=null; kick(); });
+})();
+
+// ---- Thoughts: typewriter overlay (owner test) ----
+(()=>{ const tw=document.getElementById("tw"), ta=document.getElementById("twta"), car=document.getElementById("twcar"), beam=document.getElementById("twbeam"), gd=document.getElementById("twgd"),
+    stg=document.getElementById("twst"), send=document.getElementById("twsend"), cnt=document.getElementById("twcnt");
+  let sid=null, lastLine=0, hT=0;
+  const mir=document.createElement("div"); Object.assign(mir.style,{position:"fixed",visibility:"hidden",whiteSpace:"pre-wrap",wordWrap:"break-word",top:"0",left:"0",pointerEvents:"none",zIndex:"-1"}); document.body.appendChild(mir);
+  const caret=()=>{ const cs=getComputedStyle(ta); ["font","letterSpacing","padding","boxSizing","lineHeight","direction"].forEach(k=>mir.style[k]=cs[k]);
+    mir.style.width=ta.clientWidth+"px"; mir.dir=ta.dir&&ta.dir!=="auto"?ta.dir:(/[\u0600-\u06FF]/.test(ta.value)||!ta.value?"rtl":"ltr");
+    mir.textContent=ta.value.slice(0,ta.selectionStart); const mk=document.createElement("span"); mk.textContent="\u200b"; mir.appendChild(mk);
+    const mr=mir.getBoundingClientRect(), r=mk.getBoundingClientRect(); return {x:r.left-mr.left, line:Math.round((r.top-mr.top)/parseFloat(cs.lineHeight))}; };
+  const place=back=>{ const {x}=caret(); car.classList.toggle("back",!!back); car.style.transform=`translate3d(${stg.offsetLeft+x}px,0,0)`; beam.style.transform=gd.style.transform=`translate3d(${x}px,0,0)`;
+    ta.style.height="36px"; ta.style.height=Math.min(160,ta.scrollHeight)+"px"; ta.scrollTop=ta.scrollHeight; };
+  const upd=()=>{ send.disabled=!ta.value.trim(); cnt.textContent=ta.value.length+" / 1000"; };
+  window.openThoughts=id=>{ if(!window.__user){ needLogin(); return; } sid=id; const b=books().find(x=>x.id===id);
+    document.getElementById("twhdr").textContent=b?b.title:""; ta.value=(st(id).notes||""); upd();
+    tw.classList.add("on"); requestAnimationFrame(()=>{ tw.classList.add("vis"); lastLine=caret().line; place(true); setTimeout(()=>{ try{ ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length); place(false); }catch(e){} },60); }); };
+  const close=()=>{ tw.classList.remove("vis"); ta.blur(); setTimeout(()=>tw.classList.remove("on"),300); };
+  ta.addEventListener("input",()=>{ upd(); const {line}=caret(); const nl=line!==lastLine; lastLine=line; place(nl);
+    car.classList.add("strike"); clearTimeout(hT); hT=setTimeout(()=>car.classList.remove("strike"),60); });
+  ["click","keyup"].forEach(e=>ta.addEventListener(e,()=>{ lastLine=caret().line; place(false); }));
+  document.getElementById("twmode").onclick=()=>tw.classList.toggle("light");
+  document.getElementById("twx").onclick=()=>{ if(sid){ st(sid).notes=ta.value; save(); } close(); if(sid) openBook(sid); };
+  send.onclick=()=>{ if(!sid||!ta.value.trim()) return; st(sid).notes=ta.value.trim(); save(); sendNote(sid); car.classList.add("back"); car.style.transform="translate3d(22px,0,0)";
+    setTimeout(()=>{ close(); openBook(sid); toast("Sent to the writer ✦"); },380); };
+  addEventListener("resize",()=>{ if(tw.classList.contains("on")) place(false); });
 })();
 // ---- splash screen ----
 (()=>{ const sp=$("splash"); if(!sp) return;
