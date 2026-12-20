@@ -1061,7 +1061,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; if(isFlow()) return drawFlow(rg); rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
     let f=0,best=1e9;
     items.forEach((it,i)=>{ const a=norm(ang-i*step), c=Math.cos(a*Math.PI/180), d=Math.min(a,360-a);
-      const ov=(Math.round((0.3+0.7*((c+1)/2)**1.7)*6)/6).toFixed(2); if(it.__o!==ov){ it.__o=ov; it.firstChild.style.opacity=ov; } if(d<best){best=d;f=i;} });
+      if(d<best){best=d;f=i;} });
     if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
   const loop=()=>{ raf=0; if(drag){ draw(); return; }
     if(Math.abs(vel)>0.3 && !(isFlow() && (ang<0||ang>(items.length-1)*step))){ vel=Math.max(-9,Math.min(9,vel)); ang+=vel; vel*=0.92; draw(); raf=requestAnimationFrame(loop); return; }
