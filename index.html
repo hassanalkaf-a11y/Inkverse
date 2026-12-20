@@ -536,7 +536,9 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 
 /* Cover Flow mode (owner test) */
 #ring.flow .rst{perspective:900px;perspective-origin:50% 45%}
-#ring.flow .rf{animation:none!important;-webkit-box-reflect:below 4px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
+#ring.flow .rf{animation:none!important;border-radius:6px 12px 12px 6px}
+#ring.flow .rst::after{content:"";position:absolute;left:-10px;right:-10px;top:calc(50% + 111px);height:14px;background:linear-gradient(#3a2a4e,#1d1428 60%,#0d0914);box-shadow:0 10px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(220,200,255,.35)}
+#ring.flow .rgl{display:none}
 #ring.flow .ri{transition:none}
 #ring.flow .rgl{opacity:.6}
 
@@ -1033,9 +1035,9 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   // Cover Flow layout: pos = ang/step (continuous index of the centred cover)
   const drawFlow=rg=>{ rg.style.transform="none"; const pos=ang/step; let f=Math.max(0,Math.min(items.length-1,Math.round(pos)));
     items.forEach((it,i)=>{ const o=i-pos, a=Math.abs(o), s=Math.sign(o);
-      const x = a<=1 ? -o*104 : -s*(104+(a-1)*38), z = a<=1 ? 80-a*80 : -(a-1)*40, ry = a<=1 ? o*62 : s*62;
+      const x = a<=1 ? -o*112 : -s*(112+(a-1)*24), z = a<=1 ? 70-a*70 : -(a-1)*4, ry = a<=1 ? o*82 : s*82;
       it.style.transform=`translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
-      it.style.zIndex=String(1000-Math.round(a*10)); it.style.opacity = a>3.6 ? "0" : "1"; it.firstChild.style.opacity="1"; });
+      it.style.zIndex=String(1000-Math.round(a*10)); it.style.opacity = a>8 ? "0" : "1"; it.firstChild.style.opacity="1"; });
     if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
   const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; if(isFlow()) return drawFlow(rg); rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
     let f=0,best=1e9;
