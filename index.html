@@ -566,7 +566,6 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw.light .gauze{color:rgba(80,72,62,1)}
 #tw.light .gzs{opacity:.28}
 
-#ring .rdim{position:absolute;left:0;right:0;top:0;height:58%;pointer-events:none;z-index:2;background:linear-gradient(to bottom,rgba(9,5,15,.78) 0%,rgba(9,5,15,.55) 45%,rgba(9,5,15,0) 100%)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -779,7 +778,7 @@ function render(){
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl0 = (LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
-    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri${b.new&&!b.draft&&!(state[b.id]||{}).opened?" rnew":""}" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="stories/t/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(b.cover)}'" alt="" draggable="false" decoding="async"></div></div>`).join("")}</div></div><div class="rdim"></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4><p class="rgnew">✦ جديدة</p></div>` : "";
+    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri${b.new&&!b.draft&&!(state[b.id]||{}).opened?" rnew":""}" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="stories/t/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(b.cover)}'" alt="" draggable="false" decoding="async"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4><p class="rgnew">✦ جديدة</p></div>` : "";
     document.body.classList.toggle("ringon", !!rh);
     if($("ring").__h!==rh){ $("ring").innerHTML=rh; $("ring").__h=rh; window.ringInit&&window.ringInit(); } }catch(e){}
   const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
@@ -1062,7 +1061,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; if(isFlow()) return drawFlow(rg); rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
     let f=0,best=1e9;
     items.forEach((it,i)=>{ const a=norm(ang-i*step), c=Math.cos(a*Math.PI/180), d=Math.min(a,360-a);
-      if(d<best){best=d;f=i;} });
+      const ov=(Math.round((0.3+0.7*((c+1)/2)**1.7)*6)/6).toFixed(2); if(it.__o!==ov){ it.__o=ov; it.firstChild.style.opacity=ov; } if(d<best){best=d;f=i;} });
     if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
   const loop=()=>{ raf=0; if(drag){ draw(); return; }
     if(Math.abs(vel)>0.3 && !(isFlow() && (ang<0||ang>(items.length-1)*step))){ vel=Math.max(-9,Math.min(9,vel)); ang+=vel; vel*=0.92; draw(); raf=requestAnimationFrame(loop); return; }

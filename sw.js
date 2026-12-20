@@ -1,4 +1,4 @@
-const CACHE="inkverse-v136";
+const CACHE="inkverse-v137";
 const STORE="inkverse-stories"; // story texts, covers and fonts: kept across app updates so stories open offline
 const SHELL=["./","index.html","books.json","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
