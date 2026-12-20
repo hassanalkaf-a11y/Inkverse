@@ -481,8 +481,8 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw{position:fixed;inset:0;z-index:40;background:#0b0a09;color:#efe2c8;display:none;opacity:0;transition:opacity .3s,color .45s}
 #tw.on{display:block}#tw.vis{opacity:1}
 #tw>*{z-index:1}
-#tw .twpaper{position:absolute;z-index:0;left:6px;right:6px;top:calc(max(12px,env(safe-area-inset-top)) + 58px);bottom:-30px;border-radius:50% 50% 0 0 / 38px 38px 0 0;
-  background:radial-gradient(120% 70% at 50% 40%,#3a3530 0%,#24201c 55%,#141210 100%);box-shadow:0 -6px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden;pointer-events:none}
+#tw .twpaper{position:absolute;z-index:0;left:6px;right:6px;top:calc(max(12px,env(safe-area-inset-top)) + 58px);bottom:-30px;border-radius:20% 20% 0 0 / 74px 74px 0 0;
+  background:linear-gradient(to bottom,rgba(0,0,0,.38) 0,rgba(0,0,0,.12) 34px,rgba(0,0,0,0) 80px),linear-gradient(to right,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 86%,rgba(0,0,0,.28) 100%),#3a3631;box-shadow:0 -4px 18px rgba(0,0,0,.6);overflow:hidden;pointer-events:none}
 #tw .twpaper::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 30%,#f1ebdf 0%,#e9e1d1 60%,#ddd3c0 100%);opacity:0;transition:opacity .45s ease}
 #tw.light .twpaper::after{opacity:1}
 #tw.light{color:#2b2621}
@@ -555,7 +555,7 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw.light .twseg{background:rgba(43,38,33,.06);border-color:rgba(43,38,33,.18)}
 #tw.light .twseg button.on{background:rgba(43,38,33,.12)}
 
-#tw.light #twta{caret-color:transparent}
+#tw #twta{caret-color:transparent!important}
 
 
 /* old cobweb gauze on the rod: soft torn wisps, some draped at the ends, some dragged behind the carriage */
