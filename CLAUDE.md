@@ -22,7 +22,7 @@ Every push to `main` is the release; friends get it at the same link automatical
   `fill: true` makes the cover fill its square tile (default shows the whole cover).
   `new: true` shows the gold «جديد» badge until the reader opens it — move it to the newest story.
 - `stories/<id>.txt` — story text. Blank line = paragraph, `# ` = heading, `***` = scene break. Short Latin-only lines render as gold centered clues.
-- `stories/<id>.jpg` — cover, resized to max 900px.
+- `stories/<id>.jpg` — cover, resized to max 900px. Also make `stories/t/<id>.jpg` (352×500, centre-cropped to 176:250, q80): the small thumbnail the ring uses so rotation stays smooth on iPhone (falls back to the full cover if missing).
 - `sw.js` — service worker, network-first. **Bump `CACHE` (`inkverse-vNN`) on every change.** Story texts, covers and fonts go to the separate `inkverse-stories` cache (kept across updates) so stories open offline; the app prefetches all visible stories after load.
 - Writer dashboard (`openDash`, owner only, button in the account card): lists every `users/*` doc; needs the Firestore rule that lets the owner email read all user docs.
 - `push/OneSignalSDKWorker.js` — OneSignal worker (scope `/Inkverse/push/`).
