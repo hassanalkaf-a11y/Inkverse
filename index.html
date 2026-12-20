@@ -992,7 +992,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   // WebGL ring (owner preview): one canvas, GPU draws all covers; DOM ring hidden
   const GL={on:false};
   GL.init=()=>{ GL.on=false; el.classList.remove("gl"); if(GL.raf){cancelAnimationFrame(GL.raf);GL.raf=0;}
-    const want=isOwner()||/[?&]gl=1/.test(location.search); if(!want||isFlow()||!items.length) return;
+    const want=!/[?&]gl=0/.test(location.search); if(!want||isFlow()||!items.length) return;
     const rst=el.querySelector(".rst"); if(!rst) return;
     let cv=rst.querySelector("canvas.r3"); if(!cv){ cv=document.createElement("canvas"); cv.className="r3"; rst.appendChild(cv); }
     const g=GL.g&&GL.cv===cv?GL.g:cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true});
