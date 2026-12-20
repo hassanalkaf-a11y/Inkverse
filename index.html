@@ -452,7 +452,7 @@ body>header{position:sticky!important;top:0;z-index:6;background:linear-gradient
 /* floating ring of covers  */
 #ring:empty{display:none}
 body.ringon #grid,body.ringon #feat{display:none}
-#ring{position:relative;height:max(460px,calc(100svh - 300px));margin:0 -16px 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+#ring{position:relative;height:max(460px,calc(100svh - 300px));margin:0 -16px 8px;touch-action:none;contain:layout paint;user-select:none;-webkit-user-select:none;overflow:hidden}
 #ring .rst{position:absolute;inset:0 0 60px;perspective:1000px;perspective-origin:50% 20%}
 #ring .rg{position:absolute;left:50%;top:50%;margin-top:-140px;width:0;height:0;transform-style:preserve-3d;will-change:transform}
 #ring .ri{position:absolute;left:-88px;top:0;width:176px;height:250px;cursor:pointer}
@@ -565,6 +565,8 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw .gzs{opacity:.5}
 #tw.light .gauze{color:rgba(80,72,62,1)}
 #tw.light .gzs{opacity:.28}
+
+#ring .rdim{position:absolute;left:0;right:0;top:0;height:58%;pointer-events:none;z-index:2;background:linear-gradient(to bottom,rgba(9,5,15,.78) 0%,rgba(9,5,15,.55) 45%,rgba(9,5,15,0) 100%)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -777,7 +779,7 @@ function render(){
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl0 = (LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
-    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri${b.new&&!b.draft&&!(state[b.id]||{}).opened?" rnew":""}" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="stories/t/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(b.cover)}'" alt="" draggable="false" decoding="async"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4><p class="rgnew">✦ جديدة</p></div>` : "";
+    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri${b.new&&!b.draft&&!(state[b.id]||{}).opened?" rnew":""}" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="stories/t/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(b.cover)}'" alt="" draggable="false" decoding="async"></div></div>`).join("")}</div></div><div class="rdim"></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4><p class="rgnew">✦ جديدة</p></div>` : "";
     document.body.classList.toggle("ringon", !!rh);
     if($("ring").__h!==rh){ $("ring").innerHTML=rh; $("ring").__h=rh; window.ringInit&&window.ringInit(); } }catch(e){}
   const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
@@ -1060,7 +1062,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; if(isFlow()) return drawFlow(rg); rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
     let f=0,best=1e9;
     items.forEach((it,i)=>{ const a=norm(ang-i*step), c=Math.cos(a*Math.PI/180), d=Math.min(a,360-a);
-      const ov=(0.28+0.72*((c+1)/2)**1.7).toFixed(2); if(it.__o!==ov){ it.__o=ov; it.firstChild.style.opacity=ov; } if(d<best){best=d;f=i;} });
+      if(d<best){best=d;f=i;} });
     if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
   const loop=()=>{ raf=0; if(drag){ draw(); return; }
     if(Math.abs(vel)>0.3 && !(isFlow() && (ang<0||ang>(items.length-1)*step))){ vel=Math.max(-9,Math.min(9,vel)); ang+=vel; vel*=0.92; draw(); raf=requestAnimationFrame(loop); return; }
@@ -1077,10 +1079,10 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
     const ease=x=>1-Math.pow(1-x,4);
     const f=now=>{ if(!tw0) return; const k=Math.min(1,(now-t0)/dur); ang=from*(1-ease(k)); draw(); if(k<1) requestAnimationFrame(f); else { tw0=0; ang=0; draw(); el.classList.add("land"); setTimeout(()=>el.classList.remove("land"),900); } };
     setTimeout(()=>requestAnimationFrame(f),350); };
-  el.addEventListener("pointerdown",e=>{ if(!items.length) return; tw0=0; drag={x:e.clientX,y:e.clientY,a:ang,lx:e.clientX,lt:performance.now(),moved:false,v:false}; vel=0; },{passive:true});
+  el.addEventListener("pointerdown",e=>{ if(!items.length) return; tw0=0; drag={x:e.clientX,y:e.clientY,a:ang,lx:e.clientX,lt:performance.now(),moved:false,v:false,hist:[[performance.now(),e.clientX]]}; vel=0; try{ el.setPointerCapture(e.pointerId); }catch(_){} },{passive:true});
   el.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if(!drag.moved){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ drag=null; return; } if(Math.abs(dx)<6) return; drag.moved=true; }
-    const k=isFlow()?step/100:0.28, now=performance.now(); vel=(e.clientX-drag.lx)*k/Math.max(1,(now-drag.lt)/16); drag.lx=e.clientX; drag.lt=now; ang=drag.a+dx*k;
+    const k=isFlow()?step/100:0.28, now=performance.now(); drag.hist.push([now,e.clientX]); while(drag.hist.length>2 && now-drag.hist[0][0]>80) drag.hist.shift(); const h0=drag.hist[0]; vel=(e.clientX-h0[1])*k/Math.max(1,(now-h0[0])/16); drag.lx=e.clientX; drag.lt=now; ang=drag.a+dx*k;
     if(isFlow()){ const mx=(items.length-1)*step; if(ang<0) ang*=0.35; else if(ang>mx) ang=mx+(ang-mx)*0.35; } kick(); },{passive:true});
   el.addEventListener("pointerup",e=>{ if(!drag) return; const d=drag; drag=null;
     if(!d.moved && front>=0){ const r=el.getBoundingClientRect(), x=e.clientX-(r.left+r.width/2), y=e.clientY-r.top;
