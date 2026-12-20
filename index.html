@@ -452,14 +452,14 @@ body>header{position:sticky!important;top:0;z-index:6;background:linear-gradient
 /* floating ring of covers  */
 #ring:empty{display:none}
 body.ringon #grid,body.ringon #feat{display:none}
-#ring{position:relative;height:max(500px,calc(100svh - 280px));margin:0 -16px 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+#ring{position:relative;height:max(460px,calc(100svh - 300px));margin:0 -16px 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
 #ring .rst{position:absolute;inset:0 0 60px;perspective:1000px;perspective-origin:50% 20%}
-#ring .rg{position:absolute;left:50%;top:50%;margin-top:-158px;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-#ring .ri{position:absolute;left:-100px;top:0;width:200px;height:284px;cursor:pointer}
+#ring .rg{position:absolute;left:50%;top:50%;margin-top:-140px;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+#ring .ri{position:absolute;left:-88px;top:0;width:176px;height:250px;cursor:pointer}
 #ring .rf{width:100%;height:100%;border-radius:14px;overflow:hidden;background:#140d1f;box-shadow:0 18px 36px rgba(0,0,0,.6),0 0 0 .5px rgba(220,200,255,.28);animation:rFloat 5s ease-in-out infinite}
 #ring .rf img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 @keyframes rFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-13px,0)}}
-#ring .rgl{position:absolute;left:50%;bottom:110px;width:320px;height:40px;margin-left:-160px;border-radius:50%;background:radial-gradient(closest-side,rgba(155,107,214,.45),transparent);pointer-events:none}
+#ring .rgl{position:absolute;left:50%;bottom:118px;width:300px;height:40px;margin-left:-150px;border-radius:50%;background:radial-gradient(closest-side,rgba(155,107,214,.45),transparent);pointer-events:none}
 #ring .rgcap{position:absolute;left:0;right:0;bottom:44px;text-align:center;pointer-events:none}
 #ring .rgcap h4{all:unset;display:block;width:100%;text-align:center;font-family:var(--display);font-weight:700;font-size:28px;line-height:1.3;color:#f3eaff;text-shadow:0 0 16px rgba(155,107,214,.55)}
 #ring .rhint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:rgba(220,205,245,.4);pointer-events:none}
@@ -1059,7 +1059,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
     const mx=(items.length-1)*step, tg=isFlow()?Math.max(0,Math.min(mx,Math.round(ang/step)*step)):Math.round(ang/step)*step, d=tg-ang; if(Math.abs(d)>0.03){ ang+=d*0.15; draw(); raf=requestAnimationFrame(loop); } else { ang=tg; draw(); } };
   const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
   window.ringInit=()=>{ items=[...el.querySelectorAll(".ri")]; cap=el.querySelector(".rgcap h4"); front=-1; if(!items.length) return;
-    step=360/items.length; R=Math.round(100/Math.tan(Math.PI/items.length))+56;
+    step=360/items.length; R=Math.round(88/Math.tan(Math.PI/items.length))+50;
     items.forEach((it,i)=>{ if(!isFlow()) it.style.transform=`rotateY(${-i*step}deg) translate3d(0,0,${R}px)`; it.firstChild.style.animationDelay=(-(i*0.71)%5).toFixed(2)+"s"; });
     ang=Math.round(ang/step)*step; if(isFlow()) ang=Math.max(0,Math.min((items.length-1)*step,ang)); draw();
     if(!isFlow() && !window.__ringIntro && items[0] && items[0].classList.contains("rnew")){ window.__ringIntro=1; intro(); } };
@@ -1076,7 +1076,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
     if(isFlow()){ const mx=(items.length-1)*step; if(ang<0) ang*=0.35; else if(ang>mx) ang=mx+(ang-mx)*0.35; } kick(); },{passive:true});
   el.addEventListener("pointerup",e=>{ if(!drag) return; const d=drag; drag=null;
     if(!d.moved && front>=0){ const r=el.getBoundingClientRect(), x=e.clientX-(r.left+r.width/2), y=e.clientY-r.top;
-      if(y>30 && y<r.height-90){ if(Math.abs(x)<100){ try{ openBook(items[front].dataset.id); }catch(_){} } else { vel=0; ang+= (x<0?1:-1)*step; } } }
+      if(y>30 && y<r.height-90){ if(Math.abs(x)<90){ try{ openBook(items[front].dataset.id); }catch(_){} } else { vel=0; ang+= (x<0?1:-1)*step; } } }
     kick(); });
   el.addEventListener("pointercancel",()=>{ drag=null; kick(); });
 })();
