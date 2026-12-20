@@ -449,7 +449,7 @@ body>header{background:transparent!important;border-bottom:0!important;-webkit-b
 /* header name follows the scroll (sticky), soft fade behind it instead of a bar */
 body>header{position:sticky!important;top:0;z-index:6;background:linear-gradient(to bottom,#07040c 0%,rgba(7,4,12,.92) 55%,rgba(7,4,12,0) 100%)!important}
 
-/* floating ring of covers (owner-only test) */
+/* floating ring of covers  */
 #ring:empty{display:none}
 body.ringon #grid,body.ringon #feat{display:none}
 #ring{position:relative;height:max(460px,calc(100svh - 300px));margin:0 -16px 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -464,7 +464,7 @@ body.ringon #grid,body.ringon #feat{display:none}
 #ring .rgcap h4{all:unset;display:block;width:100%;text-align:center;font-family:var(--display);font-weight:700;font-size:28px;line-height:1.3;color:#f3eaff;text-shadow:0 0 16px rgba(155,107,214,.55)}
 #ring .rhint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:rgba(220,205,245,.4);pointer-events:none}
 
-/* ring mode (owner test): story card pops out in the middle instead of sliding up */
+/* ring mode : story card pops out in the middle instead of sliding up */
 body.ringon .scrim{align-items:center!important;padding:16px!important}
 body.ringon .modal{border-radius:30px!important;margin:0!important;max-height:84vh}
 body.ringon .modal::before{display:none}
@@ -473,7 +473,7 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 @keyframes scrIn{from{opacity:0}to{opacity:1}}
 @keyframes popIn{from{opacity:0;transform:scale(.55) translate3d(0,20px,0)}to{opacity:1;transform:none}}
 
-/* Thoughts: typewriter overlay (owner test) */
+/* Thoughts: typewriter overlay  */
 .twbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:18px!important;font:400 19px "Special Elite","Italiana",serif!important;letter-spacing:.04em;position:relative}
 .twbtn .twico{opacity:.9}
 .twbtn .twdot{position:absolute;top:12px;left:16px;width:7px;height:7px;border-radius:50%;background:#c9a8f0;box-shadow:0 0 8px #c9a8f0}
@@ -730,7 +730,7 @@ function render(){
     return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?(big?"":`<img class="bbg${b.coverInvert?" inv":""}" src="${encodeURI(img)}" alt="" aria-hidden="true">`)+`<img class="bimg${b.coverInvert?" inv":""}" src="${encodeURI(img)}" alt="">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div></div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
-  try{ const rl = (isOwner() && LOADED && !view.q) ? filtered().filter(b=>b.cover) : [];
+  try{ const rl = (LOADED && !view.q) ? filtered().filter(b=>b.cover) : [];
     const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="${encodeURI(b.cover)}" alt="" draggable="false"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4></div>` : "";
     document.body.classList.toggle("ringon", !!rh);
     if($("ring").__h!==rh){ $("ring").innerHTML=rh; $("ring").__h=rh; window.ringInit&&window.ringInit(); } }catch(e){}
@@ -761,7 +761,7 @@ function openBook(id){
      ${[["done","أنهيتها","check"]].map(([k,l,ic])=>`<button class="btn ${s.shelf===k?"on":""}" data-shelfset="${k}">${I[ic]} ${l}</button>`).join("")}
      <button class="btn ${s.fav?"on":""}" data-fav>${s.fav?I.heartf:I.heart} المفضلة</button>
    </div></div>
-   ${isOwner()?`<div class="section"><button class="btn twbtn" data-thoughts>${TWICON}<span>Thoughts</span>${s.notes?`<i class="twdot"></i>`:""}</button><div class="hint" dir="ltr" style="text-align:right">Your thoughts and rating go straight to the writer.</div></div>`:`<div class="section"><h4>ملاحظاتك للكاتب</h4><textarea id="notes" dir="auto" rows="3" ${window.__user?"":"readonly"} placeholder="${window.__user?"سطر أعجبك، فكرة، شخصية، اقتراح…":"Sign in to write a note ✦"}">${esc(s.notes)}</textarea><div class="hint" dir="ltr" style="text-align:right">Your notes and rating go straight to the writer.</div></div>`}
+   <div class="section"><button class="btn twbtn" data-thoughts>${TWICON}<span>Thoughts</span>${s.notes?`<i class="twdot"></i>`:""}</button><div class="hint" dir="ltr" style="text-align:right">Your thoughts and rating go straight to the writer.</div></div>
 `;
   m.dataset.id = id; delete m.dataset.edit;
   $("scrim").classList.add("on");
@@ -1001,7 +1001,7 @@ function prefetchStories(){ try{ if(!navigator.onLine) return; const list=books(
 addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still open"); }catch(e){} });
 
 
-// ---- floating ring of covers (owner-only test) ----
+// ---- floating ring of covers  ----
 (()=>{ const el=document.getElementById("ring"); let ang=0, vel=0, drag=null, raf=0, items=[], step=0, R=0, cap=null, front=-1;
   const norm=a=>((a%360)+360)%360;
   const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
@@ -1010,7 +1010,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
       it.firstChild.style.opacity=(0.28+0.72*((c+1)/2)**1.7).toFixed(3); if(d<best){best=d;f=i;} });
     if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; } };
   const loop=()=>{ raf=0; if(drag){ draw(); return; }
-    if(Math.abs(vel)>0.04){ ang+=vel; vel*=0.94; draw(); raf=requestAnimationFrame(loop); return; }
+    if(Math.abs(vel)>0.3){ vel=Math.max(-9,Math.min(9,vel)); ang+=vel; vel*=0.92; draw(); raf=requestAnimationFrame(loop); return; }
     const tg=Math.round(ang/step)*step, d=tg-ang; if(Math.abs(d)>0.03){ ang+=d*0.15; draw(); raf=requestAnimationFrame(loop); } else { ang=tg; draw(); } };
   const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
   window.ringInit=()=>{ items=[...el.querySelectorAll(".ri")]; cap=el.querySelector(".rgcap h4"); front=-1; if(!items.length) return;
@@ -1028,7 +1028,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   el.addEventListener("pointercancel",()=>{ drag=null; kick(); });
 })();
 
-// ---- Thoughts: typewriter overlay (owner test) ----
+// ---- Thoughts: typewriter overlay  ----
 (()=>{ const tw=document.getElementById("tw"), ta=document.getElementById("twta"), car=document.getElementById("twcar"), beam=document.getElementById("twbeam"), gd=document.getElementById("twgd"),
     stg=document.getElementById("twst"), send=document.getElementById("twsend"), cnt=document.getElementById("twcnt");
   let sid=null, lastLine=0, hT=0;

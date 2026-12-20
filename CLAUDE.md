@@ -13,7 +13,7 @@ Every push to `main` is the release; friends get it at the same link automatical
 
 ## Files
 - App display name is **Plũme** (header, capital P) / plũme elsewhere; repo/URL stay `Inkverse`. Name font: Italiana.
-- `index.html` — the whole app (HTML + CSS + JS, no build step). RTL, dark purple theme with silver glow (`<style id="purpletheme">`), fonts Amiri, IBM Plex Sans Arabic, Cormorant Garamond, Italiana. Library = big featured banner (NEW story) + square tiles two per row. Guidance/instruction cards (welcome, account, add-to-home, notifications) are in simple English.
+- `index.html` — the whole app (HTML + CSS + JS, no build step). RTL, dark purple theme with silver glow (`<style id="purpletheme">`), fonts Amiri, IBM Plex Sans Arabic, Cormorant Garamond, Italiana. Library = a floating 3D ring of covers (`#ring`, drag to rotate, follows the finger; tap the front cover to open; story card pops out in the middle via `body.ringon`). The old featured banner/tiles (`#feat`, `#grid`) are hidden while the ring shows (search still uses the grid). Reader notes are written in «Thoughts», a full-screen typewriter overlay (`#tw`: carriage + warm light beam, synthesized key/ding sounds, Special Elite + Reem Kufi with an ink filter), opened from the Thoughts button in the story card. Guidance/instruction cards (welcome, account, add-to-home, notifications) are in simple English.
 - `books.json` — catalog, newest first:
   `{"id","title","genre","tag","year","minutes","cover":"stories/<id>.jpg","file":"stories/<id>.txt","new":true?,"coverInvert":true?}`
   `genre` is an English key mapped by `GENRES` in index.html (Horror, Mystery, Thriller, Detective, Science Fiction, …).
