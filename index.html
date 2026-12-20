@@ -1074,9 +1074,11 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
     if(isFlow()){ const mx=(items.length-1)*step; if(ang<0) ang*=0.35; else if(ang>mx) ang=mx+(ang-mx)*0.35; } kick(); },{passive:true});
   el.addEventListener("pointerup",e=>{ if(!drag) return; const d=drag; drag=null;
     if(!d.moved && front>=0){ const r=el.getBoundingClientRect(), x=e.clientX-(r.left+r.width/2), y=e.clientY-r.top;
-      if(y>30 && y<r.height-90){ if(Math.abs(x)<90){ try{ openBook(items[front].dataset.id); }catch(_){} } else { vel=0; ang+= (x<0?1:-1)*step; } } }
+      if(y>30 && y<r.height-90){ if(Math.abs(x)<90){ const id=items[front].dataset.id; window.__ringTap=performance.now(); setTimeout(()=>{ try{ openBook(id); }catch(_){} },0); } else { vel=0; ang+= (x<0?1:-1)*step; } } }
     kick(); });
   el.addEventListener("pointercancel",()=>{ drag=null; kick(); });
+  // the tap that opens the card must not also "click" the button that pops up under the finger (e.g. Read)
+  document.addEventListener("click",e=>{ if(window.__ringTap && performance.now()-window.__ringTap<600 && !el.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } },true);
 })();
 
 // ---- Thoughts: loaded on demand (thoughts.js) ----
