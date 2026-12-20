@@ -520,6 +520,19 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw .twsend{height:44px;padding:0 24px;border-radius:14px;border:0;background:#e9e1d1;color:#1e1b17;font:16px "Special Elite","Amiri",serif;box-shadow:0 6px 14px rgba(0,0,0,.35);cursor:pointer}
 #tw .twsend[disabled]{opacity:.35}
 #tw .twmode{width:44px;height:44px;border-radius:50%;border:0;background:none;color:inherit;opacity:.55;font-size:20px}
+
+/* new story in the ring: first in front, silver double frame, glow, ribbon, shine */
+#ring .rf{position:relative}
+#ring .rnew .rf{animation-name:rFloatN;box-shadow:0 0 0 2px #efe6ff,0 0 0 5px rgba(155,107,214,.55),0 0 50px 8px rgba(170,130,255,.45),0 24px 44px rgba(0,0,0,.7)}
+@keyframes rFloatN{0%,100%{transform:translate3d(0,0,0) scale(1.08)}50%{transform:translate3d(0,-13px,0) scale(1.08)}}
+#ring .rnew .rf::before{content:"";position:absolute;z-index:3;top:0;right:16px;width:24px;height:54px;background:linear-gradient(#f3f0ff,#c9c2dc);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#ring .rnew .rf::after{content:"";position:absolute;z-index:2;top:0;bottom:0;left:-60%;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.42) 50%,transparent 80%);animation:rShine 4.5s ease-in-out infinite;will-change:transform}
+@keyframes rShine{0%,55%{transform:translate3d(0,0,0)}85%,100%{transform:translate3d(270%,0,0)}}
+#ring .rgnew{display:none;margin:4px 0 0;font:500 13px "IBM Plex Sans Arabic",sans-serif;color:#d8c4f7}
+#ring.fnew .rgnew{display:block}
+
+#ring.land .rnew .rf{animation:rFloatN 5s ease-in-out infinite,rLand .9s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes rLand{0%{filter:brightness(1)}35%{filter:brightness(1.35)}100%{filter:brightness(1)}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -730,8 +743,8 @@ function render(){
     return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?(big?"":`<img class="bbg${b.coverInvert?" inv":""}" src="${encodeURI(img)}" alt="" aria-hidden="true">`)+`<img class="bimg${b.coverInvert?" inv":""}" src="${encodeURI(img)}" alt="">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div></div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
-  try{ const rl = (LOADED && !view.q) ? filtered().filter(b=>b.cover) : [];
-    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="${encodeURI(b.cover)}" alt="" draggable="false"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4></div>` : "";
+  try{ const rl0 = (LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
+    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri${b.new&&!b.draft&&!(state[b.id]||{}).opened?" rnew":""}" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="${encodeURI(b.cover)}" alt="" draggable="false"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4><p class="rgnew">✦ جديدة</p></div>` : "";
     document.body.classList.toggle("ringon", !!rh);
     if($("ring").__h!==rh){ $("ring").innerHTML=rh; $("ring").__h=rh; window.ringInit&&window.ringInit(); } }catch(e){}
   const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
@@ -1008,7 +1021,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
     let f=0,best=1e9;
     items.forEach((it,i)=>{ const a=norm(ang-i*step), c=Math.cos(a*Math.PI/180), d=Math.min(a,360-a);
       it.firstChild.style.opacity=(0.28+0.72*((c+1)/2)**1.7).toFixed(3); if(d<best){best=d;f=i;} });
-    if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; } };
+    if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
   const loop=()=>{ raf=0; if(drag){ draw(); return; }
     if(Math.abs(vel)>0.3){ vel=Math.max(-9,Math.min(9,vel)); ang+=vel; vel*=0.92; draw(); raf=requestAnimationFrame(loop); return; }
     const tg=Math.round(ang/step)*step, d=tg-ang; if(Math.abs(d)>0.03){ ang+=d*0.15; draw(); raf=requestAnimationFrame(loop); } else { ang=tg; draw(); } };
@@ -1016,8 +1029,15 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   window.ringInit=()=>{ items=[...el.querySelectorAll(".ri")]; cap=el.querySelector(".rgcap h4"); front=-1; if(!items.length) return;
     step=360/items.length; R=Math.round(88/Math.tan(Math.PI/items.length))+50;
     items.forEach((it,i)=>{ it.style.transform=`rotateY(${-i*step}deg) translate3d(0,0,${R}px)`; it.firstChild.style.animationDelay=(-(i*0.71)%5).toFixed(2)+"s"; });
-    ang=Math.round(ang/step)*step; draw(); };
-  el.addEventListener("pointerdown",e=>{ if(!items.length) return; drag={x:e.clientX,y:e.clientY,a:ang,lx:e.clientX,lt:performance.now(),moved:false,v:false}; vel=0; },{passive:true});
+    ang=Math.round(ang/step)*step; draw();
+    if(!window.__ringIntro && items[0] && items[0].classList.contains("rnew")){ window.__ringIntro=1; intro(); } };
+  // intro: the ring spins in once and lands on the new story
+  let tw0=0;
+  const intro=()=>{ const from=-360, dur=1700, t0=performance.now(); ang=from; draw(); tw0=1;
+    const ease=x=>1-Math.pow(1-x,4);
+    const f=now=>{ if(!tw0) return; const k=Math.min(1,(now-t0)/dur); ang=from*(1-ease(k)); draw(); if(k<1) requestAnimationFrame(f); else { tw0=0; ang=0; draw(); el.classList.add("land"); setTimeout(()=>el.classList.remove("land"),900); } };
+    setTimeout(()=>requestAnimationFrame(f),350); };
+  el.addEventListener("pointerdown",e=>{ if(!items.length) return; tw0=0; drag={x:e.clientX,y:e.clientY,a:ang,lx:e.clientX,lt:performance.now(),moved:false,v:false}; vel=0; },{passive:true});
   el.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if(!drag.moved){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ drag=null; return; } if(Math.abs(dx)<6) return; drag.moved=true; }
     const now=performance.now(); vel=(e.clientX-drag.lx)*0.28/Math.max(1,(now-drag.lt)/16); drag.lx=e.clientX; drag.lt=now; ang=drag.a+dx*0.28; kick(); },{passive:true});
