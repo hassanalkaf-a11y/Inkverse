@@ -459,6 +459,8 @@ body.ringon #grid,body.ringon #feat{display:none}
 #ring .rf{width:100%;height:100%;border-radius:14px;overflow:hidden;background:#140d1f;box-shadow:0 0 0 .5px rgba(220,200,255,.28);animation:rFloat 5s ease-in-out infinite;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #ring.moving .rf{animation-play-state:paused}
 #ring .rf img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+#ring canvas.r3{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#ring.gl .rg{visibility:hidden}
 @keyframes rFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-13px,0)}}
 #ring .rgl{position:absolute;left:50%;bottom:118px;width:300px;height:40px;margin-left:-150px;border-radius:50%;background:radial-gradient(closest-side,rgba(155,107,214,.45),transparent);pointer-events:none}
 #ring .rgcap{position:absolute;left:0;right:0;bottom:44px;text-align:center;pointer-events:none}
@@ -1058,7 +1060,59 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
       it.style.transform=`translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
       it.style.zIndex=String(1000-Math.round(a*10)); it.style.opacity = a>8 ? "0" : "1"; it.firstChild.style.opacity="1"; });
     if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
-  const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; if(isFlow()) return drawFlow(rg); rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
+  // WebGL ring (owner preview): one canvas, GPU draws all covers; DOM ring hidden
+  const GL={on:false};
+  GL.init=()=>{ GL.on=false; el.classList.remove("gl"); if(GL.raf){cancelAnimationFrame(GL.raf);GL.raf=0;}
+    const want=isOwner()||/[?&]gl=1/.test(location.search); if(!want||isFlow()||!items.length) return;
+    const rst=el.querySelector(".rst"); if(!rst) return;
+    let cv=rst.querySelector("canvas.r3"); if(!cv){ cv=document.createElement("canvas"); cv.className="r3"; rst.appendChild(cv); }
+    const g=GL.g&&GL.cv===cv?GL.g:cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true});
+    if(!g){ cv.remove(); return; }
+    if(GL.cv!==cv){ GL.cv=cv; GL.g=g; GL.tex={};
+      const sh=(ty,src)=>{ const s=g.createShader(ty); g.shaderSource(s,src); g.compileShader(s); return s; };
+      const pr=g.createProgram();
+      g.attachShader(pr,sh(g.VERTEX_SHADER,"attribute vec4 p;attribute vec2 u;uniform vec2 S;varying vec2 v;void main(){v=u;gl_Position=vec4((p.x/S.x*2.-1.)*p.w,(1.-p.y/S.y*2.)*p.w,p.z*p.w,p.w);}"));
+      g.attachShader(pr,sh(g.FRAGMENT_SHADER,"precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec4 C;uniform float H;void main(){vec2 q=v*vec2(176.,250.);vec2 d=abs(q-vec2(88.,125.))-vec2(74.,111.);float r=length(max(d,0.))+min(max(d.x,d.y),0.)-14.;float a=clamp(.5-r,0.,1.);vec4 c=H>.5?texture2D(T,C.xy+v*C.zw):vec4(.078,.051,.122,1.);float e=clamp(1.-abs(r+.6),0.,1.)*.28;c.rgb=mix(c.rgb,vec3(.86,.78,1.),e);gl_FragColor=vec4(c.rgb*a,a);}"));
+      g.linkProgram(pr); g.useProgram(pr); GL.pr=pr;
+      GL.lp=g.getAttribLocation(pr,"p"); GL.lu=g.getAttribLocation(pr,"u");
+      GL.uS=g.getUniformLocation(pr,"S"); GL.uC=g.getUniformLocation(pr,"C"); GL.uH=g.getUniformLocation(pr,"H");
+      GL.bp=g.createBuffer(); GL.bu=g.createBuffer();
+      g.bindBuffer(g.ARRAY_BUFFER,GL.bu); g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,1,1,0,0,1,1,0,1]),g.STATIC_DRAW);
+      g.enableVertexAttribArray(GL.lu); g.vertexAttribPointer(GL.lu,2,g.FLOAT,false,0,0);
+      g.enableVertexAttribArray(GL.lp);
+      g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.enable(g.BLEND); g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+    }
+    // textures
+    items.forEach(it=>{ const id=it.dataset.id; if(GL.tex[id]) return; const im=new Image(); const T=GL.tex[id]={t:null,c:[0,0,1,1]};
+      const up=()=>{ const g=GL.g; const tx=g.createTexture(); g.bindTexture(g.TEXTURE_2D,tx);
+        g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);
+        g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+        g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+        const ar=im.naturalWidth/im.naturalHeight, tr=176/250; T.c = ar>tr ? [(1-tr/ar)/2,0,tr/ar,1] : [0,(1-ar/tr)/2,1,ar/tr]; T.t=tx; };
+      im.onload=up; im.onerror=()=>{ im.onerror=null; im.src="stories/"+id+".jpg"; };
+      im.src="stories/t/"+id+".jpg"; });
+    GL.size=()=>{ const r=GL.cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); GL.W=r.width; GL.H=r.height;
+      const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr); if(GL.cv.width!==w||GL.cv.height!==h){ GL.cv.width=w; GL.cv.height=h; } GL.g.viewport(0,0,w,h); };
+    GL.size(); GL.on=true; el.classList.add("gl"); GL.t0=performance.now(); GL.ph=0; GL.lt=GL.t0;
+    const fr=now=>{ GL.raf=requestAnimationFrame(fr); if(!GL.on||document.hidden) return; GL.render(now); };
+    GL.raf=requestAnimationFrame(fr); };
+  GL.render=now=>{ const g=GL.g, W=GL.W, H=GL.H; if(!W) return;
+    const dt=Math.min(50,now-GL.lt); GL.lt=now; if(!el.classList.contains("moving")) GL.ph+=dt;
+    g.clearColor(0,0,0,0); g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT); g.uniform2f(GL.uS,W,H);
+    const ox=W/2, oy=H*0.2, D=1000, gx=W/2, gy=H/2-140, cx=Math.cos(-9*Math.PI/180), sx=Math.sin(-9*Math.PI/180);
+    items.forEach((it,i)=>{ const T=GL.tex[it.dataset.id]; const ph=((GL.ph/1000+(i*0.71)%5)/5)*2*Math.PI;
+      const bob=-13*(0.5-0.5*Math.cos(ph)); const th=(ang-i*step)*Math.PI/180, ct=Math.cos(th), st=Math.sin(th);
+      const cn=[[-88,0],[88,0],[88,250],[-88,250]];
+      // build two triangles (u order 00,10,11,00,11,01)
+      const V=[]; for(let k=0;k<4;k++){ const lx=cn[k][0], ly=cn[k][1]+bob, lz=R;
+        let x=lx*ct+lz*st, z=-lx*st+lz*ct, y=ly; const y2=y*cx-z*sx, z2=y*sx+z*cx; z=z2-R; y=y2;
+        const X=gx+x, Y=gy+y, w=(D-z)/D; V.push([ox*w+(X-ox), oy*w+(Y-oy), -z/4000, w]); }
+      const ord=[0,1,2,0,2,3], arr=new Float32Array(24); ord.forEach((k,j)=>{ const q=V[k]; arr[j*4]=q[0]/q[3]; arr[j*4+1]=q[1]/q[3]; arr[j*4+2]=q[2]; arr[j*4+3]=q[3]; });
+      g.bindBuffer(g.ARRAY_BUFFER,GL.bp); g.bufferData(g.ARRAY_BUFFER,arr,g.DYNAMIC_DRAW); g.vertexAttribPointer(GL.lp,4,g.FLOAT,false,0,0);
+      if(T&&T.t){ g.bindTexture(g.TEXTURE_2D,T.t); g.uniform4f(GL.uC,T.c[0],T.c[1],T.c[2],T.c[3]); g.uniform1f(GL.uH,1); } else g.uniform1f(GL.uH,0);
+      g.drawArrays(g.TRIANGLES,0,6); }); };
+  window.addEventListener("resize",()=>{ if(GL.on) GL.size(); });
+  const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; if(isFlow()) return drawFlow(rg); if(!GL.on) rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
     let f=0,best=1e9;
     items.forEach((it,i)=>{ const a=norm(ang-i*step), c=Math.cos(a*Math.PI/180), d=Math.min(a,360-a);
       if(d<best){best=d;f=i;} });
@@ -1070,7 +1124,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   window.ringInit=()=>{ items=[...el.querySelectorAll(".ri")]; cap=el.querySelector(".rgcap h4"); front=-1; if(!items.length) return;
     step=360/items.length; R=Math.round(88/Math.tan(Math.PI/items.length))+50;
     items.forEach((it,i)=>{ if(!isFlow()) it.style.transform=`rotateY(${-i*step}deg) translate3d(0,0,${R}px)`; it.firstChild.style.animationDelay=(-(i*0.71)%5).toFixed(2)+"s"; });
-    ang=Math.round(ang/step)*step; if(isFlow()) ang=Math.max(0,Math.min((items.length-1)*step,ang)); draw();
+    ang=Math.round(ang/step)*step; if(isFlow()) ang=Math.max(0,Math.min((items.length-1)*step,ang)); draw(); try{ GL.init(); }catch(_){ GL.on=false; el.classList.remove("gl"); }
     if(!isFlow() && !window.__ringIntro && items[0] && items[0].classList.contains("rnew")){ window.__ringIntro=1; intro(); } };
   // intro: the ring spins in once and lands on the new story
   let tw0=0;
