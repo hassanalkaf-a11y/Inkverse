@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="plũme">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&family=Italiana&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&family=Italiana&family=Special+Elite&family=Reem+Kufi:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#000;--s1:#0a0a0a;--s2:#111;--s3:#171717;--line:#1c1c1c;--line2:#2a2a2a;
@@ -493,7 +493,7 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
 #tw .gd{position:absolute;bottom:0;left:0;width:120px;height:60px;margin-left:-60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,200,.9),rgba(255,226,180,0));will-change:transform;transition:opacity .5s}
 #tw.light .beam,#tw.light .gd,#tw.light .mist{opacity:0}
 #twta{position:absolute;left:0;right:0;bottom:0;height:36px;max-height:160px;resize:none;border:0;outline:0;background:transparent;padding:0 2px;
-  font:400 21px/1.7 "Special Elite","Amiri",serif;color:#14110e;caret-color:#7a2f1e;overflow:hidden;
+  font:400 21px/1.7 "Special Elite","Reem Kufi",serif;color:#14110e;caret-color:#7a2f1e;overflow:hidden;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%)}
 #twta{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important;min-height:0!important;-webkit-appearance:none;appearance:none}
 #twta{filter:url(#twrough);text-shadow:0 0 .7px rgba(21,18,15,.85),.3px .2px 0 rgba(21,18,15,.35)}
@@ -569,7 +569,7 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
   <div class="stage" id="twst"><div class="bm"><div class="beam" id="twbeam"></div><div class="gd" id="twgd"></div></div><textarea id="twta" maxlength="1000" dir="auto" placeholder="ابدأ هنا."></textarea></div>
   <div class="mist"><i></i><i></i><i></i></div>
   <div class="rail"><div class="rod"></div><div class="car" id="twcar"><div class="ham"></div><div class="cb"><i></i><i></i></div></div></div>
-  <div class="twbar"><button class="twsend" id="twsend" disabled>أرسل</button><span></span><button class="twmode" id="twfont" aria-label="Font" style="font:16px 'Special Elite',serif">Aa</button><button class="twmode" id="twmode" aria-label="Light">☼</button></div>
+  <div class="twbar"><button class="twsend" id="twsend" disabled>أرسل</button><span></span><button class="twmode" id="twmode" aria-label="Light">☼</button></div>
 </div>
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
@@ -1062,12 +1062,6 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
     car.classList.add("strike"); clearTimeout(hT); hT=setTimeout(()=>car.classList.remove("strike"),60); });
   ["click","keyup"].forEach(e=>ta.addEventListener(e,()=>{ lastLine=caret().line; place(false); }));
   document.getElementById("twmode").onclick=()=>tw.classList.toggle("light");
-  const TWF=[["Noto Naskh Arabic","نسخ"],["Markazi Text","مركزي"],["Scheherazade New","شهرزاد"],["Noto Kufi Arabic","كوفي"],["Reem Kufi","ريم كوفي"]];
-  let twfi=-1;
-  const loadF=()=>{ if(document.getElementById("twfonts")) return; const l=document.createElement("link"); l.id="twfonts"; l.rel="stylesheet";
-    l.href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500&family=Markazi+Text:wght@500&family=Scheherazade+New:wght@500&family=Noto+Kufi+Arabic:wght@400&family=Reem+Kufi:wght@400&display=swap"; document.head.appendChild(l); };
-  document.getElementById("twfont").onclick=()=>{ loadF(); twfi=(twfi+1)%TWF.length; const f=TWF[twfi];
-    ta.style.fontFamily=`"Special Elite","${f[0]}",serif`; toast((twfi+1)+" · "+f[1]); setTimeout(()=>place(false),150); };
   document.getElementById("twx").onclick=()=>{ if(sid){ st(sid).notes=ta.value; save(); } close(); if(sid) openBook(sid); };
   send.onclick=()=>{ if(!sid||!ta.value.trim()) return; zip(); st(sid).notes=ta.value.trim(); save(); sendNote(sid); car.classList.add("back"); car.style.transform="translate3d(22px,0,0)";
     setTimeout(()=>{ close(); openBook(sid); toast("Sent to the writer ✦"); },380); };
