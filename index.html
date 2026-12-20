@@ -728,7 +728,7 @@ function render(){
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl = (isOwner() && LOADED && !view.q) ? filtered().filter(b=>b.cover) : [];
-    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="${encodeURI(b.cover)}" alt="" draggable="false"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4></div><div class="rhint">اسحب لتقليب القصص · اضغط على الغلاف لفتحه</div>` : "";
+    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="${encodeURI(b.cover)}" alt="" draggable="false"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4></div>` : "";
     document.body.classList.toggle("ringon", !!rh);
     if($("ring").__h!==rh){ $("ring").innerHTML=rh; $("ring").__h=rh; window.ringInit&&window.ringInit(); } }catch(e){}
   const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
@@ -1029,6 +1029,20 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
 (()=>{ const tw=document.getElementById("tw"), ta=document.getElementById("twta"), car=document.getElementById("twcar"), beam=document.getElementById("twbeam"), gd=document.getElementById("twgd"),
     stg=document.getElementById("twst"), send=document.getElementById("twsend"), cnt=document.getElementById("twcnt");
   let sid=null, lastLine=0, hT=0;
+  // typewriter sounds, synthesized (no files): key clack, ding at new line, carriage return on send
+  let AC=null, NB=null;
+  const ac=()=>{ try{ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C();
+      NB=AC.createBuffer(1,Math.floor(AC.sampleRate*0.4),AC.sampleRate); const d=NB.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+      if(AC.state==="suspended") AC.resume(); return AC; }catch(e){ return null; } };
+  const noise=(t0,dur,f,q,g,type)=>{ const s=AC.createBufferSource(); s.buffer=NB; const bp=AC.createBiquadFilter(); bp.type=type||"bandpass"; bp.frequency.value=f; bp.Q.value=q;
+    const v=AC.createGain(); v.gain.setValueAtTime(g,t0); v.gain.exponentialRampToValueAtTime(0.0008,t0+dur); s.connect(bp).connect(v).connect(AC.destination); s.start(t0,Math.random()*0.3,dur+0.02); };
+  const clack=()=>{ const c=ac(); if(!c) return; const t0=c.currentTime, r=0.9+Math.random()*0.25;
+    noise(t0,0.035,2600*r,1.4,0.55); noise(t0+0.004,0.06,900*r,0.9,0.35);
+    const o=c.createOscillator(), v=c.createGain(); o.type="square"; o.frequency.setValueAtTime(150*r,t0); o.frequency.exponentialRampToValueAtTime(60,t0+0.05);
+    v.gain.setValueAtTime(0.12,t0); v.gain.exponentialRampToValueAtTime(0.0008,t0+0.06); o.connect(v).connect(c.destination); o.start(t0); o.stop(t0+0.07); };
+  const ding=()=>{ const c=ac(); if(!c) return; const t0=c.currentTime; [2093,4186].forEach((f,i)=>{ const o=c.createOscillator(), v=c.createGain(); o.type="sine"; o.frequency.value=f;
+    v.gain.setValueAtTime(i?0.05:0.16,t0); v.gain.exponentialRampToValueAtTime(0.0008,t0+1.1); o.connect(v).connect(c.destination); o.start(t0); o.stop(t0+1.2); }); };
+  const zip=()=>{ const c=ac(); if(!c) return; const t0=c.currentTime; for(let k=0;k<9;k++) noise(t0+k*0.035,0.03,1800+k*90,2,0.18); noise(t0+0.34,0.08,700,1,0.5); };
   const mir=document.createElement("div"); Object.assign(mir.style,{position:"fixed",visibility:"hidden",whiteSpace:"pre-wrap",wordWrap:"break-word",top:"0",left:"0",pointerEvents:"none",zIndex:"-1"}); document.body.appendChild(mir);
   const caret=()=>{ const cs=getComputedStyle(ta); ["font","letterSpacing","padding","boxSizing","lineHeight","direction"].forEach(k=>mir.style[k]=cs[k]);
     mir.style.width=ta.clientWidth+"px"; mir.dir=ta.dir&&ta.dir!=="auto"?ta.dir:(/[\u0600-\u06FF]/.test(ta.value)||!ta.value?"rtl":"ltr");
@@ -1037,16 +1051,16 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   const place=back=>{ const {x}=caret(); car.classList.toggle("back",!!back); car.style.transform=`translate3d(${stg.offsetLeft+x}px,0,0)`; beam.style.transform=gd.style.transform=`translate3d(${x}px,0,0)`;
     ta.style.height="36px"; ta.style.height=Math.min(160,ta.scrollHeight)+"px"; ta.scrollTop=ta.scrollHeight; };
   const upd=()=>{ send.disabled=!ta.value.trim(); cnt.textContent=ta.value.length+" / 1000"; };
-  window.openThoughts=id=>{ if(!window.__user){ needLogin(); return; } sid=id; const b=books().find(x=>x.id===id);
+  window.openThoughts=id=>{ if(!window.__user){ needLogin(); return; } ac(); sid=id; const b=books().find(x=>x.id===id);
     document.getElementById("twhdr").textContent=b?b.title:""; ta.value=(st(id).notes||""); upd();
     tw.classList.add("on"); requestAnimationFrame(()=>{ tw.classList.add("vis"); lastLine=caret().line; place(true); setTimeout(()=>{ try{ ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length,ta.value.length); place(false); }catch(e){} },60); }); };
   const close=()=>{ tw.classList.remove("vis"); ta.blur(); setTimeout(()=>tw.classList.remove("on"),300); };
-  ta.addEventListener("input",()=>{ upd(); const {line}=caret(); const nl=line!==lastLine; lastLine=line; place(nl);
+  ta.addEventListener("input",e=>{ upd(); const {line}=caret(); const nl=line!==lastLine && line>lastLine; lastLine=line; place(nl); if(nl) ding(); else clack();
     car.classList.add("strike"); clearTimeout(hT); hT=setTimeout(()=>car.classList.remove("strike"),60); });
   ["click","keyup"].forEach(e=>ta.addEventListener(e,()=>{ lastLine=caret().line; place(false); }));
   document.getElementById("twmode").onclick=()=>tw.classList.toggle("light");
   document.getElementById("twx").onclick=()=>{ if(sid){ st(sid).notes=ta.value; save(); } close(); if(sid) openBook(sid); };
-  send.onclick=()=>{ if(!sid||!ta.value.trim()) return; st(sid).notes=ta.value.trim(); save(); sendNote(sid); car.classList.add("back"); car.style.transform="translate3d(22px,0,0)";
+  send.onclick=()=>{ if(!sid||!ta.value.trim()) return; zip(); st(sid).notes=ta.value.trim(); save(); sendNote(sid); car.classList.add("back"); car.style.transform="translate3d(22px,0,0)";
     setTimeout(()=>{ close(); openBook(sid); toast("Sent to the writer ✦"); },380); };
   addEventListener("resize",()=>{ if(tw.classList.contains("on")) place(false); });
 })();
