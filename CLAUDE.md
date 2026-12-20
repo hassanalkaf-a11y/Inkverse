@@ -30,7 +30,7 @@ Every push to `main` is the release; friends get it at the same link automatical
 
 ## Adding a story
 1. Put text in `stories/<id>.txt` and cover in `stories/<id>.jpg`.
-2. Add the entry at the top of `books.json`, move `"new": true` to it.
+2. Add the entry at the top of `books.json`. **Never set `"new": true` on any story unless the owner explicitly asks** (he decides what is featured as NEW).
 3. Bump the cache in `sw.js`, commit, push.
 4. Give the owner the deep link `https://plumestories.pages.dev/?story=<id>` (opens the story directly; use it as OneSignal Launch URL).
 
