@@ -90,3 +90,7 @@ Recreating a typewriter reference (carriage + lamp cone + living wisps) in Plũm
 - **T5 new line:** `feedNS()` - when a new line starts, the textarea glides up by the height/scroll it just gained (.34s, paper feed) instead of jumping; `#tw.cret` makes the light return with the carriage (.4s). The bell sound is unchanged.
 - **T6 (last letter settling like ink) was not done:** wrapping the last letter in its own element breaks Arabic letter joining on Safari.
 - Checkpoint before T3–T5: `610f5e8`. Thoughts redesign rollback reference: `672032c`.
+
+## Phase 4 — Visual identity (Dec 2026, owner preview, `html.ns`)
+Direction: "Dark Editorial × Purple Glass". Reader is strictly out of scope. Owner decisions: restore the hidden library heading + filters (Section 2, editorial design); keep the name «Thoughts» but make its supporting text, the account card, instructions and interface labels Arabic.
+- **Section 1 responsive layout:** phones (<700px) unchanged (pixel-identical). ≥700px: 3 tile columns; ≥1100px: 4 columns in a 1180px column (header too). ≥1024px: the story card is a centred 600px dialog (`max-height: 100vh − 80px`, scrolls inside). It keeps the A1/A3 sheet motion via `sheetUpC`/`sheetDownC` (same easing/duration, travel from/to the bottom edge of the viewport: `calc(50vh + 50%)`); `closeModal`'s `animationend` check accepts any `sheetDown*` name. Tile covers stay sharp: the 720px square source covers every layout (largest need 632 device px at 1024@2x). Checkpoint before Section 1: `f1dbd23`.

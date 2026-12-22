@@ -536,6 +536,25 @@ body.pv .bans .ban.press{transform:scale(.955);transition-duration:.14s;box-shad
 
 /* Cover Flow mode (owner test) */
 
+
+/* Phase 4 Section 1 - responsive layout (owner preview). Phones (<700px) unchanged.
+   Tablet: 3 columns. Desktop (>=1100px): 4 columns inside a 1180px column. Wide screens (>=1024px): the story card is a
+   centred dialog; it keeps the same sheet motion (A1/A3), only the travel starts/ends at the bottom edge of the viewport. */
+@media (min-width:700px){
+  html.ns .bans{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+}
+@media (min-width:1100px){
+  html.ns main.wrap,html.ns body>header .wrap{max-width:1180px}
+  html.ns .bans{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+}
+@media (min-width:1024px){
+  html.ns body:not(.ringon) .scrim{align-items:center;padding:40px 24px}
+  html.ns body:not(.ringon) .modal{max-width:600px;max-height:calc(100vh - 80px);border-radius:28px}
+  html.ns body:not(.ringon) .scrim.on .modal{animation-name:sheetUpC}
+  html.ns body:not(.ringon) .scrim.on.closing .modal,html.ns body:not(.ringon) .scrim.on.dragged.closing .modal{animation-name:sheetDownC}
+}
+@keyframes sheetUpC{from{transform:translate3d(0,calc(50vh + 50%),0)}to{transform:translate3d(0,0,0)}}
+@keyframes sheetDownC{from{transform:translate3d(0,var(--drag-y,0px),0)}to{transform:translate3d(0,calc(50vh + 50%),0)}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -1027,7 +1046,7 @@ function closeModal(){ const sc=$("scrim"), m=$("modal");
   let done=false; const fin=()=>{ if(done) return; done=true; m.removeEventListener("animationend",onEnd);
     if(!sc.classList.contains("closing")) return;                    // reopened meanwhile
     sc.classList.remove("closing","on"); try{ window.__sheetReset&&window.__sheetReset(true); }catch(e){} render(); };
-  const onEnd=e=>{ if(e.target===m && e.animationName==="sheetDown") fin(); };
+  const onEnd=e=>{ if(e.target===m && /^sheetDown/.test(e.animationName)) fin(); };
   m.addEventListener("animationend",onEnd); sc.classList.add("closing"); setTimeout(fin,900); }
 function toast(t){ const el=$("toast"); const was=el.classList.contains("on"); el.textContent=t; el.classList.add("on");
   if(was && document.documentElement.classList.contains("ns")){ el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); }   // new message on a visible toast: a short settle
