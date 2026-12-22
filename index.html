@@ -484,7 +484,6 @@ body.pv #grid.intro .ban{animation:tileIn .62s cubic-bezier(.22,1,.36,1) both;an
 @keyframes tileIn{from{opacity:0;transform:translate3d(0,26px,0) scale(.96)}to{opacity:1;transform:none}}
 body.pv .bans .ban{transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s}
 body.pv .bans .ban.press{transform:scale(.955);transition-duration:.14s;box-shadow:0 0 0 1px rgba(225,215,255,.55),0 0 26px rgba(200,180,255,.35)}
-.cflight{position:fixed;z-index:60;object-fit:cover;pointer-events:none;will-change:left,top,width,height;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 body.ringon .scrim{align-items:center!important;padding:16px!important}
 body.ringon .modal{border-radius:30px!important;margin:0!important;max-height:84vh}
 body.ringon .modal::before{display:none}
@@ -961,8 +960,8 @@ $("tabs").onclick = e=>{const t=e.target.closest("[data-shelf]");if(t){view.shel
 $("q").oninput = e=>{view.q=e.target.value;render()};
 $("genre").onchange = e=>{view.genre=e.target.value;render()};
 $("sort").onchange = e=>{view.sort=e.target.value;render()};
-$("grid").onclick = e=>{const c=e.target.closest(".card");if(c){openBook(c.dataset.id); if(window.__pvFly) try{ window.__pvFly(c); }catch(_){} }};
-// ---- preview (owner only): tile intro + press + cover flight ----
+$("grid").onclick = e=>{const c=e.target.closest(".card");if(c)openBook(c.dataset.id)};
+// ---- preview (owner only): tile intro + press ----
 (()=>{ const g=$("grid"); let introDone=false;
   const pv=()=>document.body.classList.contains("pv");
   window.__pvIntro=()=>{ if(introDone||!pv()) return; const cs=g.querySelectorAll(".ban"); if(!cs.length) return; introDone=true;
@@ -971,18 +970,6 @@ $("grid").onclick = e=>{const c=e.target.closest(".card");if(c){openBook(c.datas
   g.addEventListener("pointerdown",e=>{ if(!pv()) return; const c=e.target.closest(".ban"); if(c){ pc=c; c.classList.add("press"); } },{passive:true});
   ["pointerup","pointercancel","pointerleave"].forEach(ev=>g.addEventListener(ev,()=>setTimeout(up,90),{passive:true}));
   g.addEventListener("scroll",up,{passive:true}); window.addEventListener("scroll",up,{passive:true});
-  // flight: the tapped cover travels into the story card
-  window.__pvFly=(tile)=>{ if(!pv()||!tile) return; const src=tile.querySelector(".bimg")||tile.querySelector("img"); const m=$("modal"); const dst=m.querySelector(".mhead .cover");
-    if(!src||!dst) return; const a=src.getBoundingClientRect(), b0=dst.getBoundingClientRect(), mr=m.getBoundingClientRect();
-    const tr=getComputedStyle(m).transform; let dy=0; if(tr&&tr!=="none"){ const v=tr.match(/matrix(3d)?\(([^)]+)\)/); if(v){ const n=v[2].split(",").map(Number); dy=v[1]?n[13]:n[5]; } }
-    if(!dy) dy=mr.height; const b={left:b0.left,top:b0.top-dy,width:b0.width,height:b0.height};
-    const im=document.createElement("img"); im.className="cflight"; im.src=src.currentSrc||src.src;
-    Object.assign(im.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",borderRadius:"16px"});
-    document.body.appendChild(im); dst.style.visibility="hidden"; tile.style.visibility="hidden";
-    const an=im.animate([{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",borderRadius:"16px"},
-      {left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",borderRadius:"24px"}],{duration:480,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
-    const done=()=>{ dst.style.visibility=""; tile.style.visibility=""; im.remove(); };
-    an.onfinish=done; setTimeout(()=>{ if(im.isConnected) done(); },900); };
 })();
 
 $("feat").onclick = e=>{const r=e.target.closest("[data-feat-read]");if(r){e.stopPropagation();openReader(r.dataset.featRead);return}const c=e.target.closest(".card");if(c)openBook(c.dataset.id)};
