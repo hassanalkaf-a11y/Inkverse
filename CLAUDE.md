@@ -59,6 +59,11 @@ Every push to `main` is the release; friends get it at the same link automatical
 - Reader scroll handler is passive + one rAF per frame.
 - Checkpoint before Phase 1: git tag `pre-phase1`.
 
+## CSS (Phase 2.5 cleanup, Dec 2026)
+- Three style layers remain in order: base, `#ios27` (glass), `#purpletheme` (identity). Later layers deliberately restyle earlier ones; don't merge them blindly.
+- Obsolete selectors (old admin bar, old featured banner, form fields, PDF bookmark) were removed; `!important` went 154 → 62. The remaining ones are needed: they beat inline styles, keep base borders over `:hover`/`:focus` rules, or sit on states not covered by tests (splash, `.btn.on`, `#a2hs .go`).
+- Before removing any `!important`, check the element in hover/focus/active too (a base `!important` can be what keeps a `:hover` rule from applying).
+
 ## Checks before pushing
 - `node -e` parse every inline `<script>` (no build step catches syntax errors).
 - Screenshot at 390×844 with Playwright when UI changes.
