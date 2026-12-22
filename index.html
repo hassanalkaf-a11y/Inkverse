@@ -444,8 +444,10 @@ body>header{background:transparent!important;border-bottom:0!important;-webkit-b
 #splash .sp-word{margin:0!important;font-size:64px!important;letter-spacing:.12em!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#dcc6fa!important;-webkit-text-fill-color:#dcc6fa!important;text-shadow:0 0 18px rgba(225,228,240,.45),0 0 34px rgba(155,107,214,.55)}
 #splash .sp-word>span{transform:scale(.6) translateY(14px);filter:blur(12px)}
 #splash.go .sp-word>span{animation:spBloom 1.1s cubic-bezier(.2,.8,.2,1) forwards!important;animation-delay:calc(.3s + var(--i)*.12s)!important}
-/* owner preview: the word is there from the first frame (no bloom), and fades out with the splash */
-html.ns #splash .sp-word>span,html.ns #splash.go .sp-word>span{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+/* owner preview: the word is written in, letter by letter, like ink coming out of the pen (left to right) */
+html.ns #splash .sp-word>span{opacity:0;clip-path:inset(-20% 100% -20% 0);transform:translateY(6px);filter:blur(3px)}
+html.ns #splash.go .sp-word>span{animation:spWrite .5s cubic-bezier(.3,.7,.2,1) forwards!important;animation-delay:calc(.08s + var(--i)*.15s)!important}
+@keyframes spWrite{0%{opacity:0;clip-path:inset(-20% 100% -20% 0);transform:translateY(6px);filter:blur(3px)}35%{opacity:1}100%{opacity:1;clip-path:inset(-20% 0 -20% 0);transform:none;filter:none}}
 #splash.go .sp-word{animation:none!important}
 @keyframes spBloom{to{opacity:1;transform:none;filter:none}}
 
@@ -1146,9 +1148,10 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   // the splash covers only the time the library structure needs; it fades out (CSS .9s) the moment cards exist.
   // __libReady is set right after the first render with data; the 6s cap is a safety net for a failed catalog fetch.
   let start;
-  if(window.__NS){ start=()=>{ sp.classList.add("go"); };
-    const t0=performance.now();
-    const tryHide=()=>{ if(gone) return; if(window.__libReady||performance.now()-t0>6000) hide(); else requestAnimationFrame(tryHide); };
+  if(window.__NS){ // owner asked for the word to be written in and stay ~1.5s; the library is already built underneath
+    let t0=0; start=()=>{ if(t0) return; t0=performance.now(); sp.classList.add("go"); };
+    requestAnimationFrame(start);
+    const tryHide=()=>{ if(gone) return; const el=t0?performance.now()-t0:0; if((el>=1500&&window.__libReady)||el>6000) hide(); else requestAnimationFrame(tryHide); };
     requestAnimationFrame(tryHide);
   } else {
     start=()=>{ sp.classList.add("go"); const t0=performance.now();
