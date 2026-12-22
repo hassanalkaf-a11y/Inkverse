@@ -444,7 +444,8 @@ body>header{background:transparent!important;border-bottom:0!important;-webkit-b
 #splash .sp-word{margin:0!important;font-size:64px!important;letter-spacing:.12em!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#dcc6fa!important;-webkit-text-fill-color:#dcc6fa!important;text-shadow:0 0 18px rgba(225,228,240,.45),0 0 34px rgba(155,107,214,.55)}
 #splash .sp-word>span{transform:scale(.6) translateY(14px);filter:blur(12px)}
 #splash.go .sp-word>span{animation:spBloom 1.1s cubic-bezier(.2,.8,.2,1) forwards!important;animation-delay:calc(.3s + var(--i)*.12s)!important}
-html.ns #splash.go .sp-word>span{animation:spBloom .55s cubic-bezier(.2,.8,.2,1) forwards!important;animation-delay:calc(var(--i)*.05s)!important}
+/* owner preview: the word is there from the first frame (no bloom), and fades out with the splash */
+html.ns #splash .sp-word>span,html.ns #splash.go .sp-word>span{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
 #splash.go .sp-word{animation:none!important}
 @keyframes spBloom{to{opacity:1;transform:none;filter:none}}
 
