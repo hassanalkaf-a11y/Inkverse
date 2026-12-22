@@ -453,6 +453,35 @@ html.ns body:not(.ringon) .scrim{-webkit-backdrop-filter:none;backdrop-filter:no
 html.ns main.wrap,html.ns body>header{transition:filter .2s ease-out}
 html.ns body:not(.ringon):has(#scrim.on) main.wrap,html.ns body:not(.ringon):has(#scrim.on)>header{filter:blur(8px);transition:none}
 }
+/* Group B (owner preview): card -> reader. Background deepens from transparent, chrome + text fade in,
+   the cover is handed over by a transform-only clone (.rbfly). Reader layout and typography are untouched. */
+html.ns .reader.prep{opacity:0}
+/* the reader's background fades on its own composited layer (opacity), never as a repainted background-color */
+html.ns .reader{--rbg:#000}
+html.ns .reader.light{--rbg:#f1ebdf}
+html.ns .reader.enter,html.ns .reader.leave{background:transparent}
+html.ns .reader.enter::before,html.ns .reader.leave::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--rbg);will-change:opacity;pointer-events:none}
+html.ns .reader.enter::before{animation:rbFade .3s var(--ease-standard) both}
+html.ns .reader.leave::before{animation:rbFadeOut .24s var(--ease-exit) both}
+html.ns .reader.enter .rbar,html.ns .reader.enter .rprog,html.ns .reader.enter .rdock,html.ns .reader.enter .rfade{animation:rbFade .22s var(--ease-standard) both}
+html.ns .reader.enter .sthead h1,html.ns .reader.enter .stmeta{animation:rbRise .3s .04s var(--ease-emphasized) both}
+html.ns .reader.enter .stbody{animation:rbFade .2s var(--ease-standard) both}   /* readable right away: no delay */
+html.ns .reader.enter .stcover:not(.rbland){animation:rbFade .24s var(--ease-standard) both}
+html.ns .reader .stcover.rbland{animation:rbFade .16s .24s linear both} /* fully in under the copy before the copy fades (no dip) */
+html.ns .reader .stbody.stin{animation:rbFade .24s var(--ease-standard) both}
+html.ns .reader.leave{pointer-events:none}
+/* phones: while the reader covers/uncovers the card, the card's own glass pauses (max 18/255 difference, hidden under the
+   fading reader); a live 36px blur under a translucent full-screen layer was the main cost of this transition */
+@media (max-width:699px){ html.ns body:has(#reader.enter,#reader.leave) .modal{-webkit-backdrop-filter:none;backdrop-filter:none} }
+html.ns .reader.leave .rstage,html.ns .reader.leave .rbar,html.ns .reader.leave .rprog,html.ns .reader.leave .rdock,html.ns .reader.leave .rfade{animation:rbFadeOut .2s var(--ease-exit) both}
+@keyframes rbFade{from{opacity:0}}
+@keyframes rbFadeOut{to{opacity:0}}
+@keyframes rbRise{from{opacity:0;transform:translate3d(0,8px,0)}}
+.rbfly{position:fixed;z-index:45;pointer-events:none;border-radius:24px;background-size:cover;background-position:center;will-change:transform,opacity;transform-origin:50% 50%;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+/* slow network: quiet placeholder lines under the story header */
+.stskel{padding:6px 0}
+.stskel i{display:block;height:12px;border-radius:6px;margin:0 0 18px auto;background:linear-gradient(90deg,rgba(155,107,214,.10),rgba(225,215,255,.14),rgba(155,107,214,.10));animation:rbBreathe 1.4s ease-in-out infinite alternate}
+@keyframes rbBreathe{from{opacity:.45}to{opacity:.9}}
 /* story card closing (owner preview): the opening run backwards. Card slides down, backdrop + its blur fade with it.
    While closing, taps land on the backdrop (ignored) so nothing behind or inside the card is hit by accident. */
 html.ns body:not(.ringon) .scrim.on.closing{animation:scrOut var(--dur-sheet-out) var(--ease-emphasized-out) both}
@@ -732,12 +761,18 @@ async function loadBook(b){
 
 
 // ---- story typesetting: blank line = new paragraph, "# " = chapter heading, "***" = scene break ----
-function renderStory(el, b, text){
+function renderStory(el, b, text, opt){
+  opt=opt||{};
+  if(opt.bodyOnly){ renderStoryBody(el, text); return; }
   const head = document.createElement("div"); head.className="sthead";
   if(b.cover){ const im=document.createElement("img"); im.src=b.cover; im.alt=""; im.className="stcover"+(b.coverInvert?" inv":""); head.appendChild(im); }
   const t = document.createElement("h1"); t.dir="auto"; t.textContent = b.title; head.appendChild(t);
   const m = document.createElement("div"); m.className="stmeta"; m.textContent = [b.author, b.tag||gname(b.genre), b.minutes?`${minsAr(b.minutes)} قراءة`:""].filter(Boolean).join("  ·  "); head.appendChild(m);
   el.appendChild(head);
+  if(opt.headOnly) return;
+  renderStoryBody(el, text);
+}
+function renderStoryBody(el, text){
   String(text).replace(/\r\n?/g,"\n").split(/\n\s*\n/).forEach(block=>{
     const s = block.trim(); if(!s) return;
     let node;
@@ -753,6 +788,9 @@ function renderStory(el, b, text){
 // ---- story reader (text stories, vertical scroll) ----
 const R = {id:null,type:null};
 async function openReader(id){
+  R.viaB=false;
+  // Group B runs on phones only (on wide screens the card's glass under the fading reader measured too costly)
+  if(document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon") && innerWidth<700){ R.viaB=true; return openReaderB(id); }
   const b = books().find(x=>x.id===id); if(!b) return;
   const s = st(id);
   if(s.fileId!==b.fileId){s.fileId=b.fileId;s.page=0;s.scroll=0;s.marks=[]}
@@ -789,7 +827,9 @@ $("rFdec").onclick=()=>setFs(fsN()-1); $("rFinc").onclick=()=>setFs(fsN()+1);
 $("rStage").addEventListener("pointerdown",()=>{ $("rFpop").classList.remove("on"); $("rFont").classList.remove("on"); });
 $("rHide").onclick=()=>{ $("rFpop").classList.remove("on"); $("rFont").classList.remove("on"); store.set("rDockOff",!store.get("rDockOff",false)); applyRead(); };
 applyRead();
-$("rClose").onclick=()=>{ $("reader").classList.remove("on"); save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
+$("rClose").onclick=()=>{ const rd=$("reader");
+  if(R.viaB && rd.classList.contains("on") && !rd.classList.contains("leave")){ return closeReaderB(); }
+  rd.classList.remove("on"); save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
 // passive + one update per frame: reads scroll position and writes the progress bar at most once per frame
 let rScrollRaf=0;
 $("rStage").addEventListener("scroll",()=>{ if(R.type!=="txt"||rScrollRaf) return; rScrollRaf=requestAnimationFrame(()=>{ rScrollRaf=0;
@@ -802,6 +842,76 @@ document.addEventListener("keydown",e=>{if(!$("reader").classList.contains("on")
   if(e.key==="Escape"){e.stopImmediatePropagation();$("rClose").click()}},true);
 
 
+
+// ---- Group B: card -> reader transition (owner preview) ----
+// The story is prepared while the card stays on screen (no black screen). When the text is ready the reader's
+// background deepens, the cover glides from the card into the reader header (a transform-only clone that cross-fades
+// into the real cover) and the bar + text fade in. If loading takes longer than 250ms the reader shows the story
+// header and a quiet placeholder, and the text fades in when it arrives. Back = the reader dissolves into the card.
+const RB={tok:0};
+const rbReduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+async function openReaderB(id){
+  const b = books().find(x=>x.id===id); if(!b) return;
+  const s = st(id), rd=$("reader"), stage=$("rStage"), tok=++RB.tok;
+  if(s.fileId!==b.fileId){s.fileId=b.fileId;s.page=0;s.scroll=0;s.marks=[]}
+  R.id=id; R.type=null;
+  $("rTitle").textContent = b.title;
+  try{ if(window.umami && umami.track) umami.track("قصة: "+b.title, {story:b.title}); }catch(e){}
+  s.opened=true; store.set("lastRead",id); save();
+  // where the cover starts: the open card's cover, if there is one
+  const cc=$("scrim").classList.contains("on") && $("modal").dataset.id===id ? $("modal").querySelector(".mhead .cover") : null;
+  const from=cc?cc.getBoundingClientRect():null, fromBg=cc?getComputedStyle(cc).backgroundImage:"";
+  rd.classList.remove("leave","enter","rbwait"); rd.classList.add("on","txt","prep");          // laid out but invisible; swallows taps
+  stage.style.display="flex"; stage.innerHTML=`<article class="rtext" id="rText"></article>`;
+  const art=$("rText"); renderStory(art,b,"",{headOnly:true});
+  const body=document.createElement("div"); body.className="stbody"; art.appendChild(body);
+  applyRead();
+  const load=loadBook(b).then(r=>{ if(!r) throw new Error("هذه القصة غير متاحة بعد."); return r; });
+  let rec=null, err=null;
+  await Promise.race([load.then(r=>{rec=r},e=>{err=e}), new Promise(r=>setTimeout(r,250))]);
+  if(tok!==RB.tok) return;
+  const fill=(r)=>{ renderStory(body,b,r.text,{bodyOnly:true}); };
+  const restore=()=>{ const el=stage; el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); };
+  if(rec){ fill(rec); restore(); }
+  else if(!err){ body.innerHTML='<div class="stskel"><i></i><i></i><i></i><i style="width:62%"></i></div>'; rd.classList.add("rbwait"); }
+  else { body.innerHTML=`<div class="rload">تعذّر فتح القصة<br><small style="font-family:var(--ui);font-size:13px">${esc(errMsg(err))}</small></div>`; }
+  reveal(rd,art,from,fromBg,tok);
+  if(!rec && !err){
+    try{ rec=await load; }catch(e){ err=e; }
+    if(tok!==RB.tok) return;
+    if(rec){ body.innerHTML=""; fill(rec); body.classList.add("stin"); rd.classList.remove("rbwait"); restore(); }
+    else body.innerHTML=`<div class="rload">تعذّر فتح القصة<br><small style="font-family:var(--ui);font-size:13px">${esc(errMsg(err))}</small></div>`;
+  }
+  requestAnimationFrame(()=>{ if(tok===RB.tok && rec) R.type=rec.type; });
+}
+function reveal(rd,art,from,fromBg,tok){
+  const cov=art.querySelector(".stcover"), st0=$("rStage").scrollTop;
+  rd.classList.remove("prep");
+  if(rbReduced()){ return; }
+  rd.classList.add("enter"); setTimeout(()=>{ if(tok===RB.tok) rd.classList.remove("enter"); },700);
+  // cover hand-off only when both ends are on screen
+  if(!from || !cov || st0>40 || cov.classList.contains("inv")) return;   // inverted covers look different in the reader: plain fade, no hand-off
+  const go=()=>{ const to=cov.getBoundingClientRect(); if(!to.width || to.top>innerHeight) return;
+    const k=document.createElement("div"); k.className="rbfly";
+    Object.assign(k.style,{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",backgroundImage:fromBg});
+    document.body.appendChild(k); cov.classList.add("rbland");
+    const sx=Math.min(to.width/from.width,to.height/from.height), dx=(to.left+to.width/2)-(from.left+from.width/2), dy=(to.top+to.height/2)-(from.top+from.height/2);  // lands inside the cover's box, never over the title
+    // movement follows the emphasized curve; the fade runs on its own straight timeline (held, then out after 400ms)
+    const a=k.animate([{transform:"translate3d(0,0,0) scale(1)"},{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx})`}],{duration:520,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+    k.animate([{opacity:1},{opacity:1,offset:.77},{opacity:0}],{duration:520,easing:"linear",fill:"forwards"});
+    const done=()=>{ k.remove(); cov.classList.remove("rbland"); }; a.onfinish=done; setTimeout(()=>{ if(k.isConnected) done(); },900); };
+  if(cov.complete && cov.naturalWidth) go();
+  else { let late=false; const tm=setTimeout(()=>{ late=true; },120);                 // a late flight would trail the text: skip it
+    cov.addEventListener("load",()=>{ clearTimeout(tm); if(!late && tok===RB.tok) go(); },{once:true}); }
+}
+function closeReaderB(){
+  const rd=$("reader"); RB.tok++;
+  save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id);   // the card is refreshed underneath first
+  if(rbReduced()){ rd.classList.remove("on","enter","prep","rbwait"); return; }
+  rd.classList.remove("enter","prep"); rd.classList.add("leave");
+  const fin=()=>{ if(!rd.classList.contains("leave")) return; rd.classList.remove("on","leave","rbwait"); };
+  setTimeout(fin,300);
+}
 // ---- A3: swipe the story card down to close it (owner preview) ----
 // Starts only in the top strip of the card (the handle area), never on buttons; content scrolling is untouched.
 (()=>{ const sc=$("scrim"), m=$("modal"), ZONE=44, SLOP=8;
