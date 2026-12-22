@@ -482,6 +482,19 @@ html.ns .reader.leave .rstage,html.ns .reader.leave .rbar,html.ns .reader.leave 
 .stskel{padding:6px 0}
 .stskel i{display:block;height:12px;border-radius:6px;margin:0 0 18px auto;background:linear-gradient(90deg,rgba(155,107,214,.10),rgba(225,215,255,.14),rgba(155,107,214,.10));animation:rbBreathe 1.4s ease-in-out infinite alternate}
 @keyframes rbBreathe{from{opacity:.45}to{opacity:.9}}
+/* Group D (owner preview): microinteractions. Transform/opacity only, nothing delays the action itself. */
+html.ns :is(button,.btn,.iconbtn,.rcap,.rbtn,.stars span,.ban.card,.cont){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.ns .stars span{display:inline-block;transition:transform var(--dur-press)}
+html.ns .stars span:active{transform:scale(.86)}
+html.ns .stars span.mpop{animation:mPop .34s var(--ease-emphasized) both;animation-delay:calc(var(--mi,0)*35ms)}
+html.ns .btn.mpop{animation:mPopBtn .32s var(--ease-emphasized) both}
+@keyframes mPop{0%{transform:scale(.7);opacity:.5}55%{transform:scale(1.16);opacity:1}100%{transform:none}}
+@keyframes mPopBtn{0%{transform:scale(.94)}55%{transform:scale(1.04)}100%{transform:none}}
+html.ns .toast.on.tick{animation:mTick .26s var(--ease-emphasized)}
+@keyframes mTick{0%{opacity:.55}100%{opacity:1}}
+html.ns .cont{transition:transform var(--dur-press)}
+html.ns .cont:active{transform:scale(.985)}
+html.ns .bans .ban.card:active{opacity:1}   /* the owner tile press (shrink + glow) replaces the old dimming */
 /* story card closing (owner preview): the opening run backwards. Card slides down, backdrop + its blur fade with it.
    While closing, taps land on the backdrop (ignored) so nothing behind or inside the card is hit by accident. */
 html.ns body:not(.ringon) .scrim.on.closing{animation:scrOut var(--dur-sheet-out) var(--ease-emphasized-out) both}
@@ -1016,7 +1029,9 @@ function closeModal(){ const sc=$("scrim"), m=$("modal");
     sc.classList.remove("closing","on"); try{ window.__sheetReset&&window.__sheetReset(true); }catch(e){} render(); };
   const onEnd=e=>{ if(e.target===m && e.animationName==="sheetDown") fin(); };
   m.addEventListener("animationend",onEnd); sc.classList.add("closing"); setTimeout(fin,900); }
-function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),2200); }
+function toast(t){ const el=$("toast"); const was=el.classList.contains("on"); el.textContent=t; el.classList.add("on");
+  if(was && document.documentElement.classList.contains("ns")){ el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); }   // new message on a visible toast: a short settle
+  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on","tick"),2200); }
 
 $("searchBtn").innerHTML = I.search;
 $("searchBtn").onclick = ()=>{ const r=$("searchRow"); r.classList.toggle("on"); if(r.classList.contains("on")) $("q").focus(); else { $("q").value=""; view.q=""; render(); } };
@@ -1041,6 +1056,12 @@ $("cont").onclick = e=>{const c=e.target.closest("[data-cont]");if(c)openReader(
 $("scrim").onclick = e=>{ if(e.target.id==="scrim") closeModal(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
 
+// Group D (owner preview): after a toggle re-renders the card, the control that changed confirms it with a short pop
+function mPop(kind,val){ if(!document.documentElement.classList.contains("ns")) return; const m=$("modal"); let els=[];
+  if(kind==="rating" && val) els=[...m.querySelectorAll(".stars span.on")];
+  else if(kind==="fav" && val) els=[m.querySelector("[data-fav]")];
+  else if(kind==="shelf" && val) els=[m.querySelector('[data-shelfset="'+val+'"]')];
+  els.filter(Boolean).forEach((el,i)=>{ el.style.setProperty("--mi",i); el.classList.add("mpop"); el.addEventListener("animationend",()=>el.classList.remove("mpop"),{once:true}); }); }
 $("modal").addEventListener("click",e=>{
   const id = $("modal").dataset.id;
   if(e.target.closest("[data-close]")) return closeModal();
@@ -1049,11 +1070,13 @@ $("modal").addEventListener("click",e=>{
   if(e.target.closest("[data-read]")) return openReader(id);
   const r = e.target.closest("[data-r]");
   if((r || e.target.closest("[data-shelfset]") || e.target.closest("[data-fav]")) && needLogin()) return;
-  if(r){ const v=+r.dataset.r; s.rating=s.rating===v?0:v; save(); openBook(id); return; }
+  const tapKey = r?"r"+r.dataset.r : e.target.closest("[data-shelfset]")?"sh" : e.target.closest("[data-fav]")?"fav" : "";
+  if(tapKey && document.documentElement.classList.contains("ns")){ const now=performance.now(); if(window.__mTap && window.__mTap.k===tapKey && now-window.__mTap.t<320) return; window.__mTap={k:tapKey,t:now}; }  // an accidental double tap must not undo itself
+  if(r){ const v=+r.dataset.r; s.rating=s.rating===v?0:v; save(); openBook(id); mPop("rating",s.rating); return; }
   const sh = e.target.closest("[data-shelfset]");
-  if(sh){ const k=sh.dataset.shelfset; s.shelf=s.shelf===k?"":k; if(k==="done"&&s.shelf) s.progress=100; save(); openBook(id); toast(s.shelf?"أُضيفت إلى رفّك":"أُزيلت من الرف"); return; }
+  if(sh){ const k=sh.dataset.shelfset; s.shelf=s.shelf===k?"":k; if(k==="done"&&s.shelf) s.progress=100; save(); openBook(id); mPop("shelf",s.shelf?k:""); toast(s.shelf?"أُضيفت إلى رفّك":"أُزيلت من الرف"); return; }
   if(e.target.closest("[data-thoughts]")){ window.openThoughts&&window.openThoughts(id); return; }
-  if(e.target.closest("[data-fav]")){ s.fav=!s.fav; save(); openBook(id); return; }
+  if(e.target.closest("[data-fav]")){ s.fav=!s.fav; save(); openBook(id); mPop("fav",s.fav); return; }
 });
 $("modal").addEventListener("focusin",e=>{ if(e.target.id==="notes" && !window.__user){ e.target.blur(); needLogin(); } });
 $("modal").addEventListener("input",e=>{ const id=$("modal").dataset.id; if(id && e.target.id==="notes"){ st(id).notes=e.target.value; save(); } });
