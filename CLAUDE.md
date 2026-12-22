@@ -49,7 +49,8 @@ Every push to `main` is the release; friends get it at the same link automatical
 ## Performance rules (Phase 1, Dec 2026)
 - Hidden overlays (`#welcome`, `#moved`, toast, reader pop-ups, tabbar behind reader/card) get `visibility:hidden` when off, so their backdrop blur stops running. Keep that pattern for any new blurred overlay.
 - Don't put a second backdrop-filter on things that sit on the card's glass (`.modal .btn`, `.modal .iconbtn`).
-- Splash leaves when the word has bloomed (≥2.2s) AND the library has rendered (`window.__libReady`), capped at 6s.
+- Splash leaves when the word has bloomed (≥2.2s) AND the library is ready (`window.__libReady`): layout rendered and the first-screen tile covers decoded (bounded 4s after the catalog loads; overall cap 6s). Tiles have a quiet purple placeholder; covers still loading at render get `.lz` and fade in on load (`.ld`), covers already available show instantly (no fade on re-render).
+- The owner tile intro runs only at the reveal moment (`__pvIntro(true)` from the splash), never on later re-renders.
 - OneSignal SDK is injected ~3s after load (`window.__loadOS`); tapping enable-notifications loads it at once. Use `OneSignalDeferred` for anything that needs it.
 - Reader scroll handler is passive + one rAF per frame.
 - Checkpoint before Phase 1: git tag `pre-phase1`.
