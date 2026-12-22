@@ -612,6 +612,20 @@ html.ns #modal .row2:has([data-fav]) .btn.on svg{color:#c9a8f0}
 /* Thoughts: quiet tertiary */
 html.ns #modal .twbtn{height:52px;border-radius:16px;background:rgba(255,255,255,.035);border:.5px solid rgba(214,206,232,.16)!important;box-shadow:none}
 html.ns #modal .twnote{margin-top:10px;text-align:center;font-size:12.5px;color:rgba(214,206,232,.6)}
+
+/* owner request (Dec 23): every card button is glass. No backdrop-filter of their own (they sit on the card's glass, perf rule):
+   translucent fill + lit silver rim (gradient border-box) + inner top highlight. «اقرأ القصة» stays dominant through its violet tint, size and glow. */
+html.ns #modal .btn[data-read],html.ns #modal .row2:has([data-fav]) .btn,html.ns #modal .twbtn{border:1px solid transparent!important;background-clip:padding-box,padding-box,border-box!important;background-origin:border-box!important}
+html.ns #modal .btn[data-read]{color:#fff!important;background-color:transparent!important;
+  background-image:linear-gradient(180deg,rgba(160,112,232,.55),rgba(112,70,196,.42)),linear-gradient(rgba(22,16,32,.86),rgba(22,16,32,.86)),linear-gradient(135deg,rgba(255,255,255,.75),rgba(225,210,255,.18) 38%,rgba(225,210,255,.10) 62%,rgba(255,255,255,.5))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -8px 18px rgba(60,20,120,.22),0 10px 28px -12px rgba(150,100,235,.7),0 0 22px rgba(155,107,214,.22)!important;text-shadow:0 1px 8px rgba(60,20,120,.45)}
+html.ns #modal .btn[data-read]:hover{background-image:linear-gradient(180deg,rgba(172,126,240,.62),rgba(124,80,206,.48)),linear-gradient(rgba(22,16,32,.86),rgba(22,16,32,.86)),linear-gradient(135deg,rgba(255,255,255,.85),rgba(225,210,255,.22) 38%,rgba(225,210,255,.12) 62%,rgba(255,255,255,.6))!important}
+html.ns #modal .row2:has([data-fav]) .btn,html.ns #modal .twbtn{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)),linear-gradient(rgba(22,16,32,.86),rgba(22,16,32,.86)),linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.07) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.32))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 16px -10px rgba(0,0,0,.7)!important}
+html.ns #modal .row2:has([data-fav]) .btn.on{
+  background-image:linear-gradient(180deg,rgba(170,128,235,.30),rgba(120,78,200,.18)),linear-gradient(rgba(22,16,32,.86),rgba(22,16,32,.86)),linear-gradient(135deg,rgba(240,228,255,.7),rgba(201,168,240,.2) 40%,rgba(201,168,240,.14) 60%,rgba(240,228,255,.5))!important;
+  background-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 16px rgba(155,107,214,.22)!important}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
