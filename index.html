@@ -444,6 +444,15 @@ body:not(.ringon) .scrim{align-items:flex-end;padding:0}
 body:not(.ringon) .modal{margin:0 6px;border-radius:34px 34px 0 0;max-height:88vh}
 body:not(.ringon) .scrim.on{animation:scrIn .28s ease-out both}
 body:not(.ringon) .scrim.on .modal{animation:sheetUp var(--dur-sheet) var(--ease-emphasized) both}
+/* story card backdrop (owner preview, A2): instead of a full-screen backdrop-filter recomputed every frame under the moving
+   card, the library itself is blurred (static, rendered once and cached). The card keeps its own glass untouched.
+   Opening: blur is on from the first frame while the dim fades in. Closing: blur stays while the card slides away and the
+   dim fades, then the library sharpens in .2s once the card is gone (cheap: nothing else is moving by then). */
+@media (max-width:699px){ /* phones only: on wide screens the card's own glass dominates and this measured no clear win */
+html.ns body:not(.ringon) .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ns main.wrap,html.ns body>header{transition:filter .2s ease-out}
+html.ns body:not(.ringon):has(#scrim.on) main.wrap,html.ns body:not(.ringon):has(#scrim.on)>header{filter:blur(8px);transition:none}
+}
 /* story card closing (owner preview): the opening run backwards. Card slides down, backdrop + its blur fade with it.
    While closing, taps land on the backdrop (ignored) so nothing behind or inside the card is hit by accident. */
 html.ns body:not(.ringon) .scrim.on.closing{animation:scrOut var(--dur-sheet-out) var(--ease-emphasized-out) both}

@@ -69,6 +69,7 @@ Every push to `main` is the release; friends get it at the same link automatical
 - Motion tokens live at the top of `<style id="purpletheme">` (`:root`): `--ease-standard`, `--ease-emphasized`, `--ease-exit`, `--dur-press/.12s`, `--dur-quick/.25s`, `--dur-base/.35s`, `--dur-sheet/.46s`, `--dur-panel/.5s`. Use them for new motion; small deliberate differences (font pop-over .3s, tile fade .45s) are kept on purpose.
 - Reduced motion (`prefers-reduced-motion`) collapses animations/transitions to 1ms — owner-only (`html.ns`) while Phase 3 is being tested.
 - **A1 card closing (owner preview):** `closeModal()` adds `.closing` to `#scrim`; the card runs `sheetDown` (the exact reverse of `sheetUp`, `--dur-sheet-out` .38s, `--ease-emphasized-out`) while the backdrop fades with it, then `on` is removed on `animationend` (900ms fallback). While closing, the card ignores taps; reopening cancels the close; background sync must treat a `.closing` card as closed. Guests and ring mode still close instantly.
+- **A2 card backdrop (owner preview, phones <700px only):** `#scrim` has no backdrop-filter; instead `main.wrap` and `body>header` get `filter:blur(8px)` while `#scrim.on` (via `:has`). Opening: blur on at once, dim fades in. Closing: blur stays until the card has gone, then sharpens in .2s. The card's own glass is untouched. Desktop keeps the old backdrop blur (measured no clear win there: the card's wide glass dominates).
 - Phase 3 rollback reference: `72ba1c5` (production before Phase 3).
 
 ## Checks before pushing
