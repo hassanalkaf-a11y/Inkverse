@@ -80,3 +80,7 @@ Every push to `main` is the release; friends get it at the same link automatical
 ## Checks before pushing
 - `node -e` parse every inline `<script>` (no build step catches syntax errors).
 - Screenshot at 390×844 with Playwright when UI changes.
+
+## Thoughts redesign (Dec 2026, owner preview, `html.ns`)
+Recreating a typewriter reference (carriage + lamp cone + living wisps) in Plũme colours, group by group, all in `thoughts.js`. The light-settings row from the reference is intentionally left out (owner's decision).
+- **T1 palette + cone:** extra `<style id="twcss-t1">` with `html.ns #tw…` rules: plum-charcoal paper (dark), pearl-lilac paper (bright), silver-lavender light, graphite carriage with silver trim and violet/silver LEDs. The beam is a 144° cone (conic mask) tilted toward the writing direction via `--tilt` (−22° RTL, +22° LTR, set in `upd()`). Guests unchanged. Checkpoint before T1: `672032c`.
