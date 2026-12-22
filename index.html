@@ -914,12 +914,29 @@ function reveal(rd,art,from,fromBg,tok){
     cov.addEventListener("load",()=>{ clearTimeout(tm); if(!late && tok===RB.tok) go(); },{once:true}); }
 }
 function closeReaderB(){
-  const rd=$("reader"); RB.tok++;
-  save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id);   // the card is refreshed underneath first
+  const rd=$("reader"), id=R.id, wasPrep=rd.classList.contains("prep"); RB.tok++;
+  // Group C: where the cover is now (only if the story header is on screen and the cover looks the same as in the library)
+  const rc=$("rText")&&$("rText").querySelector(".stcover");
+  let src=null; if(!wasPrep && rc && rc.complete && rc.naturalWidth && !rc.classList.contains("inv")){ const r=rc.getBoundingClientRect(); if(r.bottom>40 && r.top<innerHeight-40) src=r; }
+  save(); render(); if($("scrim").classList.contains("on")&&id) openBook(id);   // the card (or Continue Reading) is refreshed underneath first
   if(rbReduced()){ rd.classList.remove("on","enter","prep","rbwait"); return; }
   rd.classList.remove("enter","prep"); rd.classList.add("leave");
   const fin=()=>{ if(!rd.classList.contains("leave")) return; rd.classList.remove("on","leave","rbwait"); };
   setTimeout(fin,300);
+  if(!src) return;
+  // ...and where it goes back to: the open card's cover, else the Continue Reading cover for this story
+  const sc=$("scrim"); let dst=null;
+  if(sc.classList.contains("on") && $("modal").dataset.id===id) dst=$("modal").querySelector(".mhead .cover");
+  else { const c=document.querySelector('#cont .cont[data-cont="'+CSS.escape(id)+'"] .cover'); if(c) dst=c; }
+  if(!dst) return; const to=dst.getBoundingClientRect(); if(!to.width || to.bottom<0 || to.top>innerHeight) return;
+  // transform-only clone sitting at the destination, started from the reader cover's box (inverse of the Group B hand-off)
+  const k=document.createElement("div"); k.className="rbfly";
+  Object.assign(k.style,{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",backgroundImage:getComputedStyle(dst).backgroundImage,borderRadius:getComputedStyle(dst).borderRadius});
+  const s0=Math.min(src.width/to.width,src.height/to.height), dx=(src.left+src.width/2)-(to.left+to.width/2), dy=(src.top+src.height/2)-(to.top+to.height/2);
+  document.body.appendChild(k); dst.style.visibility="hidden";
+  k.animate([{transform:`translate3d(${dx}px,${dy}px,0) scale(${s0})`},{transform:"translate3d(0,0,0) scale(1)"}],{duration:440,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+  const a=k.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1}],{duration:440,easing:"linear",fill:"forwards"});   // picks up from the reader cover as the reader fades
+  const done=()=>{ dst.style.visibility=""; k.remove(); }; a.onfinish=done; setTimeout(()=>{ if(k.isConnected) done(); },800);
 }
 // ---- A3: swipe the story card down to close it (owner preview) ----
 // Starts only in the top strip of the card (the handle area), never on buttons; content scrolling is untouched.
