@@ -4,7 +4,7 @@
 <script>(function(h){if(h==="hassanalkaf-a11y.github.io"||h==="plume-stories.github.io"){location.replace("https://plumestories.pages.dev"+location.pathname.replace(/^\/Inkverse/,"")+(location.search?location.search+"&":"?")+"from=old"+location.hash)}})(location.hostname)</script>
 
 <meta charset="UTF-8">
-<script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__NS = !!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com") || /[?&]ns=1/.test(location.search); if(window.__NS) document.documentElement.classList.add("ns"); }catch(e){ window.__NS=false; }</script>
+<script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__NS = !!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com") || /[?&]ns=1/.test(location.search); if(window.__NS) document.documentElement.classList.add("ns"); }catch(e){ window.__NS=false; } /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plũme | قصص قصيرة بالعربي</title>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="c84b775f-79b1-4920-9d93-89564b696856"></script>
@@ -473,6 +473,15 @@ html.ns .reader.leave{pointer-events:none}
 /* phones: while the reader covers/uncovers the card, the card's own glass pauses (max 18/255 difference, hidden under the
    fading reader); a live 36px blur under a translucent full-screen layer was the main cost of this transition */
 @media (max-width:699px){ html.ns body:has(#reader.enter,#reader.leave) .modal{-webkit-backdrop-filter:none;backdrop-filter:none} }
+html.ns.tab body:has(#reader.enter,#reader.leave) .modal{-webkit-backdrop-filter:none;backdrop-filter:none} /* iPad gets the same B/C path as phones */
+/* iPad / desktop B-C: the card backdrop's live blur (re-computed every frame under the dissolving reader) is swapped for a
+   static blur of the library itself while the reader is open or a cover is in flight; it looks the same (8px) and the swap
+   back happens only after everything has settled. Phones keep A2 (already static). */
+@media (min-width:700px){
+html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly)) .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly)) main.wrap,html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly))>header{filter:blur(8px)}
+html.ns body:is(:has(#reader.enter),:has(#reader.leave),:has(.rbfly)) .modal{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 html.ns .reader.leave .rstage,html.ns .reader.leave .rbar,html.ns .reader.leave .rprog,html.ns .reader.leave .rdock,html.ns .reader.leave .rfade{animation:rbFadeOut .2s var(--ease-exit) both}
 @keyframes rbFade{from{opacity:0}}
 @keyframes rbFadeOut{to{opacity:0}}
@@ -830,7 +839,7 @@ async function openReader(id,opt){
   if(document.documentElement.classList.contains("ns")){ const s0=st(id); s0.lr=Date.now();
     if(!opt.resume){ if((s0.progress||0)>0||(s0.scroll||0)>0){ if(s0.shelf==="done") s0.reread=true; s0.scroll=0; s0.progress=0; } } }
   // Group B runs on phones only (on wide screens the card's glass under the fading reader measured too costly)
-  if(document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon") && innerWidth<700){ R.viaB=true; return openReaderB(id); }
+  if(document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon") && (window.__tier||"phone")){ R.viaB=true; return openReaderB(id); }
   const b = books().find(x=>x.id===id); if(!b) return;
   const s = st(id);
   if(s.fileId!==b.fileId){s.fileId=b.fileId;s.page=0;s.scroll=0;s.marks=[]}
