@@ -65,6 +65,11 @@ Every push to `main` is the release; friends get it at the same link automatical
 - **Not tested in Phase 2.5:** the writer dashboard (`openDash`) — it needs a live Firebase connection that the test environment can't reach. None of the selectors changed in the cleanup target the dashboard, but check it by eye after future CSS work. Rollback reference for this cleanup: commit `3a64485`.
 - Before removing any `!important`, check the element in hover/focus/active too (a base `!important` can be what keeps a `:hover` rule from applying).
 
+## Motion (Phase 3)
+- Motion tokens live at the top of `<style id="purpletheme">` (`:root`): `--ease-standard`, `--ease-emphasized`, `--ease-exit`, `--dur-press/.12s`, `--dur-quick/.25s`, `--dur-base/.35s`, `--dur-sheet/.46s`, `--dur-panel/.5s`. Use them for new motion; small deliberate differences (font pop-over .3s, tile fade .45s) are kept on purpose.
+- Reduced motion (`prefers-reduced-motion`) collapses animations/transitions to 1ms — owner-only (`html.ns`) while Phase 3 is being tested.
+- Phase 3 rollback reference: `72ba1c5` (production before Phase 3).
+
 ## Checks before pushing
 - `node -e` parse every inline `<script>` (no build step catches syntax errors).
 - Screenshot at 390×844 with Playwright when UI changes.
