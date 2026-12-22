@@ -684,8 +684,14 @@ function render(){
   const r = count("reading"), d = count("done");
   $("sub").textContent = LOADED ? [`${all.length} ${all.length===1?"قصة":all.length===2?"قصتان":all.length<=10?"قصص":"قصة"}`, r?`${r} قيد القراءة`:"", d?`${d} أنهيتها`:""].filter(Boolean).join("  ·  ") : "";
 
-  const lid = store.get("lastRead",null), lb = lid && all.find(b=>b.id===lid), ls = lb && state[lid];
-  $("cont").innerHTML = (lb && lb.fileId && ls && ls.shelf!=="done") ?
+  let lid = store.get("lastRead",null), lb = lid && all.find(b=>b.id===lid), ls = lb && state[lid];
+  let showCont = !!(lb && lb.fileId && ls && ls.shelf!=="done");
+  if(document.documentElement.classList.contains("ns")){ // owner preview: most recently read story that is started (>0%) and not finished (<99%, not marked done)
+    const lastId=lid; lid=null; lb=null; ls=null; let best=-1;
+    for(const b of all){ const s=state[b.id]; if(!b.fileId||!s||s.shelf==="done") continue; const pr=s.progress||0; if(pr<1||pr>=99) continue;
+      const when=s.lr||(b.id===lastId?1:0); if(when>best){ best=when; lid=b.id; lb=b; ls=s; } }
+    showCont=!!lb; }
+  $("cont").innerHTML = showCont ?
     `<div class="cont" data-cont="${esc(lid)}">${coverHTML(lb)}<div style="min-width:0"><div class="k">أكمل القراءة</div><div class="t" dir="auto">${esc(lb.title)}</div>
      <div class="p">${ls.page?`صفحة ${ls.page}${lb.pages?` من ${lb.pages}`:""} · `:""}${ls.progress||0}%</div><div class="bar2"><i style="width:${ls.progress||0}%"></i></div></div>
      <button class="btn primary go">${I.book} تابع</button></div>` : "";
@@ -787,8 +793,10 @@ function renderStoryBody(el, text){
 }
 // ---- story reader (text stories, vertical scroll) ----
 const R = {id:null,type:null};
-async function openReader(id){
-  R.viaB=false;
+async function openReader(id,opt){
+  opt=opt||{}; R.viaB=false;
+  if(document.documentElement.classList.contains("ns")){ const s0=st(id); s0.lr=Date.now();
+    if(!opt.resume){ if((s0.progress||0)>0||(s0.scroll||0)>0){ if(s0.shelf==="done") s0.reread=true; s0.scroll=0; s0.progress=0; } } }
   // Group B runs on phones only (on wide screens the card's glass under the fading reader measured too costly)
   if(document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon") && innerWidth<700){ R.viaB=true; return openReaderB(id); }
   const b = books().find(x=>x.id===id); if(!b) return;
@@ -835,7 +843,8 @@ let rScrollRaf=0;
 $("rStage").addEventListener("scroll",()=>{ if(R.type!=="txt"||rScrollRaf) return; rScrollRaf=requestAnimationFrame(()=>{ rScrollRaf=0;
   if(R.type!=="txt") return; const el=$("rStage"); const f=el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight);
   const s=st(R.id); s.scroll=f; s.progress=Math.round(f*100); $("rProg").style.width=s.progress+"%";
-  if(s.progress>=99&&s.shelf!=="done"){s.shelf="done";toast("انتهت القصة ✦")} else if(s.shelf!=="done") s.shelf="reading";
+  if(document.documentElement.classList.contains("ns")){ s.lr=Date.now(); if(s.reread && s.progress>1 && s.progress<99){ s.shelf="reading"; delete s.reread; } }
+  if(s.progress>=99&&s.shelf!=="done"){s.shelf="done";delete s.reread;toast("انتهت القصة ✦")} else if(s.shelf!=="done") s.shelf="reading";
   clearTimeout(R.t); R.t=setTimeout(save,400);
 }); },{passive:true});
 document.addEventListener("keydown",e=>{if(!$("reader").classList.contains("on"))return;
@@ -1011,7 +1020,7 @@ $("grid").onclick = e=>{const c=e.target.closest(".card");if(c)openBook(c.datase
 })();
 
 $("feat").onclick = e=>{const r=e.target.closest("[data-feat-read]");if(r){e.stopPropagation();openReader(r.dataset.featRead);return}const c=e.target.closest(".card");if(c)openBook(c.dataset.id)};
-$("cont").onclick = e=>{const c=e.target.closest("[data-cont]");if(c)openReader(c.dataset.cont)};
+$("cont").onclick = e=>{const c=e.target.closest("[data-cont]");if(c)openReader(c.dataset.cont,{resume:true})};
 $("scrim").onclick = e=>{ if(e.target.id==="scrim") closeModal(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
 
