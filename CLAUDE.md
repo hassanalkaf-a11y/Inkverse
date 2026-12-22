@@ -62,6 +62,7 @@ Every push to `main` is the release; friends get it at the same link automatical
 ## CSS (Phase 2.5 cleanup, Dec 2026)
 - Three style layers remain in order: base, `#ios27` (glass), `#purpletheme` (identity). Later layers deliberately restyle earlier ones; don't merge them blindly.
 - Obsolete selectors (old admin bar, old featured banner, form fields, PDF bookmark) were removed; `!important` went 154 → 62. The remaining ones are needed: they beat inline styles, keep base borders over `:hover`/`:focus` rules, or sit on states not covered by tests (splash, `.btn.on`, `#a2hs .go`).
+- **Not tested in Phase 2.5:** the writer dashboard (`openDash`) — it needs a live Firebase connection that the test environment can't reach. None of the selectors changed in the cleanup target the dashboard, but check it by eye after future CSS work. Rollback reference for this cleanup: commit `3a64485`.
 - Before removing any `!important`, check the element in hover/focus/active too (a base `!important` can be what keeps a `:hover` rule from applying).
 
 ## Checks before pushing
