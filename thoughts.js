@@ -60,7 +60,7 @@
     if(!tw.classList.contains("light")) gd.animate([{opacity:.8},{opacity:1}],{duration:160,easing:"ease-out"}); };
   // T4 (owner preview): living cobwebs - wisps on both rod ends + a strand trailing behind the carriage
   let cti=null;
-  if(NS){ const L=(x,dir)=>{ const X=v=>x+dir*v; return [SH(`M${X(0)} ${Y-4}C${X(20)} ${Y+8} ${X(34)} ${Y+30} ${X(30)} ${Y+52}C${X(22)} ${Y+36} ${X(10)} ${Y+22} ${X(0)} ${Y+6}Z`,.10)+P(`M${X(0)} ${Y-2}C${X(18)} ${Y+10} ${X(30)} ${Y+30} ${X(28)} ${Y+50}`,1.6,.55)+P(`M${X(2)} ${Y+2}C${X(26)} ${Y+6} ${X(46)} ${Y+24} ${X(54)} ${Y+42}`,1.1,.45),
+  if(false){ const L=(x,dir)=>{ const X=v=>x+dir*v; return [SH(`M${X(0)} ${Y-4}C${X(20)} ${Y+8} ${X(34)} ${Y+30} ${X(30)} ${Y+52}C${X(22)} ${Y+36} ${X(10)} ${Y+22} ${X(0)} ${Y+6}Z`,.10)+P(`M${X(0)} ${Y-2}C${X(18)} ${Y+10} ${X(30)} ${Y+30} ${X(28)} ${Y+50}`,1.6,.55)+P(`M${X(2)} ${Y+2}C${X(26)} ${Y+6} ${X(46)} ${Y+24} ${X(54)} ${Y+42}`,1.1,.45),
         P(`M${X(0)} ${Y-6}C${X(16)} ${Y-20} ${X(40)} ${Y-22} ${X(62)} ${Y-10}`,1,.35)+P(`M${X(4)} ${Y+4}C${X(40)} ${Y+2} ${X(70)} ${Y+10} ${X(96)} ${Y+6}`,.8,.3)]; };
     const sv=h=>`<svg width="120" height="120" viewBox="0 0 120 120"><g filter="url(#gzf)">${h}</g></svg>`;
     const l=L(12,1), r=L(108,-1), w=document.createElement("div"); w.className="wsp"; w.setAttribute("aria-hidden","true");
