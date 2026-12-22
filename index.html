@@ -315,6 +315,7 @@ main.wrap{padding-bottom:120px}
 .reader.light .stcover{filter:brightness(1) saturate(.9);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%)}
 .reader.light .rbar{background:rgba(241,235,223,.72)}
 .reader.light .rbar .rt{color:#8a6a33}
+html.ns #rClose{width:50px;height:50px}
 .reader.light .rbar .rbtn{color:#221a30;background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.12)!important}
 .reader.light .rprog{background:#e2d7c3}
 .reader.light .rfade{background:linear-gradient(to bottom,rgba(241,235,223,0),#f1ebdf 78%)}
@@ -756,7 +757,11 @@ async function openReader(id){
     requestAnimationFrame(()=>{const el=$("rStage");el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); R.type=rec.type;});
   }catch(e){ $("rStage").innerHTML = `<div class="rload">تعذّر فتح القصة<br><small style="font-family:var(--ui);font-size:13px">${esc(errMsg(e))}</small></div>`; }
 }
-$("rClose").innerHTML=I.close;
+// owner preview: reader back button is an arrow (RTL: points right), a bit larger
+$("rClose").innerHTML=document.documentElement.classList.contains("ns")
+  ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>'
+  : I.close;
+if(document.documentElement.classList.contains("ns")) $("rClose").setAttribute("aria-label","رجوع");
 
 const fsN = () => Math.min(20,Math.max(7, +store.get("rFsN",12)||12));
 function applyRead(){ const r=$("reader"); r.classList.toggle("light", store.get("rLight",false)); r.classList.toggle("dockoff", store.get("rDockOff",false));
