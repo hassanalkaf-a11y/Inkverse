@@ -346,11 +346,13 @@ main.wrap{padding-bottom:120px}
   --ease-standard:cubic-bezier(.2,.8,.2,1);     /* overlays, docks, pop-overs */
   --ease-emphasized:cubic-bezier(.22,1,.36,1);  /* big moves: story card, tiles */
   --ease-exit:cubic-bezier(.4,0,1,1);           /* leaving the screen (used by later groups) */
+  --ease-emphasized-out:cubic-bezier(.64,0,.78,0); /* exact time-reverse of --ease-emphasized */
   --dur-press:.12s;   /* button press */
   --dur-quick:.25s;   /* toast, small fades */
   --dur-base:.35s;    /* docks, overlays fade */
   --dur-sheet:.46s;   /* story card */
   --dur-panel:.5s;    /* account / add-to-home panels */
+  --dur-sheet-out:.38s; /* story card closing: same path as opening, a little quicker */
 }
 /* reduced motion (owner preview only while testing): keep fades, drop movement */
 @media (prefers-reduced-motion:reduce){
@@ -441,6 +443,12 @@ body:not(.ringon) .scrim{align-items:flex-end;padding:0}
 body:not(.ringon) .modal{margin:0 6px;border-radius:34px 34px 0 0;max-height:88vh}
 body:not(.ringon) .scrim.on{animation:scrIn .28s ease-out both}
 body:not(.ringon) .scrim.on .modal{animation:sheetUp var(--dur-sheet) var(--ease-emphasized) both}
+/* story card closing (owner preview): the opening run backwards. Card slides down, backdrop + its blur fade with it.
+   While closing, taps land on the backdrop (ignored) so nothing behind or inside the card is hit by accident. */
+html.ns body:not(.ringon) .scrim.on.closing{animation:scrOut var(--dur-sheet-out) var(--ease-emphasized-out) both}
+html.ns body:not(.ringon) .scrim.on.closing .modal{animation:sheetDown var(--dur-sheet-out) var(--ease-emphasized-out) both;pointer-events:none}
+@keyframes sheetDown{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,100%,0)}}
+@keyframes scrOut{from{opacity:1}to{opacity:0}}
 @keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 
 
@@ -691,7 +699,7 @@ function openBook(id){
    <div class="section"><button class="btn twbtn" data-thoughts>${TWICON}<span>Thoughts</span>${s.notes?`<i class="twdot"></i>`:""}</button><div class="hint" dir="ltr" style="text-align:right">Your thoughts and rating go straight to the writer.</div></div>
 `;
   m.dataset.id = id; delete m.dataset.edit;
-  $("scrim").classList.add("on");
+  $("scrim").classList.remove("closing"); $("scrim").classList.add("on");
 }
 
 async function loadBook(b){
@@ -798,7 +806,16 @@ function sendNote(id){
       .then(r=>{ if(!r.ok) fail(); }).catch(fail);
   }catch(e){ fail(); }
 }
-function closeModal(){ const oid=$("modal").dataset.id; if(oid) sendNote(oid); $("scrim").classList.remove("on"); render(); }
+function closeModal(){ const sc=$("scrim"), m=$("modal");
+  if(sc.classList.contains("closing")) return;                       // already on its way out
+  const oid=m.dataset.id; if(oid) sendNote(oid);
+  const animate=sc.classList.contains("on") && document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon");
+  if(!animate){ sc.classList.remove("on"); render(); return; }
+  let done=false; const fin=()=>{ if(done) return; done=true; m.removeEventListener("animationend",onEnd);
+    if(!sc.classList.contains("closing")) return;                    // reopened meanwhile
+    sc.classList.remove("closing","on"); render(); };
+  const onEnd=e=>{ if(e.target===m && e.animationName==="sheetDown") fin(); };
+  m.addEventListener("animationend",onEnd); sc.classList.add("closing"); setTimeout(fin,900); }
 function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),2200); }
 
 $("searchBtn").innerHTML = I.search;
@@ -1048,7 +1065,7 @@ if("serviceWorker" in navigator){
       let remote={}; if(r.ok){ const j=await r.json(); try{ remote=JSON.parse(j.fields&&j.fields.state&&j.fields.state.stringValue||"{}"); }catch(e){} }
       else if(r.status!==404){ mark(false,"تعذّر جلب الحساب ("+r.status+")"); throw new Error("pull "+r.status); }
       state=merge(state,remote); store.set("state",state); try{ window.__resnap(); }catch(e){} try{ render(); }catch(e){}
-      try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")&&document.activeElement&&document.activeElement.id!=="notes") openBook(m.dataset.id); }catch(e){}
+      try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")&&!document.getElementById("scrim").classList.contains("closing")&&document.activeElement&&document.activeElement.id!=="notes") openBook(m.dataset.id); }catch(e){}
       ready=true; push();
     }catch(e){ console.warn(e); ready=true; }
   }
@@ -1080,7 +1097,7 @@ if("serviceWorker" in navigator){
   function linkPush(){ const em=sess&&sess.email; window.OneSignalDeferred=window.OneSignalDeferred||[];
     OneSignalDeferred.push(async OS=>{ try{ if(em){ if(OS.User.externalId!==em) await OS.login(em); OS.User.addTag("email",em); } else if(OS.User.externalId) await OS.logout(); }catch(e){} }); }
   function setUser(){ linkPush(); window.__user = sess ? {uid:sess.uid, email:sess.email} : null; paint(); try{ render(); }catch(e){}
-    try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")) openBook(m.dataset.id); }catch(e){} }
+    try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")&&!document.getElementById("scrim").classList.contains("closing")) openBook(m.dataset.id); }catch(e){} }
   const ICON_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
   const ICON_IN='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4z"/></svg>';
   function arErr(e){ const c=(e&&e.code)||"";
