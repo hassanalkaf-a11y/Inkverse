@@ -50,6 +50,8 @@ Every push to `main` is the release; friends get it at the same link automatical
 - Hidden overlays (`#welcome`, `#moved`, toast, reader pop-ups, tabbar behind reader/card) get `visibility:hidden` when off, so their backdrop blur stops running. Keep that pattern for any new blurred overlay.
 - Don't put a second backdrop-filter on things that sit on the card's glass (`.modal .btn`, `.modal .iconbtn`).
 - Splash leaves when the word has bloomed (≥2.2s) AND the library is ready (`window.__libReady`): layout rendered and the first-screen tile covers decoded (bounded 4s after the catalog loads; overall cap 6s). Tiles have a quiet purple placeholder; covers still loading at render get `.lz` and fade in on load (`.ld`), covers already available show instantly (no fade on re-render).
+- **Owner-only preview of the new startup (`window.__NS`, `html.ns`)**: set in `<head>` from the stored session email (or `?ns=1`). For the owner the splash leaves as soon as the cards exist (no minimum, no image wait), the word blooms faster, and the grid updates by key (cards and their <img> survive re-renders). Everyone else still gets the old path (≥2.2s + first-screen covers decoded) until the owner approves.
+- Don't add class names to `#grid` that already exist in the app CSS (e.g. `.intro` is `display:none!important`); the tile intro class is `tilesin`.
 - The owner tile intro runs only at the reveal moment (`__pvIntro(true)` from the splash), never on later re-renders.
 - OneSignal SDK is injected ~3s after load (`window.__loadOS`); tapping enable-notifications loads it at once. Use `OneSignalDeferred` for anything that needs it.
 - Reader scroll handler is passive + one rAF per frame.
