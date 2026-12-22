@@ -442,7 +442,7 @@ body>header{background:transparent!important;border-bottom:0!important;-webkit-b
 #splash .sp-rise,#splash .sp-line{display:none!important}
 #splash .sp-word{margin:0!important;font-size:64px!important;letter-spacing:.12em!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#dcc6fa!important;-webkit-text-fill-color:#dcc6fa!important;text-shadow:0 0 18px rgba(225,228,240,.45),0 0 34px rgba(155,107,214,.55)}
 #splash .sp-word>span{transform:scale(.6) translateY(14px);filter:blur(12px)}
-#splash.go .sp-word>span{animation:spBloom 1.1s cubic-bezier(.2,.8,.2,1) forwards!important;animation-delay:calc(.3s + var(--i)*.12s)!important}
+#splash.go .sp-word>span{animation:spBloom .55s cubic-bezier(.2,.8,.2,1) forwards!important;animation-delay:calc(var(--i)*.05s)!important}
 #splash.go .sp-word{animation:none!important}
 @keyframes spBloom{to{opacity:1;transform:none;filter:none}}
 
@@ -740,7 +740,16 @@ function render(){
     if($("ring").__h!==rh){ $("ring").innerHTML=rh; $("ring").__h=rh; window.ringInit&&window.ringInit(); } }catch(e){}
   const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
   const msg = !LOADED ? "جارٍ فتح المكتبة…" : all.length ? (view.shelf==="all"?"لا توجد نتائج":"لا توجد قصص هنا بعد") : "القصص في الطريق… ✦";
-  setH(grid, list.length ? `<div class="bans">${list.map(b=>banHTML(b,0,false)).join("")}</div>` : `<div class="empty">${I.book}${msg}</div>`);
+  if(!list.length) setH(grid, `<div class="empty">${I.book}${msg}</div>`);
+  else { let wrap=grid.firstElementChild; if(!wrap||!wrap.classList.contains("bans")){ grid.innerHTML='<div class="bans"></div>'; grid.__h=null; wrap=grid.firstElementChild; }
+    const old=new Map([...wrap.children].map(n=>[n.dataset.id,n])); let prev=null;
+    list.forEach(b=>{ const h=banHTML(b,0,false); let n=old.get(b.id);
+      if(n&&n.__h===h) old.delete(b.id);
+      else { const tp=document.createElement("template"); tp.innerHTML=h; const nn=tp.content.firstElementChild; nn.__h=h;
+        if(n){ const oi=n.querySelector(".bimg"), ni=nn.querySelector(".bimg"); if(oi&&ni&&oi.getAttribute("src")===ni.getAttribute("src")) ni.replaceWith(oi); n.replaceWith(nn); old.delete(b.id); }
+        n=nn; }
+      const want=prev?prev.nextSibling:wrap.firstChild; if(want!==n) wrap.insertBefore(n,want); prev=n; });
+    old.forEach(n=>n.remove()); grid.__h=null; }
   grid.querySelectorAll(".bimg:not(.ld):not(.lz)").forEach(im=>{ if(im.complete&&im.naturalWidth) im.classList.add("ld"); else im.classList.add("lz"); });
   document.body.classList.toggle("pv", isOwner());
 }
@@ -1130,10 +1139,12 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
 // ---- splash screen ----
 (()=>{ const sp=$("splash"); if(!sp) return;
   let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); try{ window.__pvIntro&&window.__pvIntro(true); }catch(e){} setTimeout(()=>{ try{ if(!(window.showMoved&&window.showMoved())) window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
-  // leave as soon as the word has fully bloomed (~1.9s) AND the library is rendered; never sooner, never stuck
-  const start=()=>{ sp.classList.add("go"); const t0=performance.now();
-    const tryHide=()=>{ if(gone) return; const el=performance.now()-t0; if(el>=2200 && window.__libReady) hide(); else if(el>=6000) hide(); else setTimeout(tryHide,80); };
-    setTimeout(tryHide,2200); };
+  // the splash covers only the time the library structure needs; it fades out (CSS .9s) the moment cards exist.
+  // __libReady is set right after the first render with data; the 6s cap is a safety net for a failed catalog fetch.
+  const start=()=>{ sp.classList.add("go"); };
+  const t0=performance.now();
+  const tryHide=()=>{ if(gone) return; if(window.__libReady||performance.now()-t0>6000) hide(); else requestAnimationFrame(tryHide); };
+  requestAnimationFrame(tryHide);
   sp.addEventListener("click",hide);
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(r=>setTimeout(r,700))]).then(start);
 })();
@@ -1148,11 +1159,7 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
     BOOKS = (await res.json()).map((b,i,a)=>({...b,fileId:b.file||null,fileType:b.file&&/\.txt$/i.test(b.file)?"txt":"pdf",createdAt:a.length-i}));
   }catch(e){ BOOKS = FALLBACK.map((b,i,a)=>({...b,createdAt:a.length-i})); }
   LOADED = true; render(); prefetchStories();
-  // ready = layout built AND the covers on the first screen decoded, so the splash never reveals empty tiles.
-  // Bounded: if the network is slow the library still appears (tiles show their quiet placeholder, covers fade in).
-  (()=>{ const vh=innerHeight; const ims=[...document.querySelectorAll("#grid .bimg, #feat .bimg")].filter(i=>i.getBoundingClientRect().top<vh);
-    const one=i=>new Promise(r=>{ const d=()=>{ (i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(r); }; if(i.complete) d(); else { i.addEventListener("load",d,{once:true}); i.addEventListener("error",r,{once:true}); } });
-    Promise.race([Promise.all(ims.map(one)), new Promise(r=>setTimeout(r,4000))]).then(()=>{ window.__libReady=true; }); })();
+  window.__libReady=true; // cards + placeholders are in the DOM; covers load progressively and fade in
   try{
     const sp=new URLSearchParams(location.search), sid=sp.get("story");
     if(sid && books().find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
