@@ -193,10 +193,6 @@ textarea:focus,.field input:focus{outline:none;border-color:var(--gold)}
 .rbtn.marked{background:var(--gold);color:#000;border-color:var(--gold)}
 .rprog{height:1px;background:var(--line)}.rprog i{display:block;height:100%;background:var(--gold);transition:width .2s}
 .rstage{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:14px}
-.pcol{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0 60px;width:max-content;min-width:100%}
-.pslot{position:relative;background:#f3efe6;box-shadow:0 0 0 1px #1a1a1a,0 12px 30px rgba(0,0,0,.7)}
-.pslot span{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;font-size:13px}
-.pslot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rtext{max-width:640px;width:100%;padding:34px 22px 90px;font-family:var(--display);font-size:21px;line-height:2.05;color:#e3dbcc;white-space:normal}
 .rtext p{margin:0 0 1.1em;text-align:justify;text-justify:inter-word}
 .rtext p[dir="ltr"]{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.75;font-size:1.08em}
@@ -211,17 +207,7 @@ textarea:focus,.field input:focus{outline:none;border-color:var(--gold)}
 .newb{position:absolute;top:-7px;left:-6px;z-index:2;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#000;font-family:var(--ui);font-weight:600;font-size:11px;line-height:1;padding:5px 8px 6px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.6),0 0 0 2px #000;pointer-events:none}
 .stbreak,.stend{text-align:center;color:var(--gold);margin:1.6em 0;letter-spacing:.2em}
 .stend{font-size:15px;margin-top:3em;color:var(--muted)}
-.rnav{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line)}
-.rnav .rbtn{flex:1;height:46px;width:auto}
-.rpage{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.rpage input{width:60px;background:#0b0b0b;color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:7px;text-align:center;font:inherit}
 .rload{color:var(--muted);margin:auto;text-align:center;font-family:var(--display);font-size:19px}
-.rmarks{display:none;position:absolute;top:58px;inset-inline-start:10px;z-index:3;background:#0b0b0b;border:1px solid var(--line2);border-radius:10px;min-width:220px;max-height:50vh;overflow:auto;padding:6px;box-shadow:0 20px 50px #000}
-.rmarks.on{display:block}
-.rmarks h5{margin:6px 10px;font-size:12px;font-weight:500;color:var(--gold)}
-.rmarks button{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:10px;border-radius:6px;cursor:pointer}
-.rmarks button:hover{background:#151515}
-.rmarks .none{color:var(--muted);padding:6px 10px 10px;font-size:13px}
 
 
 /* splash: the gold line draws, then the app icon rises out of it */
@@ -326,7 +312,6 @@ main.wrap{padding-bottom:120px}
 .reader .rdock,.reader .rfade{display:none}
 .reader.txt .rdock{display:flex;flex-direction:column;align-items:center;gap:4px;position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .reader.txt .rfade{display:block;position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none;z-index:2;background:linear-gradient(to bottom,rgba(0,0,0,0),#000 78%);transition:opacity .35s}
-.reader.txt #rZoomIn,.reader.txt #rZoomOut,.reader.txt #rMark,.reader.txt #rMarks{display:none}
 .reader.txt .rtext{padding-bottom:190px}
 .rdrow{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid transparent;background-image:linear-gradient(rgba(14,11,20,.82),rgba(14,11,20,.82)),linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.42));background-origin:border-box;background-clip:padding-box,border-box;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 28px rgba(0,0,0,.5)}
 .rcap{width:44px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;background:none;border:0;cursor:pointer;transition:background .2s}
@@ -455,26 +440,9 @@ html.ns #splash.go .sp-word>span{animation:spWrite .5s cubic-bezier(.3,.7,.2,1) 
 /* header name follows the scroll (sticky), soft fade behind it instead of a bar */
 body>header{position:sticky!important;top:0;z-index:6;background:linear-gradient(to bottom,#07040c 0%,rgba(7,4,12,.92) 55%,rgba(7,4,12,0) 100%)!important}
 
-/* floating ring of covers  */
+/* 3D ring container (ring.js); empty and hidden while the ring is off */
 #ring:empty{display:none}
-body.ringon #grid,body.ringon #feat{display:none}
-#ring{position:relative;height:max(460px,calc(100svh - 300px));margin:0 -16px 8px;touch-action:none;contain:layout paint;user-select:none;-webkit-user-select:none;overflow:hidden}
-#ring .rst{position:absolute;inset:0 0 60px;perspective:1000px;perspective-origin:50% 20%}
-#ring .rg{position:absolute;left:50%;top:50%;margin-top:-140px;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-#ring .ri{position:absolute;left:-88px;top:0;width:176px;height:250px;cursor:pointer}
-#ring .rf{width:100%;height:100%;border-radius:14px;overflow:hidden;background:#140d1f;box-shadow:0 0 0 .5px rgba(220,200,255,.28);animation:rFloat 5s ease-in-out infinite;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#ring.moving .rf{animation-play-state:paused}
-#ring .rf img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
-#ring.off .rf,#ring.off .rgl,#ring.off .rgl *,#ring.off .rgcap,#ring.off .rgcap *{animation-play-state:paused!important}
-#ring canvas.r3{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
-#ring.gl .rg{visibility:hidden}
-@keyframes rFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-13px,0)}}
-#ring .rgl{position:absolute;left:50%;bottom:118px;width:300px;height:40px;margin-left:-150px;border-radius:50%;background:radial-gradient(closest-side,rgba(155,107,214,.45),transparent);pointer-events:none}
-#ring .rgcap{position:absolute;left:0;right:0;bottom:44px;text-align:center;pointer-events:none}
-#ring .rgcap h4{all:unset;display:block;width:100%;text-align:center;font-family:var(--display);font-weight:700;font-size:28px;line-height:1.3;color:#f3eaff;text-shadow:0 0 16px rgba(155,107,214,.55)}
-#ring .rhint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:rgba(220,205,245,.4);pointer-events:none}
 
-/* ring mode : story card pops out in the middle instead of sliding up */
 /* story card slides up from the bottom */
 body:not(.ringon) .scrim{align-items:flex-end!important;padding:0!important}
 body:not(.ringon) .modal{margin:0 6px!important;border-radius:34px 34px 0 0!important;max-height:88vh}
@@ -502,39 +470,16 @@ body.pv #grid.tilesin .ban{animation:tileIn .62s cubic-bezier(.22,1,.36,1) both;
 @keyframes tileIn{from{opacity:0;transform:translate3d(0,26px,0) scale(.96)}to{opacity:1;transform:none}}
 body.pv .bans .ban{transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s}
 body.pv .bans .ban.press{transform:scale(.955);transition-duration:.14s;box-shadow:0 0 0 1px rgba(225,215,255,.55),0 0 26px rgba(200,180,255,.35)}
-body.ringon .scrim{align-items:center!important;padding:16px!important}
-body.ringon .modal{border-radius:30px!important;margin:0!important;max-height:84vh}
-body.ringon .modal::before{display:none}
-body.ringon .scrim.on{animation:scrIn .25s ease-out both}
-body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) both;transform-origin:50% 40%}
 @keyframes scrIn{from{opacity:0}to{opacity:1}}
-@keyframes popIn{from{opacity:0;transform:scale(.55) translate3d(0,20px,0)}to{opacity:1;transform:none}}
 
 /* Thoughts: typewriter overlay  */
 .twbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:18px!important;font:400 19px "Special Elite","Italiana",serif!important;letter-spacing:.04em;position:relative}
 .twbtn .twico{opacity:.9}
 .twbtn .twdot{position:absolute;top:12px;left:16px;width:7px;height:7px;border-radius:50%;background:#c9a8f0;box-shadow:0 0 8px #c9a8f0}
 
-/* new story in the ring: first in front, silver double frame, glow, ribbon, shine */
-#ring .rf{position:relative}
-#ring .rnew .rf{animation-name:rFloatN;box-shadow:0 0 0 2px #efe6ff,0 0 0 5px rgba(155,107,214,.55),0 0 50px 8px rgba(170,130,255,.45),0 24px 44px rgba(0,0,0,.7)}
-@keyframes rFloatN{0%,100%{transform:translate3d(0,0,0) scale(1.08)}50%{transform:translate3d(0,-13px,0) scale(1.08)}}
-#ring .rnew .rf::before{content:"";position:absolute;z-index:3;top:0;right:16px;width:24px;height:54px;background:linear-gradient(#f3f0ff,#c9c2dc);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
-#ring .rnew .rf::after{content:"";position:absolute;z-index:2;top:0;bottom:0;left:-60%;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.42) 50%,transparent 80%);animation:rShine 4.5s ease-in-out infinite;will-change:transform}
-@keyframes rShine{0%,55%{transform:translate3d(0,0,0)}85%,100%{transform:translate3d(270%,0,0)}}
-#ring .rgnew{display:none;margin:4px 0 0;font:500 13px "IBM Plex Sans Arabic",sans-serif;color:#d8c4f7}
-#ring.fnew .rgnew{display:block}
 
-#ring.land .rnew .rf{animation:rFloatN 5s ease-in-out infinite,rLand .9s cubic-bezier(.2,.9,.25,1.2)}
-@keyframes rLand{0%{filter:brightness(1)}35%{filter:brightness(1.35)}100%{filter:brightness(1)}}
 
 /* Cover Flow mode (owner test) */
-#ring.flow .rst{perspective:900px;perspective-origin:50% 45%}
-#ring.flow .rf{animation:none!important;border-radius:6px 12px 12px 6px}
-#ring.flow .rst::after{content:"";position:absolute;left:-10px;right:-10px;top:calc(50% + 111px);height:14px;background:linear-gradient(#3a2a4e,#1d1428 60%,#0d0914);box-shadow:0 10px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(220,200,255,.35)}
-#ring.flow .rgl{display:none}
-#ring.flow .ri{transition:none}
-#ring.flow .rgl{opacity:.6}
 
 
 </style>
@@ -586,13 +531,8 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
   <div class="rbar">
     <button class="rbtn" id="rClose" aria-label="إغلاق"></button>
     <div class="rt" id="rTitle" dir="auto"></div>
-    <button class="rbtn" id="rZoomOut" aria-label="تصغير"></button>
-    <button class="rbtn" id="rZoomIn" aria-label="تكبير"></button>
-    <button class="rbtn" id="rMark" aria-label="علامة"></button>
-    <button class="rbtn" id="rMarks" aria-label="العلامات"></button>
   </div>
   <div class="rprog"><i id="rProg"></i></div>
-  <div class="rmarks" id="rMarkList"></div>
   <div class="rstage" id="rStage"></div>
   <div class="rfade"></div>
   <div class="rdock" id="rDock">
@@ -608,11 +548,6 @@ body.ringon .scrim.on .modal{animation:popIn .42s cubic-bezier(.2,.9,.25,1.12) b
       <button class="rcap" id="rFont" aria-label="حجم الخط" dir="ltr"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 3h11M7 3v13"/><path d="M13.5 8.5h7M17 8.5V16"/></svg></button>
     </div>
     <button class="rhide" id="rHide" aria-label="إخفاء الأدوات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-  </div>
-  <div class="rnav" id="rNav">
-    <button class="rbtn" id="rPrev" aria-label="السابقة"></button>
-    <div class="rpage"><input id="rNum" type="number" min="1"><span id="rTotal"></span></div>
-    <button class="rbtn" id="rNext" aria-label="التالية"></button>
   </div>
 </div>
 
@@ -665,30 +600,11 @@ const files = {
   async get(id){if(this.mem.has(id))return this.mem.get(id);if(!this.db)return null;try{const r=await this.tx("readonly",s=>s.get(id));if(r)this.mem.set(id,r);return r}catch(e){return null}}
 };
 
-// ---- covers taken from the first page of each book's PDF ----
-const COVERS = new Map(), coverTried = new Set();
-async function ensureCover(b){
-  if(!b.fileId || b.fileType==="txt" || coverTried.has(b.fileId)) return;
-  coverTried.add(b.fileId);
-  try{
-    const key = "cover:"+b.fileId;
-    let url = await files.get(key);
-    if(!url){
-      const rec = await loadBook(b); await loadPdfJs();
-      const pdf = await pdfjsLib.getDocument({data:new Uint8Array(rec.data.slice(0))}).promise;
-      const page = await pdf.getPage(1), base = page.getViewport({scale:1}), vp = page.getViewport({scale:360/base.width});
-      const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
-      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
-      url = c.toDataURL("image/jpeg",.85); files.put(key,url);
-    }
-    COVERS.set(b.fileId,url); render();
-  }catch(e){}
-}
 function coverHTML(b){
   const tint = TINTS[hash(b.title)%TINTS.length];
   const s = state[b.id]||{};
-  const img = b.cover || (b.fileId && COVERS.get(b.fileId));
-  if(!img) setTimeout(()=>ensureCover(b),0);
+  const img = b.cover ;
+ 
   const badge = s.shelf==="reading" ? `<span class="badge">${s.progress||0}%</span><div class="pb"><i style="width:${s.progress||0}%"></i></div>`
               : s.shelf==="done" ? `<span class="badge">${I.check}</span>` : "";
   if(img) return `<div class="cover img" style="background:#111 url('${encodeURI(img)}') center/cover no-repeat">${s.fav?`<span class="fav"></span>`:""}${badge}</div>`;
@@ -734,7 +650,7 @@ function render(){
      <button class="btn primary go">${I.book} تابع</button></div>` : "";
 
   const fb = !view.q && all.find(b=>b.new && !b.draft && !b.only);
-  const banHTML=(b,h,big)=>{ const st0=state[b.id]||{}; const img=b.cover||(b.fileId&&COVERS.get(b.fileId))||""; if(!img) setTimeout(()=>ensureCover(b),0);
+  const banHTML=(b,h,big)=>{ const st0=state[b.id]||{}; const img=b.cover||"";
     const tag=b.draft?`<span class="draftb">مسودة</span>`:b.only&&isOwner()?`<span class="draftb">خاصة</span>`:(!big&&b.new&&!st0.opened?`<span class="newb">جديد</span>`:"");
     return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div></div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
@@ -790,25 +706,17 @@ function openBook(id){
 
 async function loadBook(b){
   if(!b.fileId) return null;
-  const isTxt = b.fileType==="txt";
   // stories (text) always come fresh from the site so edits show up; the saved copy is only for offline
-  if(!isTxt){ const cached = await files.get(b.fileId); if(cached) return cached; }
   let res;
   try{ res = await fetch(b.fileId,{cache:"no-cache"}); }
   catch(e){ const cached = await files.get(b.fileId); if(cached) return cached; throw new Error("لا يوجد اتصال بالإنترنت."); }
   if(!res.ok){ const cached = await files.get(b.fileId); if(cached) return cached; throw new Error(res.status===404?"القصة غير متاحة بعد.":"تعذّر تحميل القصة."); }
   const buf = await res.arrayBuffer();
-  const rec = isTxt ? {type:"txt",text:new TextDecoder().decode(buf)} : {type:"pdf",data:buf};
+  const rec = {type:"txt",text:new TextDecoder().decode(buf)};
   files.put(b.fileId,rec);
   return rec;
 }
 
-// PDF reader library loads only when a book is opened
-let pdfReady=null;
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("تعذّر تحميل قارئ PDF. تأكد من اتصالك."));document.head.appendChild(s)})}
-function loadPdfJs(){ if(window.pdfjsLib) return Promise.resolve();
-  return pdfReady || (pdfReady = (async()=>{ const base="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
-    await loadScript(base+"pdf.min.js"); await loadScript(base+"pdf.worker.min.js"); })().catch(e=>{pdfReady=null;throw e})); }
 
 // ---- story typesetting: blank line = new paragraph, "# " = chapter heading, "***" = scene break ----
 function renderStory(el, b, text){
@@ -829,92 +737,28 @@ function renderStory(el, b, text){
   });
   const end=document.createElement("div"); end.className="stend"; end.textContent="✦  النهاية  ✦"; el.appendChild(end);
 }
-// ---- reader (right-to-left page turning) ----
-const R = {id:null,pdf:null,page:1,total:0,zoom:1,type:null,busy:false};
+// ---- story reader (text stories, vertical scroll) ----
+const R = {id:null,type:null};
 async function openReader(id){
   const b = books().find(x=>x.id===id); if(!b) return;
   const s = st(id);
   if(s.fileId!==b.fileId){s.fileId=b.fileId;s.page=0;s.scroll=0;s.marks=[]}
-  Object.assign(R,{id,pdf:null,page:Math.max(1,s.page||1),zoom:1});
+  R.id=id; R.type=null; // scroll events while the story loads must not overwrite the saved position
   $("rTitle").textContent = b.title;
   try{ if(window.umami && umami.track) umami.track("قصة: "+b.title, {story:b.title}); }catch(e){}
   s.opened=true; store.set("lastRead",id); save();
-  $("rMarkList").classList.remove("on");
   $("rStage").innerHTML = '<div class="rload">جارٍ فتح الكتاب…</div>';
   $("reader").classList.add("on");
   try{
     const rec = await loadBook(b); if(!rec) throw new Error("هذه القصة غير متاحة بعد.");
-    R.type = rec.type;
-    $("reader").classList.toggle("txt", rec.type==="txt");
-    if(rec.type==="txt"){
-      $("rNav").style.display="none"; $("rStage").style.display="flex";
-      $("rStage").innerHTML = `<article class="rtext" id="rText"></article>`;
-      renderStory($("rText"), b, rec.text); applyRead();
-      requestAnimationFrame(()=>{const el=$("rStage");el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight)});
-      return;
-    }
-    $("rNav").style.display="flex"; R.slots=[];
-    await loadPdfJs();
-    R.pdf = await pdfjsLib.getDocument({data:new Uint8Array(rec.data.slice(0))}).promise;
-    R.total = R.pdf.numPages;
-    if(R.page>R.total) R.page=1;
-    $("rTotal").textContent = "من "+R.total; $("rNum").max = R.total;
-    await setupScroll();
-    if(R.page>1) toast("أهلًا بعودتك — صفحة "+R.page);
+    $("reader").classList.add("txt");
+    $("rStage").style.display="flex";
+    $("rStage").innerHTML = `<article class="rtext" id="rText"></article>`;
+    renderStory($("rText"), b, rec.text); applyRead();
+    requestAnimationFrame(()=>{const el=$("rStage");el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); R.type=rec.type;});
   }catch(e){ $("rStage").innerHTML = `<div class="rload">تعذّر فتح القصة<br><small style="font-family:var(--ui);font-size:13px">${esc(errMsg(e))}</small></div>`; }
 }
-// ---- continuous vertical scrolling through the pages ----
-const GAP = 10, PAD = 12;
-function slotH(){ return R.w*R.base.height/R.base.width; }
-async function setupScroll(){
-  const stage=$("rStage"); stage.innerHTML=""; stage.style.display="block";
-  const p1=await R.pdf.getPage(1); R.base=p1.getViewport({scale:1});
-  const col=document.createElement("div"); col.className="pcol"; stage.appendChild(col);
-  R.slots=[]; for(let i=1;i<=R.total;i++){ const d=document.createElement("div"); d.className="pslot"; d.dataset.p=i; d.innerHTML=`<span>${i}</span>`; col.appendChild(d); R.slots.push(d); }
-  layoutSlots(); scrollToPage(R.page); renderAround();
-  stage.onscroll=()=>{ if(R.raf) return; R.raf=requestAnimationFrame(()=>{ R.raf=0; onScrollPdf(); }); };
-  updatePageUI();
-}
-function layoutSlots(){
-  const stage=$("rStage"); R.w=Math.floor(Math.min(stage.clientWidth-20,860)*R.zoom);
-  const h=slotH();
-  R.slots.forEach(s=>{ s.style.width=R.w+"px"; s.style.height=h+"px"; if(s.dataset.w && +s.dataset.w!==R.w){ s.dataset.w=""; const c=s.querySelector("canvas"); if(c) c.remove(); } });
-}
-function currentPage(){ const st=$("rStage"); return Math.min(R.total,Math.max(1,Math.floor((st.scrollTop+st.clientHeight*.35-PAD)/(slotH()+GAP))+1)); }
-function scrollToPage(p){ $("rStage").scrollTop = PAD + (p-1)*(slotH()+GAP); }
-async function renderSlot(p){
-  const s=R.slots[p-1]; if(!s || +s.dataset.w===R.w) return; s.dataset.w=R.w; const w=R.w;
-  try{
-    const page=await R.pdf.getPage(p); if(+s.dataset.w!==w) return;
-    const dpr=Math.min(window.devicePixelRatio||1,2), vp=page.getViewport({scale:w/page.getViewport({scale:1}).width});
-    const c=document.createElement("canvas"); c.width=Math.floor(vp.width*dpr); c.height=Math.floor(vp.height*dpr);
-    await page.render({canvasContext:c.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
-    if(+s.dataset.w!==w) return; const old=s.querySelector("canvas"); if(old) old.remove(); s.appendChild(c);
-  }catch(e){ s.dataset.w=""; }
-}
-function renderAround(){
-  const cur=currentPage();
-  for(let p=cur-2;p<=cur+3;p++) if(p>=1&&p<=R.total) renderSlot(p);
-  R.slots.forEach((s,i)=>{ if(Math.abs(i+1-cur)>8 && s.dataset.w){ s.dataset.w=""; const c=s.querySelector("canvas"); if(c) c.remove(); } });
-}
-function updatePageUI(){
-  $("rNum").value=R.page;
-  $("rMark").classList.toggle("marked",(st(R.id).marks||[]).includes(R.page));
-  $("rPrev").disabled=R.page<=1; $("rNext").disabled=R.page>=R.total;
-  const pct=Math.round(R.page/R.total*100); $("rProg").style.width=pct+"%";
-  const s=st(R.id); s.page=R.page; s.progress=pct;
-  if(R.page>=R.total){ if(s.shelf!=="done"){s.shelf="done";toast("انتهت القصة ✦")} } else if(s.shelf!=="done") s.shelf="reading";
-  clearTimeout(R.sv); R.sv=setTimeout(save,500);
-}
-function onScrollPdf(){ if(!R.pdf) return; renderAround(); const p=currentPage(); if(p!==R.page){ R.page=p; updatePageUI(); } }
-function go(n){ if(!R.pdf) return; n=Math.min(Math.max(1,n),R.total); R.page=n; scrollToPage(n); renderAround(); updatePageUI(); }
-function rezoom(z){ const keep=R.page; R.zoom=z; layoutSlots(); scrollToPage(keep); renderAround(); }
-$("rClose").innerHTML=I.close; $("rZoomIn").innerHTML=I.zin; $("rZoomOut").innerHTML=I.zout; $("rMark").innerHTML=I.bookmark; $("rMarks").innerHTML=I.list;
-$("rPrev").innerHTML=I.right; $("rNext").innerHTML=I.left;
-$("rPrev").onclick=()=>go(R.page-1);
-$("rNext").onclick=()=>go(R.page+1);
-$("rNum").onchange=e=>go(+e.target.value||1);
-const txtSize = d => { const t=$("rText"); if(t) t.style.fontSize=Math.min(34,Math.max(14,parseFloat(getComputedStyle(t).fontSize)+d))+"px"; };
+$("rClose").innerHTML=I.close;
 
 const fsN = () => Math.min(20,Math.max(7, +store.get("rFsN",12)||12));
 function applyRead(){ const r=$("reader"); r.classList.toggle("light", store.get("rLight",false)); r.classList.toggle("dockoff", store.get("rDockOff",false));
@@ -928,9 +772,7 @@ $("rFdec").onclick=()=>setFs(fsN()-1); $("rFinc").onclick=()=>setFs(fsN()+1);
 $("rStage").addEventListener("pointerdown",()=>{ $("rFpop").classList.remove("on"); $("rFont").classList.remove("on"); });
 $("rHide").onclick=()=>{ $("rFpop").classList.remove("on"); $("rFont").classList.remove("on"); store.set("rDockOff",!store.get("rDockOff",false)); applyRead(); };
 applyRead();
-$("rZoomIn").onclick=()=>{ if(R.type==="txt") txtSize(2); else if(R.pdf) rezoom(Math.min(R.zoom+.25,3)); };
-$("rZoomOut").onclick=()=>{ if(R.type==="txt") txtSize(-2); else if(R.pdf) rezoom(Math.max(R.zoom-.25,.5)); };
-$("rClose").onclick=()=>{ $("reader").classList.remove("on"); R.pdf=null; $("rStage").onscroll=null; save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
+$("rClose").onclick=()=>{ $("reader").classList.remove("on"); save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
 // passive + one update per frame: reads scroll position and writes the progress bar at most once per frame
 let rScrollRaf=0;
 $("rStage").addEventListener("scroll",()=>{ if(R.type!=="txt"||rScrollRaf) return; rScrollRaf=requestAnimationFrame(()=>{ rScrollRaf=0;
@@ -940,23 +782,7 @@ $("rStage").addEventListener("scroll",()=>{ if(R.type!=="txt"||rScrollRaf) retur
   clearTimeout(R.t); R.t=setTimeout(save,400);
 }); },{passive:true});
 document.addEventListener("keydown",e=>{if(!$("reader").classList.contains("on"))return;
-  if(e.key==="ArrowLeft"||e.key==="PageDown")go(R.page+1); if(e.key==="ArrowRight"||e.key==="PageUp")go(R.page-1);
   if(e.key==="Escape"){e.stopImmediatePropagation();$("rClose").click()}},true);
-window.addEventListener("resize",()=>{ if($("reader").classList.contains("on")&&R.pdf) rezoom(R.zoom); });
-function showMarks(){
-  const m=(st(R.id).marks||[]).slice().sort((a,b)=>a-b);
-  $("rMarkList").innerHTML = `<h5>علاماتي</h5>`+(m.length?m.map(p=>`<button data-go="${p}"><span>صفحة ${p}</span><span style="color:var(--muted)">${R.total?Math.round(p/R.total*100)+"%":""}</span></button>`).join(""):`<div class="none">لا توجد علامات بعد. اضغط زر العلامة لحفظ صفحة.</div>`);
-}
-$("rMark").onclick=()=>{
-  if(R.type==="txt"){toast("مكانك يُحفظ تلقائيًا");return}
-  if(needLogin()) return;
-  const s=st(R.id); s.marks=s.marks||[]; const i=s.marks.indexOf(R.page);
-  if(i>=0){s.marks.splice(i,1);toast("أُزيلت العلامة")}else{s.marks.push(R.page);toast("حُفظت صفحة "+R.page)}
-  $("rMark").classList.toggle("marked",i<0); save(); if($("rMarkList").classList.contains("on"))showMarks();
-};
-$("rMarks").onclick=()=>{if(R.type==="txt"){toast("مكانك يُحفظ تلقائيًا");return}showMarks();$("rMarkList").classList.toggle("on")};
-$("rMarkList").onclick=e=>{const b=e.target.closest("[data-go]");if(b){go(+b.dataset.go);$("rMarkList").classList.remove("on")}};
-$("rStage").addEventListener("click",()=>$("rMarkList").classList.remove("on"));
 
 
 // ---- notes reach the writer (readers are told under the box) ----
@@ -1035,107 +861,8 @@ function prefetchStories(){ try{ if(!navigator.onLine) return; const list=books(
 addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still open"); }catch(e){} });
 
 
-// ---- floating ring of covers  ----
-(()=>{ const el=document.getElementById("ring"); let ang=0, vel=0, drag=null, raf=0, items=[], step=0, R=0, cap=null, front=-1;
-  const norm=a=>((a%360)+360)%360, isFlow=()=>el.classList.contains("flow");
-  // Cover Flow layout: pos = ang/step (continuous index of the centred cover)
-  const drawFlow=rg=>{ rg.style.transform="none"; const pos=ang/step; let f=Math.max(0,Math.min(items.length-1,Math.round(pos)));
-    items.forEach((it,i)=>{ const o=i-pos, a=Math.abs(o), s=Math.sign(o);
-      const x = a<=1 ? -o*112 : -s*(112+(a-1)*24), z = a<=1 ? 70-a*70 : -(a-1)*4, ry = a<=1 ? o*82 : s*82;
-      it.style.transform=`translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
-      it.style.zIndex=String(1000-Math.round(a*10)); it.style.opacity = a>8 ? "0" : "1"; it.firstChild.style.opacity="1"; });
-    if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
-  // WebGL ring (owner preview): one canvas, GPU draws all covers; DOM ring hidden
-  const GL={on:false};
-  GL.init=()=>{ GL.on=false; el.classList.remove("gl"); if(GL.raf){cancelAnimationFrame(GL.raf);GL.raf=0;}
-    const want=!/[?&]gl=0/.test(location.search); if(!want||isFlow()||!items.length) return;
-    const rst=el.querySelector(".rst"); if(!rst) return;
-    let cv=rst.querySelector("canvas.r3"); if(!cv){ cv=document.createElement("canvas"); cv.className="r3"; rst.appendChild(cv); }
-    const g=GL.g&&GL.cv===cv?GL.g:cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true});
-    if(!g){ cv.remove(); return; }
-    if(GL.cv!==cv){ GL.cv=cv; GL.g=g; GL.tex={};
-      const sh=(ty,src)=>{ const s=g.createShader(ty); g.shaderSource(s,src); g.compileShader(s); return s; };
-      const pr=g.createProgram();
-      g.attachShader(pr,sh(g.VERTEX_SHADER,"attribute vec4 p;attribute vec2 u;uniform vec2 S;varying vec2 v;void main(){v=u;gl_Position=vec4((p.x/S.x*2.-1.)*p.w,(1.-p.y/S.y*2.)*p.w,p.z*p.w,p.w);}"));
-      g.attachShader(pr,sh(g.FRAGMENT_SHADER,"precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec4 C;uniform float H;void main(){vec2 q=v*vec2(176.,250.);vec2 d=abs(q-vec2(88.,125.))-vec2(74.,111.);float r=length(max(d,0.))+min(max(d.x,d.y),0.)-14.;float a=clamp(.5-r,0.,1.);vec4 c=H>.5?texture2D(T,C.xy+v*C.zw):vec4(.078,.051,.122,1.);float e=clamp(1.-abs(r+.6),0.,1.)*.28;c.rgb=mix(c.rgb,vec3(.86,.78,1.),e);gl_FragColor=vec4(c.rgb*a,a);}"));
-      g.linkProgram(pr); g.useProgram(pr); GL.pr=pr;
-      GL.lp=g.getAttribLocation(pr,"p"); GL.lu=g.getAttribLocation(pr,"u");
-      GL.uS=g.getUniformLocation(pr,"S"); GL.uC=g.getUniformLocation(pr,"C"); GL.uH=g.getUniformLocation(pr,"H");
-      GL.bp=g.createBuffer(); GL.bu=g.createBuffer();
-      g.bindBuffer(g.ARRAY_BUFFER,GL.bu); g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,1,1,0,0,1,1,0,1]),g.STATIC_DRAW);
-      g.enableVertexAttribArray(GL.lu); g.vertexAttribPointer(GL.lu,2,g.FLOAT,false,0,0);
-      g.enableVertexAttribArray(GL.lp);
-      g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.enable(g.BLEND); g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
-    }
-    // textures
-    items.forEach(it=>{ const id=it.dataset.id; if(GL.tex[id]) return; const im=new Image(); const T=GL.tex[id]={t:null,c:[0,0,1,1]};
-      const up=()=>{ const g=GL.g; const tx=g.createTexture(); g.bindTexture(g.TEXTURE_2D,tx);
-        g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);
-        g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
-        g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
-        const ar=im.naturalWidth/im.naturalHeight, tr=176/250; T.c = ar>tr ? [(1-tr/ar)/2,0,tr/ar,1] : [0,(1-ar/tr)/2,1,ar/tr]; T.t=tx; };
-      im.onload=up; im.onerror=()=>{ im.onerror=null; im.src="stories/"+id+".jpg"; };
-      im.src="stories/t/"+id+".jpg"; });
-    GL.size=()=>{ const r=GL.cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); GL.W=r.width; GL.H=r.height;
-      const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr); if(GL.cv.width!==w||GL.cv.height!==h){ GL.cv.width=w; GL.cv.height=h; } GL.g.viewport(0,0,w,h); };
-    GL.size(); GL.on=true; el.classList.add("gl"); GL.t0=performance.now(); GL.ph=0; GL.lt=GL.t0;
-    const fr=now=>{ GL.raf=requestAnimationFrame(fr); if(!GL.on||document.hidden||el.classList.contains("off")) return; GL.render(now); };
-    GL.raf=requestAnimationFrame(fr); };
-  GL.render=now=>{ const g=GL.g, W=GL.W, H=GL.H; if(!W) return;
-    const dt=Math.min(50,now-GL.lt); GL.lt=now; if(!el.classList.contains("moving")) GL.ph+=dt;
-    g.clearColor(0,0,0,0); g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT); g.uniform2f(GL.uS,W,H);
-    const ox=W/2, oy=H*0.2, D=1000, gx=W/2, gy=H/2-140, cx=Math.cos(-9*Math.PI/180), sx=Math.sin(-9*Math.PI/180);
-    items.forEach((it,i)=>{ const T=GL.tex[it.dataset.id]; const ph=((GL.ph/1000+(i*0.71)%5)/5)*2*Math.PI;
-      const bob=-13*(0.5-0.5*Math.cos(ph)); const th=(ang-i*step)*Math.PI/180, ct=Math.cos(th), st=Math.sin(th);
-      const cn=[[-88,0],[88,0],[88,250],[-88,250]];
-      // build two triangles (u order 00,10,11,00,11,01)
-      const V=[]; for(let k=0;k<4;k++){ const lx=cn[k][0], ly=cn[k][1]+bob, lz=R;
-        let x=lx*ct+lz*st, z=-lx*st+lz*ct, y=ly; const y2=y*cx-z*sx, z2=y*sx+z*cx; z=z2-R; y=y2;
-        const X=gx+x, Y=gy+y, w=(D-z)/D; V.push([ox*w+(X-ox), oy*w+(Y-oy), -z/4000, w]); }
-      const ord=[0,1,2,0,2,3], arr=new Float32Array(24); ord.forEach((k,j)=>{ const q=V[k]; arr[j*4]=q[0]/q[3]; arr[j*4+1]=q[1]/q[3]; arr[j*4+2]=q[2]; arr[j*4+3]=q[3]; });
-      g.bindBuffer(g.ARRAY_BUFFER,GL.bp); g.bufferData(g.ARRAY_BUFFER,arr,g.DYNAMIC_DRAW); g.vertexAttribPointer(GL.lp,4,g.FLOAT,false,0,0);
-      if(T&&T.t){ g.bindTexture(g.TEXTURE_2D,T.t); g.uniform4f(GL.uC,T.c[0],T.c[1],T.c[2],T.c[3]); g.uniform1f(GL.uH,1); } else g.uniform1f(GL.uH,0);
-      g.drawArrays(g.TRIANGLES,0,6); }); };
-  window.addEventListener("resize",()=>{ if(GL.on) GL.size(); });
-  // pause everything in the ring while it is off screen or covered (reader, story card, Thoughts)
-  const cov=()=>{ const r=document.getElementById("reader"), tw=document.getElementById("tw");
-    return (r&&r.classList.contains("on"))||(tw&&tw.classList.contains("on")); };
-  let vis=true; const upOff=()=>{ const off=!vis||cov(); if(off!==el.classList.contains("off")) el.classList.toggle("off",off); };
-  if("IntersectionObserver" in window) new IntersectionObserver(es=>{ vis=es[0].isIntersecting; upOff(); }).observe(el);
-  new MutationObserver(upOff).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
-  const draw=()=>{ const rg=el.querySelector(".rg"); if(!rg||!items.length) return; if(isFlow()) return drawFlow(rg); if(!GL.on) rg.style.transform=`translate3d(0,0,${-R}px) rotateX(-9deg) rotateY(${ang}deg)`;
-    let f=0,best=1e9;
-    items.forEach((it,i)=>{ const a=norm(ang-i*step), c=Math.cos(a*Math.PI/180), d=Math.min(a,360-a);
-      if(d<best){best=d;f=i;} });
-    if(f!==front && cap){ front=f; cap.textContent=items[f].dataset.t; el.classList.toggle("fnew",items[f].classList.contains("rnew")); } };
-  const loop=()=>{ raf=0; if(drag){ draw(); return; }
-    if(Math.abs(vel)>0.3 && !(isFlow() && (ang<0||ang>(items.length-1)*step))){ vel=Math.max(-9,Math.min(9,vel)); ang+=vel; vel*=0.92; draw(); raf=requestAnimationFrame(loop); return; }
-    const mx=(items.length-1)*step, tg=isFlow()?Math.max(0,Math.min(mx,Math.round(ang/step)*step)):Math.round(ang/step)*step, d=tg-ang; if(Math.abs(d)>0.03){ ang+=d*0.15; draw(); raf=requestAnimationFrame(loop); } else { ang=tg; draw(); } };
-  let mvT=0; const kick=()=>{ if(!el.classList.contains("moving")) el.classList.add("moving"); clearTimeout(mvT); mvT=setTimeout(()=>{ if(!raf&&!drag) el.classList.remove("moving"); },400); if(!raf) raf=requestAnimationFrame(loop); };
-  window.ringInit=()=>{ items=[...el.querySelectorAll(".ri")]; cap=el.querySelector(".rgcap h4"); front=-1; if(!items.length) return;
-    step=360/items.length; R=Math.round(88/Math.tan(Math.PI/items.length))+50;
-    items.forEach((it,i)=>{ if(!isFlow()) it.style.transform=`rotateY(${-i*step}deg) translate3d(0,0,${R}px)`; it.firstChild.style.animationDelay=(-(i*0.71)%5).toFixed(2)+"s"; });
-    ang=Math.round(ang/step)*step; if(isFlow()) ang=Math.max(0,Math.min((items.length-1)*step,ang)); draw(); try{ GL.init(); }catch(_){ GL.on=false; el.classList.remove("gl"); }
-    if(!isFlow() && !window.__ringIntro && items[0] && items[0].classList.contains("rnew")){ window.__ringIntro=1; intro(); } };
-  // intro: the ring spins in once and lands on the new story
-  let tw0=0;
-  const intro=()=>{ const from=-360, dur=1700, t0=performance.now(); ang=from; draw(); tw0=1;
-    const ease=x=>1-Math.pow(1-x,4);
-    const f=now=>{ if(!tw0) return; const k=Math.min(1,(now-t0)/dur); ang=from*(1-ease(k)); draw(); if(k<1) requestAnimationFrame(f); else { tw0=0; ang=0; draw(); el.classList.add("land"); setTimeout(()=>el.classList.remove("land"),900); } };
-    setTimeout(()=>requestAnimationFrame(f),350); };
-  el.addEventListener("pointerdown",e=>{ if(!items.length) return; tw0=0; drag={x:e.clientX,y:e.clientY,a:ang,lx:e.clientX,lt:performance.now(),moved:false,v:false,hist:[[performance.now(),e.clientX]]}; vel=0; try{ el.setPointerCapture(e.pointerId); }catch(_){} },{passive:true});
-  el.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
-    if(!drag.moved){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ drag=null; return; } if(Math.abs(dx)<6) return; drag.moved=true; }
-    const k=isFlow()?step/100:0.28, now=performance.now(); drag.hist.push([now,e.clientX]); while(drag.hist.length>2 && now-drag.hist[0][0]>80) drag.hist.shift(); const h0=drag.hist[0]; vel=(e.clientX-h0[1])*k/Math.max(1,(now-h0[0])/16); drag.lx=e.clientX; drag.lt=now; ang=drag.a+dx*k;
-    if(isFlow()){ const mx=(items.length-1)*step; if(ang<0) ang*=0.35; else if(ang>mx) ang=mx+(ang-mx)*0.35; } kick(); },{passive:true});
-  el.addEventListener("pointerup",e=>{ if(!drag) return; const d=drag; drag=null;
-    if(!d.moved && front>=0){ const r=el.getBoundingClientRect(), x=e.clientX-(r.left+r.width/2), y=e.clientY-r.top;
-      if(y>30 && y<r.height-90){ if(Math.abs(x)<90){ const id=items[front].dataset.id; window.__ringTap=performance.now(); setTimeout(()=>{ try{ openBook(id); }catch(_){} },0); } else { vel=0; ang+= (x<0?1:-1)*step; } } }
-    kick(); });
-  el.addEventListener("pointercancel",()=>{ drag=null; kick(); });
-  // the tap that opens the card must not also "click" the button that pops up under the finger (e.g. Read)
-  document.addEventListener("click",e=>{ if(window.__ringTap && performance.now()-window.__ringTap<600 && !el.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } },true);
-})();
+// ---- 3D ring: lives in ring.js, fetched only when the owner turns it back on (window.RING_ON) ----
+if(window.RING_ON){ const s=document.createElement("script"); s.src="ring.js?v=1"; document.head.appendChild(s); }
 
 // ---- Thoughts: loaded on demand (thoughts.js) ----
 (()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=2"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
