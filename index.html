@@ -964,7 +964,7 @@ $("grid").onclick = e=>{const c=e.target.closest(".card");if(c)openBook(c.datase
 // ---- preview (owner only): tile intro + press ----
 (()=>{ const g=$("grid"); let introDone=false;
   const pv=()=>document.body.classList.contains("pv");
-  window.__pvIntro=()=>{ if(introDone||!pv()) return; const cs=g.querySelectorAll(".ban"); if(!cs.length) return; introDone=true;
+  window.__pvIntro=()=>{ if(introDone||!pv()) return; const sp=$("splash"); if(sp&&!sp.classList.contains("out")) return; const cs=g.querySelectorAll(".ban"); if(!cs.length) return; introDone=true;
     cs.forEach((c,i)=>c.style.setProperty("--i",Math.min(i,10))); g.classList.add("intro"); setTimeout(()=>g.classList.remove("intro"),1600); };
   let pc=null; const up=()=>{ if(pc){ pc.classList.remove("press"); pc=null; } };
   g.addEventListener("pointerdown",e=>{ if(!pv()) return; const c=e.target.closest(".ban"); if(c){ pc=c; c.classList.add("press"); } },{passive:true});
@@ -1113,7 +1113,7 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
   const idle=window.requestIdleCallback||(f=>setTimeout(f,2500)); window.addEventListener("load",()=>idle(()=>load().catch(()=>{}),{timeout:4000})); })();
 // ---- splash screen ----
 (()=>{ const sp=$("splash"); if(!sp) return;
-  let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); setTimeout(()=>{ try{ if(!(window.showMoved&&window.showMoved())) window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
+  let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); try{ window.__pvIntro&&window.__pvIntro(); }catch(e){} setTimeout(()=>{ try{ if(!(window.showMoved&&window.showMoved())) window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
   const start=()=>{ sp.classList.add("go"); setTimeout(hide,3300); };
   sp.addEventListener("click",hide);
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(r=>setTimeout(r,700))]).then(start);
