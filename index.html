@@ -564,6 +564,36 @@ body.pv .bans .ban.press{transform:scale(.955);transition-duration:.14s;box-shad
 }
 @keyframes sheetUpC{from{transform:translate3d(0,calc(50vh + 50%),0)}to{transform:translate3d(0,0,0)}}
 @keyframes sheetDownC{from{transform:translate3d(0,var(--drag-y,0px),0)}to{transform:translate3d(0,calc(50vh + 50%),0)}}
+
+/* Phase 4 Section 2 - library (owner preview): editorial heading + refined filters, quiet film grain, editorial tiles */
+html.ns body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;background-size:180px 180px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+html.ns .intro{display:flex!important;flex-direction:column;align-items:stretch;gap:14px;margin:4px 0 2px}
+html.ns body:has(#searchRow.on) .intro{display:none!important}
+html.ns #heading{font:700 32px/1.2 var(--display);color:#f3eef9;margin:0}
+html.ns #heading::before{content:"THE LIBRARY";display:block;font:500 10.5px/1 var(--latin);letter-spacing:.34em;color:rgba(214,206,232,.55);margin:0 0 10px;direction:ltr;text-align:right}
+html.ns #sub{margin:6px 0 0;font-size:13px;color:rgba(214,206,232,.6)}
+html.ns #sub:empty{display:none}
+html.ns .filters{gap:10px;padding-top:14px;border-top:.5px solid rgba(214,206,232,.14)}
+html.ns .filters select{height:36px;padding:0 14px 0 32px;border:.5px solid rgba(214,206,232,.22);border-radius:999px;background-color:rgba(255,255,255,.03);color:#e9e4f2;font:400 13px/1 var(--ui);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23c9a8f0' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat;background-position:left 13px center;background-size:10px 6px;transition:border-color var(--dur-quick),background-color var(--dur-quick)}
+html.ns .filters select.on{border-color:rgba(201,168,240,.6);background-color:rgba(155,107,214,.14);color:#f3eef9}
+html.ns .filters select:focus-visible{outline:2px solid rgba(201,168,240,.6);outline-offset:2px}
+html.ns .filters select option{background:#120c1a;color:#eee}
+@media (min-width:700px){
+  html.ns .intro{flex-direction:row;align-items:flex-end;justify-content:space-between;margin:10px 0 26px;padding-bottom:20px;border-bottom:.5px solid rgba(214,206,232,.14)}
+  html.ns #heading{font-size:40px}
+  html.ns .filters{border-top:0;padding-top:0}
+}
+html.ns .bans{row-gap:14px}
+@media (min-width:700px){ html.ns .bans{row-gap:22px} }
+html.ns .bans .ban.card{border-radius:16px;box-shadow:0 18px 34px -22px rgba(0,0,0,.95),0 0 0 .5px rgba(214,200,245,.2),0 0 20px rgba(155,107,214,.07)}
+html.ns body.pv .bans .ban.press{box-shadow:0 0 0 1px rgba(225,215,255,.55),0 0 26px rgba(200,180,255,.35)}
+html.ns .bans .ban .bshade{background:linear-gradient(to top,rgba(10,6,18,.94) 0,rgba(10,6,18,.5) 28%,rgba(10,6,18,0) 55%)}
+html.ns .bans .ban .btx{bottom:12px}
+html.ns .bans .ban .bt{font:700 18px/1.3 var(--display);color:#f5f1fb;text-shadow:0 1px 12px rgba(0,0,0,.55),0 0 14px rgba(155,107,214,.3)}
+html.ns .bans .ban .bg{margin-top:2px;font:400 11px/1.4 var(--ui);color:rgba(214,206,232,.72)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -722,6 +752,7 @@ function render(){
   const genres = [...new Set(all.map(b=>b.genre).filter(Boolean))];
   $("genre").innerHTML = `<option value="">كل الأنواع</option>`+genres.map(g=>`<option value="${esc(g)}" ${g===view.genre?"selected":""}>${esc(gname(g))}</option>`).join("");
   $("heading").textContent = view.shelf==="all" ? "قصصي" : SHELVES.find(s=>s.key===view.shelf).label;
+  if(window.__NS){ $("genre").classList.toggle("on",!!view.genre); $("sort").classList.toggle("on",view.sort!=="recent"); }
   const r = count("reading"), d = count("done");
   $("sub").textContent = LOADED ? [`${all.length} ${all.length===1?"قصة":all.length===2?"قصتان":all.length<=10?"قصص":"قصة"}`, r?`${r} قيد القراءة`:"", d?`${d} أنهيتها`:""].filter(Boolean).join("  ·  ") : "";
 
@@ -740,7 +771,7 @@ function render(){
   const fb = !view.q && all.find(b=>b.new && !b.draft && !b.only);
   const banHTML=(b,h,big)=>{ const st0=state[b.id]||{}; const img=b.cover||"";
     const tag=b.draft?`<span class="draftb">مسودة</span>`:b.only&&isOwner()?`<span class="draftb">خاصة</span>`:(!big&&b.new&&!st0.opened?`<span class="newb">جديد</span>`:"");
-    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div></div></div>`; };
+    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div>${window.__NS&&!big&&b.genre?`<div class="bg">${esc(gname(b.genre))}</div>`:""}</div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl0 = (window.RING_ON && LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
@@ -1067,6 +1098,7 @@ $("tabs").onclick = e=>{const t=e.target.closest("[data-shelf]");if(t){view.shel
 $("q").oninput = e=>{view.q=e.target.value;render()};
 $("genre").onchange = e=>{view.genre=e.target.value;render()};
 $("sort").onchange = e=>{view.sort=e.target.value;render()};
+if(window.__NS){ const ao=$("sort").querySelector('option[value="author"]'); if(ao) ao.remove(); }
 $("grid").onclick = e=>{const c=e.target.closest(".card");if(c)openBook(c.dataset.id)};
 // ---- preview (owner only): tile intro + press ----
 (()=>{ const g=$("grid"); let introDone=false;
