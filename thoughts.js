@@ -89,6 +89,6 @@
   try{ setMode(localStorage.getItem("inkverse:twmode")||"dark"); }catch(e){}
   document.getElementById("twx").onclick=()=>{ if(sid){ st(sid).notes=ta.value; save(); } close(); if(sid) openBook(sid); };
   send.onclick=()=>{ if(!sid||!ta.value.trim()) return; zip(); st(sid).notes=ta.value.trim(); save(); sendNote(sid); car.classList.add("back"); car.style.transform="translate3d(22px,0,0)";
-    setTimeout(()=>{ close(); openBook(sid); toast("Sent to the writer ✦"); },380); };
+    setTimeout(()=>{ close(); openBook(sid); toast(window.T?T("Sent to the writer ✦","وصلت للكاتب ✦"):"Sent to the writer ✦"); },380); };
   addEventListener("resize",()=>{ if(tw.classList.contains("on")) place(false); });
 })();

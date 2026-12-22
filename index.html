@@ -4,7 +4,7 @@
 <script>(function(h){if(h==="hassanalkaf-a11y.github.io"||h==="plume-stories.github.io"){location.replace("https://plumestories.pages.dev"+location.pathname.replace(/^\/Inkverse/,"")+(location.search?location.search+"&":"?")+"from=old"+location.hash)}})(location.hostname)</script>
 
 <meta charset="UTF-8">
-<script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__NS = !!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com") || /[?&]ns=1/.test(location.search); if(window.__NS) document.documentElement.classList.add("ns"); }catch(e){ window.__NS=false; } /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
+<script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__NS = !!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com") || /[?&]ns=1/.test(location.search); if(window.__NS) document.documentElement.classList.add("ns"); }catch(e){ window.__NS=false; } window.T=(en,ar)=>window.__NS?ar:en; /* owner preview: Arabic interface labels */ /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plũme | قصص قصيرة بالعربي</title>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="c84b775f-79b1-4920-9d93-89564b696856"></script>
@@ -626,6 +626,43 @@ html.ns #modal .row2:has([data-fav]) .btn,html.ns #modal .twbtn{
 html.ns #modal .row2:has([data-fav]) .btn.on{
   background-image:linear-gradient(180deg,rgba(170,128,235,.30),rgba(120,78,200,.18)),linear-gradient(rgba(22,16,32,.86),rgba(22,16,32,.86)),linear-gradient(135deg,rgba(240,228,255,.7),rgba(201,168,240,.2) 40%,rgba(201,168,240,.14) 60%,rgba(240,228,255,.5))!important;
   background-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 16px rgba(155,107,214,.22)!important}
+
+/* Phase 4 Section 4 - one Purple Glass system for the interface (owner preview). More consistent, not less glass:
+   translucent purple-tinted fill + live backdrop blur on floating surfaces, a lit silver rim (static masked ::after, cheap),
+   inner top highlight, purple ambient glow. Controls that sit on a glass surface get glass fills without a second blur. */
+html.ns{--g-fill:rgba(28,19,44,.58);--g-blur:blur(32px) saturate(170%);--g-hi:inset 0 1px 0 rgba(255,255,255,.2);
+  --g-shadow:0 20px 50px rgba(0,0,0,.55),0 0 30px rgba(155,107,214,.12);
+  --g-rim:linear-gradient(135deg,rgba(255,255,255,.55),rgba(232,222,255,.08) 38%,rgba(232,222,255,.05) 62%,rgba(255,255,255,.3))}
+/* floating glass surfaces: account card, app card, welcome / notice cards, toast */
+html.ns #acct,html.ns #a2hs,html.ns .wcard,html.ns .toast{background:var(--g-fill)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border:1px solid rgba(255,255,255,.12)!important;box-shadow:var(--g-hi),var(--g-shadow)!important}
+html.ns .wcard{position:relative}
+html.ns #acct::after,html.ns #a2hs::after,html.ns .wcard::after,html.ns .toast::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:var(--g-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.ns .toast{color:#f1ecf8}
+/* navigation glass keeps its purple identity, gains the same lit rim + highlight */
+html.ns .tabbar{box-shadow:var(--g-hi),0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(155,107,214,.2)!important}
+html.ns .tabbar::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:var(--g-rim);opacity:.8;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* controls on glass: glass fills, lit rim through a layered border-box, no second blur */
+html.ns #acct input{background:rgba(255,255,255,.06);border:1px solid rgba(214,206,232,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:#f1ecf8;transition:border-color var(--dur-quick),box-shadow var(--dur-quick)}
+html.ns #acct input::placeholder{color:rgba(214,206,232,.5)}
+html.ns #acct input:focus{border-color:rgba(201,168,240,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 3px rgba(155,107,214,.22)}
+html.ns #acct .seg button{border:1px solid rgba(214,206,232,.18);background:rgba(255,255,255,.05);color:rgba(233,228,242,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html.ns #acct .seg button.on{border-color:rgba(201,168,240,.55);background:rgba(155,107,214,.22);color:#f4effb;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 14px rgba(155,107,214,.2)}
+html.ns #acct .go2,html.ns #a2hs .go,html.ns .wbtn.wmain{color:#fff!important;border:1px solid transparent!important;background-origin:border-box!important;background-clip:padding-box,padding-box,border-box!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background-image:linear-gradient(180deg,rgba(160,112,232,.55),rgba(112,70,196,.42)),linear-gradient(rgba(22,16,32,.86),rgba(22,16,32,.86)),linear-gradient(135deg,rgba(255,255,255,.75),rgba(225,210,255,.18) 38%,rgba(225,210,255,.10) 62%,rgba(255,255,255,.5))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 10px 26px -12px rgba(150,100,235,.7),0 0 20px rgba(155,107,214,.2)!important}
+html.ns #a2hs .go[data-later]{background-image:none!important;border-color:transparent!important;box-shadow:none!important;color:rgba(214,206,232,.7)!important}
+html.ns .wbtn:not(.wmain),html.ns #acct .out{border:1px solid transparent;background-origin:border-box;background-clip:padding-box,padding-box,border-box;color:#ece6f6;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)),linear-gradient(rgba(22,16,32,.82),rgba(22,16,32,.82)),linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.07) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.32));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html.ns #acct .out{border-radius:999px;padding:10px 16px;width:100%}
+html.ns #acct .lnk{color:rgba(214,206,232,.65)}
+html.ns #acct h5,html.ns #a2hs h5{color:#efe6fb}
+/* empty state */
+html.ns .empty{color:rgba(214,206,232,.62)}
+html.ns .empty svg{color:#c9a8f0;filter:drop-shadow(0 0 10px rgba(155,107,214,.45))}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -722,7 +759,7 @@ const myEmail = () => ((window.__user||{}).email||"").toLowerCase();
 const canSee = b => b.only ? b.only.map(e=>e.toLowerCase()).includes(myEmail()) : !b.draft;
 const books = () => isOwner() ? BOOKS : BOOKS.filter(canSee);
 const st = id => state[id] || (state[id] = {shelf:"",rating:0,progress:0,fav:false,notes:""});
-const needLogin = (msg) => { if(window.__user) return false; if(window.openAcct) window.openAcct(msg||"Sign in to rate stories and write notes."); else toast("سجّل دخولك أول"); return true; };
+const needLogin = (msg) => { if(window.__user) return false; if(window.openAcct) window.openAcct(msg||T("Sign in to rate stories and write notes.","سجّل دخولك عشان تقيّم القصص وتكتب ملاحظاتك.")); else toast("سجّل دخولك أول"); return true; };
 let SNAP = {};
 const snapOf = s => { const {t:_t, ...rest} = s||{}; return JSON.stringify(rest); };
 const resnap = () => { SNAP = {}; for(const [id,s] of Object.entries(state)) SNAP[id] = snapOf(s); };
@@ -1178,15 +1215,15 @@ document.addEventListener("visibilitychange",()=>{ const id=$("modal").dataset.i
 // offline reading: quietly save every story the reader can see, so it opens without internet later
 function prefetchStories(){ try{ if(!navigator.onLine) return; const list=books().filter(b=>b.file&&!/\.enc$/i.test(b.file));
   let i=0; const next=()=>{ const b=list[i++]; if(!b) return; fetch(b.file).catch(()=>{}).finally(()=>setTimeout(next,400)); }; setTimeout(next,3000); }catch(e){} }
-addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still open"); }catch(e){} });
+addEventListener("offline",()=>{ try{ toast(T("Offline ✦ saved stories still open","ما فيه اتصال ✦ القصص المحفوظة تفتح عادي")); }catch(e){} });
 
 
 // ---- 3D ring: lives in ring.js, fetched only when the owner turns it back on (window.RING_ON) ----
 if(window.RING_ON){ const s=document.createElement("script"); s.src="ring.js?v=1"; document.head.appendChild(s); }
 
 // ---- Thoughts: loaded on demand (thoughts.js) ----
-(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=6"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
-  const stub=id=>{ if(!window.__user){ needLogin(); return; } load().then(()=>{ if(window.openThoughts!==stub) window.openThoughts(id); }).catch(()=>toast("Check your connection")); };
+(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=7"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
+  const stub=id=>{ if(!window.__user){ needLogin(); return; } load().then(()=>{ if(window.openThoughts!==stub) window.openThoughts(id); }).catch(()=>toast(T("Check your connection","تأكد من الاتصال"))); };
   window.openThoughts=stub; window.__loadThoughts=load;
   const idle=window.requestIdleCallback||(f=>setTimeout(f,2500)); window.addEventListener("load",()=>idle(()=>load().catch(()=>{}),{timeout:4000})); })();
 // ---- splash screen ----
@@ -1275,12 +1312,12 @@ if("serviceWorker" in navigator){
   box.querySelector(".x").onclick=hide;
   const iosMsg=()=>{
     const inApp=/Instagram|FBAN|FBAV|Snapchat|Line\//.test(ua) || !/Safari/.test(ua);
-    msg.innerHTML = (inApp ? "Open this link in <b>Safari</b> first. Then " : "")
-      + "Tap "+share+" → <b>Add to Home Screen</b>.<br>Open it from the icon to get new stories."
-      + "<br><span style=\"color:var(--muted);font-size:12.5px\">In WhatsApp? Tap the compass or <b>Open in Safari</b>.</span>";
+    msg.innerHTML = (inApp ? T("Open this link in <b>Safari</b> first. Then ","افتح الرابط في <b>سفاري</b> أول، بعدها ") : "")
+      + T("Tap ","اضغط ")+share+T(" → <b>Add to Home Screen</b>.<br>Open it from the icon to get new stories."," ← <b>إضافة إلى الشاشة الرئيسية</b>.<br>افتحه من الأيقونة عشان توصلك القصص الجديدة.")
+      + "<br><span style=\"color:var(--muted);font-size:12.5px\">"+T("In WhatsApp? Tap the compass or <b>Open in Safari</b>.","في واتساب؟ اضغط البوصلة أو <b>افتح في سفاري</b>.")+"</span>";
   };
   if(ios && !standalone){
-    window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent="Never miss a story ✦"; box.classList.add("on"); };
+    window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent=T("Never miss a story ✦","لا تفوتك قصة ✦"); box.classList.add("on"); };
     iosMsg();
     if(fresh) setTimeout(function tryShow(){ const wl=document.getElementById("welcome"); if(wl&&wl.classList.contains("on")) return setTimeout(tryShow,3000); box.classList.add("on"); },5500);
     bell.style.display="grid";
@@ -1290,7 +1327,7 @@ if("serviceWorker" in navigator){
   const android=/Android/.test(ua), webview=android && (/; wv\)/.test(ua) || /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|TikTok/.test(ua));
   if(webview){
     const intent="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
-    msg.innerHTML="This won't work inside other apps. Open it in <b>Chrome</b>.<br><a class=\"go\" style=\"display:inline-block;text-decoration:none\" href=\""+intent+"\">Open in Chrome</a>";
+    msg.innerHTML=T("This won't work inside other apps. Open it in <b>Chrome</b>.","ما يشتغل داخل التطبيقات الثانية، افتحه في <b>كروم</b>.")+"<br><a class=\"go\" style=\"display:inline-block;text-decoration:none\" href=\""+intent+"\">"+T("Open in Chrome","افتح في كروم")+"</a>";
     window.offerNotif=()=>box.classList.add("on");
     setTimeout(()=>box.classList.add("on"),4500);
     bell.style.display="grid";
@@ -1300,7 +1337,7 @@ if("serviceWorker" in navigator){
   if(!standalone){
     addEventListener("beforeinstallprompt",e=>{
       e.preventDefault();
-      msg.innerHTML="Install it to use it like an app and get new stories.<br><button class=\"go\">Install</button>";
+      msg.innerHTML=T("Install it to use it like an app and get new stories.","ثبّته عشان تستخدمه كتطبيق وتوصلك القصص الجديدة.")+"<br><button class=\"go\">"+T("Install","ثبّت")+"</button>";
       box.querySelector(".go").onclick=()=>{ hide(); e.prompt(); };
       if(fresh) setTimeout(function tryShow(){ const wl=document.getElementById("welcome"); if(wl&&wl.classList.contains("on")) return setTimeout(tryShow,3000); box.classList.add("on"); },5500);
     });
@@ -1311,10 +1348,10 @@ if("serviceWorker" in navigator){
   const register=()=>{ withOS(async OS=>{ try{ await OS.User.PushSubscription.optIn(); }catch(e){} }); try{ window.__loadOS&&window.__loadOS(); }catch(e){} };
   const NK="inkverse:notif-later";
   const refresh=()=>{ bell.style.display = Notification.permission==="granted" ? "none" : "grid"; };
-  const card=(html)=>{ box.querySelector("h5").textContent="Never miss a story ✦"; msg.innerHTML=html; box.classList.add("on"); };
+  const card=(html)=>{ box.querySelector("h5").textContent=T("Never miss a story ✦","لا تفوتك قصة ✦"); msg.innerHTML=html; box.classList.add("on"); };
   const deniedCard=()=>card(ios
-    ? "Notifications are off.<br>Go to <b>Settings → Notifications → plũme</b> and turn on <b>Allow Notifications</b>."
-    : "Notifications are off.<br>Tap 🔒 next to the link → <b>Permissions → Notifications</b> and turn them on.");
+    ? T("Notifications are off.<br>Go to <b>Settings → Notifications → plũme</b> and turn on <b>Allow Notifications</b>.","الإشعارات مقفلة.<br>روح <b>الإعدادات ← الإشعارات ← plũme</b> وفعّل <b>السماح بالإشعارات</b>.")
+    : T("Notifications are off.<br>Tap 🔒 next to the link → <b>Permissions → Notifications</b> and turn them on.","الإشعارات مقفلة.<br>اضغط 🔒 جنب الرابط ← <b>الأذونات ← الإشعارات</b> وفعّلها."));
   const ask=()=>{
     box.classList.remove("on");
     if(Notification.permission==="denied") return deniedCard();
@@ -1322,7 +1359,7 @@ if("serviceWorker" in navigator){
     Promise.resolve(pr).then(p=>{
       p = p || Notification.permission;
       refresh();
-      if(p==="granted"){ register(); try{ toast("Done ✦ You'll get new stories"); }catch(e){} }
+      if(p==="granted"){ register(); try{ toast(T("Done ✦ You'll get new stories","تم ✦ بيوصلك إشعار مع كل قصة جديدة")); }catch(e){} }
       else if(p==="denied") deniedCard();
     });
   };
@@ -1347,7 +1384,7 @@ if("serviceWorker" in navigator){
   const ID="https://identitytoolkit.googleapis.com/v1/accounts:", FS="https://firestore.googleapis.com/v1/projects/"+PROJ+"/databases/(default)/documents/users/";
   const box=document.getElementById("acct"), body=document.getElementById("acctBody"), btn=document.getElementById("acctBtn");
   let sess=null, ready=false, timer=null, mode="in", syncInfo="";
-  const mark=(ok,msg)=>{ const d=new Date(); syncInfo = ok ? "✓ Synced "+d.toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}) : "⚠︎ "+msg; const el=document.getElementById("syncInfo"); if(el) el.textContent=syncInfo; };
+  const mark=(ok,msg)=>{ const d=new Date(); syncInfo = ok ? T("✓ Synced ","✓ تمت المزامنة ")+d.toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}) : "⚠︎ "+msg; const el=document.getElementById("syncInfo"); if(el) el.textContent=syncInfo; };
   try{ sess=JSON.parse(localStorage.getItem("inkverse:session")||"null"); }catch(e){}
   const keep=()=>{ try{ sess?localStorage.setItem("inkverse:session",JSON.stringify(sess)):localStorage.removeItem("inkverse:session"); }catch(e){} };
   const esc2=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1414,36 +1451,36 @@ if("serviceWorker" in navigator){
   const ICON_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
   const ICON_IN='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4z"/></svg>';
   function arErr(e){ const c=(e&&e.code)||"";
-    if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(c)) return "Wrong email or password. New here? Tap Sign up.";
-    if(/EMAIL_EXISTS/.test(c)) return "This email already has an account. Tap Sign in.";
-    if(/WEAK_PASSWORD/.test(c)) return "Password must be 6+ characters.";
-    if(/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return "Invalid email.";
-    if(/MISSING_PASSWORD/.test(c)) return "Enter your password.";
-    if(/TOO_MANY_ATTEMPTS/.test(c)) return "Too many tries. Try again later.";
-    if(/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(c)) return "Email sign-in isn't enabled yet.";
-    if(/USER_DISABLED/.test(c)) return "This account is disabled.";
-    if(e instanceof TypeError) return "Connection problem.";
-    console.warn(e); return "Something went wrong. Try again."; }
+    if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(c)) return T("Wrong email or password. New here? Tap Sign up.","الإيميل أو كلمة المرور غلط. جديد؟ اضغط «حساب جديد».");
+    if(/EMAIL_EXISTS/.test(c)) return T("This email already has an account. Tap Sign in.","هذا الإيميل له حساب من قبل. اضغط «تسجيل الدخول».");
+    if(/WEAK_PASSWORD/.test(c)) return T("Password must be 6+ characters.","كلمة المرور لازم تكون ٦ أحرف أو أكثر.");
+    if(/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return T("Invalid email.","الإيميل غير صحيح.");
+    if(/MISSING_PASSWORD/.test(c)) return T("Enter your password.","اكتب كلمة المرور.");
+    if(/TOO_MANY_ATTEMPTS/.test(c)) return T("Too many tries. Try again later.","محاولات كثيرة. جرّب بعد شوي.");
+    if(/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(c)) return T("Email sign-in isn't enabled yet.","تسجيل الدخول بالإيميل مو مفعّل للحين.");
+    if(/USER_DISABLED/.test(c)) return T("This account is disabled.","هذا الحساب موقوف.");
+    if(e instanceof TypeError) return T("Connection problem.","فيه مشكلة في الاتصال.");
+    console.warn(e); return T("Something went wrong. Try again.","صار خطأ. جرّب مرة ثانية."); }
   function paint(){
     if(sess){
       btn.innerHTML=ICON_IN;
-      body.innerHTML=`<h5>Hi ${esc2((sess.email||"").split("@")[0])} ✦</h5><p>Your reading, ratings and notes are saved to your account.</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p>${(sess.email||"").toLowerCase()==="alkafabuali@gmail.com"?`<button class="out" data-dash style="margin-bottom:8px;border-color:rgba(155,107,214,.5);color:#e6d8fa">لوحة الكاتب ✦</button>`:""}<button class="out" data-out>Sign out</button>`;
+      body.innerHTML=`<h5>${T("Hi ","هلا ")}${esc2((sess.email||"").split("@")[0])} ✦</h5><p>${T("Your reading, ratings and notes are saved to your account.","قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.")}</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p>${(sess.email||"").toLowerCase()==="alkafabuali@gmail.com"?`<button class="out" data-dash style="margin-bottom:8px;border-color:rgba(155,107,214,.5);color:#e6d8fa">لوحة الكاتب ✦</button>`:""}<button class="out" data-out>${T("Sign out","تسجيل الخروج")}</button>`;
       { const db=body.querySelector("[data-dash]"); if(db) db.onclick=()=>{ box.classList.remove("on"); openDash(); }; }
       body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
     btn.innerHTML=ICON_OUT;
-    body.innerHTML=`<h5>Your account ✦</h5><p>Sign in to rate stories, write notes, and continue on any device.</p>
-      <div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">Sign in</button><button data-m="up" class="${mode==="up"?"on":""}">Sign up</button></div>
-      <form class="f" novalidate><input type="email" name="e" placeholder="Email" autocomplete="email" inputmode="email">
-      <input type="password" name="p" placeholder="Password${mode==="up"?" (6+ characters)":""}" autocomplete="${mode==="up"?"new-password":"current-password"}">
-      <div class="err"></div><button class="go2" type="submit">${mode==="up"?"Create account":"Sign in"}</button>
-      ${mode==="in"?`<button class="lnk" type="button" data-reset>Forgot password?</button>`:""}</form>`;
+    body.innerHTML=`<h5>${T("Your account ✦","حسابك ✦")}</h5><p>${T("Sign in to rate stories, write notes, and continue on any device.","سجّل دخولك عشان تقيّم القصص وتكتب ملاحظاتك وتكمّل من أي جهاز.")}</p>
+      <div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">${T("Sign in","تسجيل الدخول")}</button><button data-m="up" class="${mode==="up"?"on":""}">${T("Sign up","حساب جديد")}</button></div>
+      <form class="f" novalidate><input type="email" name="e" placeholder="${T("Email","الإيميل")}" autocomplete="email" inputmode="email">
+      <input type="password" name="p" placeholder="${T("Password","كلمة المرور")}${mode==="up"?T(" (6+ characters)"," (٦ أحرف أو أكثر)"):""}" autocomplete="${mode==="up"?"new-password":"current-password"}">
+      <div class="err"></div><button class="go2" type="submit">${mode==="up"?T("Create account","إنشاء الحساب"):T("Sign in","تسجيل الدخول")}</button>
+      ${mode==="in"?`<button class="lnk" type="button" data-reset>${T("Forgot password?","نسيت كلمة المرور؟")}</button>`:""}</form>`;
     body.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ const msg=body.querySelector("p").textContent; mode=b.dataset.m; paint(); body.querySelector("p").textContent=msg; });
     const f=body.querySelector("form"), err=body.querySelector(".err");
     f.onsubmit=async ev=>{ ev.preventDefault(); err.style.color=""; err.textContent="";
       const em=f.e.value.trim(), pw=f.p.value, go=f.querySelector(".go2");
-      if(!em||!pw){ err.textContent="Enter your email and password."; return; }
+      if(!em||!pw){ err.textContent=T("Enter your email and password.","اكتب الإيميل وكلمة المرور."); return; }
       go.disabled=true;
       try{
         const j=await api(mode==="up"?"signUp":"signInWithPassword",{email:em,password:pw,returnSecureToken:true});
@@ -1455,8 +1492,8 @@ if("serviceWorker" in navigator){
       }catch(e){ err.textContent=arErr(e); go.disabled=false; }
     };
     const rs=body.querySelector("[data-reset]");
-    if(rs) rs.onclick=async()=>{ const em=f.e.value.trim(); err.style.color=""; if(!em){ err.textContent="Enter your email first."; return; }
-      try{ await api("sendOobCode",{requestType:"PASSWORD_RESET",email:em}); err.style.color="var(--gold2)"; err.textContent="Check your email for a reset link ✦"; }catch(e){ err.textContent=arErr(e); } };
+    if(rs) rs.onclick=async()=>{ const em=f.e.value.trim(); err.style.color=""; if(!em){ err.textContent=T("Enter your email first.","اكتب إيميلك أول."); return; }
+      try{ await api("sendOobCode",{requestType:"PASSWORD_RESET",email:em}); err.style.color="var(--gold2)"; err.textContent=T("Check your email for a reset link ✦","شيّك إيميلك، أرسلنا لك رابط تغيير كلمة المرور ✦"); }catch(e){ err.textContent=arErr(e); } };
   }
 
   // ---- writer dashboard (owner only): reads every reader's doc (Firestore rule lets the owner read users/*) ----
@@ -1558,6 +1595,15 @@ new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,at
   document.getElementById("wGuest").onclick=done;
   document.getElementById("wAcct").onclick=()=>{ done(); setTimeout(()=>{ if(window.openAcct) window.openAcct(); },250); };
 })();
+</script>
+<script>/* owner preview: Arabic labels + RTL on the instruction cards */
+if(window.__NS){ try{ const q=(s)=>document.querySelector(s), set=(s,t)=>{ const e=q(s); if(e) e.textContent=t; };
+  ["acct","a2hs"].forEach(id=>{ const e=document.getElementById(id); if(e) e.dir="rtl"; }); document.querySelectorAll(".wcard").forEach(e=>e.dir="rtl");
+  set("#welcome h3","أهلًا فيك في plũme"); const wp=q("#welcome .wcard p"); if(wp) wp.innerHTML="سجّل دخولك عشان تنحفظ قراءتك وتقيّم القصص وتكتب ملاحظاتك.<br>أو اقرأ كضيف.";
+  set("#wAcct","تسجيل الدخول / حساب جديد"); set("#wGuest","أكمل كضيف");
+  set("#moved h3","شعار جديد ✦"); set("#moved .wcard p","احذف الشعار القديم وأضف الجديد."); set("#movedOk","تمام");
+  set("#a2hs h5","حمّل التطبيق ✦"); const ax=q("#a2hs .x"), cx=q("#acct .x"); if(ax) ax.setAttribute("aria-label","إغلاق"); if(cx) cx.setAttribute("aria-label","إغلاق");
+}catch(e){} }
 </script>
 </body>
 </html>
