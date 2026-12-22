@@ -457,8 +457,12 @@ html.ns body:not(.ringon):has(#scrim.on) main.wrap,html.ns body:not(.ringon):has
    While closing, taps land on the backdrop (ignored) so nothing behind or inside the card is hit by accident. */
 html.ns body:not(.ringon) .scrim.on.closing{animation:scrOut var(--dur-sheet-out) var(--ease-emphasized-out) both}
 html.ns body:not(.ringon) .scrim.on.closing .modal{animation:sheetDown var(--dur-sheet-out) var(--ease-emphasized-out) both;pointer-events:none}
-@keyframes sheetDown{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,100%,0)}}
-@keyframes scrOut{from{opacity:1}to{opacity:0}}
+@keyframes sheetDown{from{transform:translate3d(0,var(--drag-y,0px),0)}to{transform:translate3d(0,100%,0)}}
+@keyframes scrOut{from{opacity:var(--drag-o,1)}to{opacity:0}}
+/* A3 swipe-to-dismiss (owner preview): while dragging, the card follows the finger (inline transform) and the
+   opening animation is switched off so it can't fight the finger or replay. */
+html.ns body:not(.ringon) .scrim.on.dragged .modal{animation:none}
+html.ns body:not(.ringon) .scrim.on.dragged.closing .modal{animation:sheetDown var(--dur-sheet-out) var(--ease-emphasized-out) both}
 @keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 
 
@@ -709,6 +713,7 @@ function openBook(id){
    <div class="section"><button class="btn twbtn" data-thoughts>${TWICON}<span>Thoughts</span>${s.notes?`<i class="twdot"></i>`:""}</button><div class="hint" dir="ltr" style="text-align:right">Your thoughts and rating go straight to the writer.</div></div>
 `;
   m.dataset.id = id; delete m.dataset.edit;
+  try{ const sc0=$("scrim"); window.__sheetReset&&window.__sheetReset(!sc0.classList.contains("on")||sc0.classList.contains("closing")); }catch(e){}
   $("scrim").classList.remove("closing"); $("scrim").classList.add("on");
 }
 
@@ -797,6 +802,51 @@ document.addEventListener("keydown",e=>{if(!$("reader").classList.contains("on")
   if(e.key==="Escape"){e.stopImmediatePropagation();$("rClose").click()}},true);
 
 
+// ---- A3: swipe the story card down to close it (owner preview) ----
+// Starts only in the top strip of the card (the handle area), never on buttons; content scrolling is untouched.
+(()=>{ const sc=$("scrim"), m=$("modal"), ZONE=44, SLOP=8;
+  const on=()=>document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon")
+                && sc.classList.contains("on") && !sc.classList.contains("closing");
+  let g=null;            // active gesture
+  const reset=()=>{ m.style.transform=""; m.style.transition=""; sc.style.opacity=""; sc.style.transition=""; sc.style.removeProperty("--drag-y"); sc.style.removeProperty("--drag-o"); sc.style.removeProperty("--dur-sheet-out"); };
+  window.__sheetReset=(fresh)=>{ g=null; reset(); if(fresh) sc.classList.remove("dragged"); };  // keep the opening animation off when the open card just re-renders
+  const begin=(x,y,target)=>{ if(!on() || g) return false;
+    const r=m.getBoundingClientRect(); if(y<r.top || y>r.top+ZONE) return false;
+    if(target && target.closest && target.closest("button,a,input,textarea,select,[data-close]")) return false;
+    g={x0:x,y0:y,dy:0,h:r.height,live:false,hist:[[performance.now(),y]]}; return true; };
+  const move=(x,y)=>{ if(!g) return false; const dx=x-g.x0, raw=y-g.y0;
+    if(!g.live){ if(Math.abs(raw)<SLOP && Math.abs(dx)<SLOP) return false;
+      if(raw<=0 || Math.abs(dx)>Math.abs(raw)){ g=null; return false; }   // upward or sideways: not a dismiss gesture
+      g.live=true; reset(); sc.classList.add("dragged"); m.style.transition="none"; sc.style.transition="none"; }
+    const dy=raw>0?raw:raw*0.2; g.dy=dy;                                     // tiny resistance above the start
+    const now=performance.now(); g.hist.push([now,y]); while(g.hist.length>2 && now-g.hist[0][0]>90) g.hist.shift();
+    m.style.transform=`translate3d(0,${Math.max(dy,-12)}px,0)`;
+    sc.style.opacity=String(1-0.55*Math.min(1,Math.max(0,dy)/g.h));           // dim + blur fade with the card
+    return true; };
+  const end=(cancel)=>{ if(!g) return; const s=g; g=null; if(!s.live) return;
+    const h0=s.hist[0], h1=s.hist[s.hist.length-1], v=(h1[1]-h0[1])/Math.max(1,h1[0]-h0[0]);   // px per ms
+    const dismiss=!cancel && s.dy>0 && (s.dy>Math.min(150,s.h*0.28) || (v>0.55 && s.dy>28));
+    if(dismiss){ const p=Math.min(1,s.dy/s.h);
+      sc.style.setProperty("--drag-y",s.dy+"px"); sc.style.setProperty("--drag-o",sc.style.opacity||"1");
+      sc.style.setProperty("--dur-sheet-out",Math.max(.16,.38*(1-p)).toFixed(3)+"s");   // finish the remaining way, no slower than a normal close
+      m.style.transform=""; sc.style.opacity=""; closeModal(); return; }
+    // not far enough: glide back to where it was
+    m.style.transition="transform .34s var(--ease-emphasized)"; sc.style.transition="opacity .34s var(--ease-emphasized)";
+    m.style.transform="translate3d(0,0,0)"; sc.style.opacity="1";
+    const done=()=>{ m.removeEventListener("transitionend",done); if(!g) { m.style.transition=""; sc.style.transition=""; m.style.transform=""; sc.style.opacity=""; } };
+    m.addEventListener("transitionend",done); setTimeout(done,500); };
+  // touch (iPhone): non-passive move only while a handle gesture is live, so normal scrolling stays passive
+  m.addEventListener("touchstart",e=>{ if(e.touches.length!==1) return; const t0=e.touches[0]; begin(t0.clientX,t0.clientY,e.target); },{passive:true});
+  m.addEventListener("touchmove",e=>{ if(!g) return; const t0=e.touches[0]; if(move(t0.clientX,t0.clientY) && e.cancelable) e.preventDefault(); },{passive:false});
+  m.addEventListener("touchend",()=>end(false)); m.addEventListener("touchcancel",()=>end(true));
+  // mouse (desktop)
+  m.addEventListener("mousedown",e=>{ if(e.button!==0) return; if(!begin(e.clientX,e.clientY,e.target)) return;
+    const mv=ev=>{ if(move(ev.clientX,ev.clientY)) ev.preventDefault(); }, up=()=>{ removeEventListener("mousemove",mv); removeEventListener("mouseup",up); end(false); };
+    addEventListener("mousemove",mv); addEventListener("mouseup",up); });
+  // a drag must not count as a tap on the backdrop / card
+  m.addEventListener("click",e=>{ if(sc.classList.contains("dragged") && sc.classList.contains("closing")) e.stopPropagation(); },true);
+})();
+
 // ---- notes reach the writer (readers are told under the box) ----
 const NOTES_URL = "https://formspree.io/f/mljbkgjo";
 function sendNote(id){
@@ -827,7 +877,7 @@ function closeModal(){ const sc=$("scrim"), m=$("modal");
   if(!animate){ sc.classList.remove("on"); render(); return; }
   let done=false; const fin=()=>{ if(done) return; done=true; m.removeEventListener("animationend",onEnd);
     if(!sc.classList.contains("closing")) return;                    // reopened meanwhile
-    sc.classList.remove("closing","on"); render(); };
+    sc.classList.remove("closing","on"); try{ window.__sheetReset&&window.__sheetReset(true); }catch(e){} render(); };
   const onEnd=e=>{ if(e.target===m && e.animationName==="sheetDown") fin(); };
   m.addEventListener("animationend",onEnd); sc.classList.add("closing"); setTimeout(fin,900); }
 function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),2200); }
