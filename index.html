@@ -417,10 +417,8 @@ body>header{background:transparent!important;border-bottom:0!important;-webkit-b
 #acct[dir=ltr],#a2hs[dir=ltr]{text-align:left}
 .bans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0;padding-bottom:110px}
 .bans .ban{aspect-ratio:1/1;border-radius:16px}
-.ban .bbg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(18px) saturate(1.2);opacity:.45;transform:translateZ(0)}
 .bans .ban .bimg{object-fit:cover;object-position:center;inset:0}
 .bans .ban.fill .bimg{object-fit:cover}
-.ban .bbg.inv{filter:invert(1) blur(18px)}
 .bans .ban .bshade{background:linear-gradient(to top,rgba(18,8,32,.95),rgba(18,8,32,.15) 45%,transparent 60%)}
 .bans .ban .btx{top:auto;bottom:10px;transform:none;right:12px;left:12px}
 .bans .ban .bt{font-size:17px}
@@ -479,6 +477,16 @@ body:not(.ringon) .scrim.on{animation:scrIn .28s ease-out both}
 body:not(.ringon) .scrim.on .modal{animation:sheetUp .46s cubic-bezier(.22,1,.36,1) both}
 @keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 
+
+/* ---- perf: invisible overlays stop running their blur (visibility follows the fade) ---- */
+#welcome:not(.on),#moved:not(.on){visibility:hidden;transition:opacity .35s,visibility 0s linear .35s}
+#welcome.on,#moved.on{visibility:visible}
+.toast:not(.on){visibility:hidden;transition:transform .25s,opacity .25s,visibility 0s linear .25s!important}
+.rfpop:not(.on){visibility:hidden;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s}
+.reader.dockoff .rdrow{visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s linear .35s}
+.reader.on~.tabbar,.scrim.on~.tabbar{visibility:hidden}
+/* buttons sitting on the card's glass don't need a second blur of their own */
+.modal .iconbtn,.modal .btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* ---- preview (owner only, body.pv): tile intro, press, cover flight ---- */
 body.pv #grid.intro .ban{animation:tileIn .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*70ms)}
 @keyframes tileIn{from{opacity:0;transform:translate3d(0,26px,0) scale(.96)}to{opacity:1;transform:none}}
@@ -718,7 +726,7 @@ function render(){
   const fb = !view.q && all.find(b=>b.new && !b.draft && !b.only);
   const banHTML=(b,h,big)=>{ const st0=state[b.id]||{}; const img=b.cover||(b.fileId&&COVERS.get(b.fileId))||""; if(!img) setTimeout(()=>ensureCover(b),0);
     const tag=b.draft?`<span class="draftb">مسودة</span>`:b.only&&isOwner()?`<span class="draftb">خاصة</span>`:(!big&&b.new&&!st0.opened?`<span class="newb">جديد</span>`:"");
-    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?(big?"":`<img class="bbg${b.coverInvert?" inv":""}" src="${encodeURI(img)}" alt="" aria-hidden="true">`)+`<img class="bimg${b.coverInvert?" inv":""}" src="${encodeURI(img)}" alt="">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div></div></div>`; };
+    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}src="${encodeURI(img)}" alt="" decoding="async">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div></div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl0 = (window.RING_ON && LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
@@ -902,12 +910,14 @@ applyRead();
 $("rZoomIn").onclick=()=>{ if(R.type==="txt") txtSize(2); else if(R.pdf) rezoom(Math.min(R.zoom+.25,3)); };
 $("rZoomOut").onclick=()=>{ if(R.type==="txt") txtSize(-2); else if(R.pdf) rezoom(Math.max(R.zoom-.25,.5)); };
 $("rClose").onclick=()=>{ $("reader").classList.remove("on"); R.pdf=null; $("rStage").onscroll=null; save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
-$("rStage").addEventListener("scroll",()=>{
+// passive + one update per frame: reads scroll position and writes the progress bar at most once per frame
+let rScrollRaf=0;
+$("rStage").addEventListener("scroll",()=>{ if(R.type!=="txt"||rScrollRaf) return; rScrollRaf=requestAnimationFrame(()=>{ rScrollRaf=0;
   if(R.type!=="txt") return; const el=$("rStage"); const f=el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight);
   const s=st(R.id); s.scroll=f; s.progress=Math.round(f*100); $("rProg").style.width=s.progress+"%";
   if(s.progress>=99&&s.shelf!=="done"){s.shelf="done";toast("انتهت القصة ✦")} else if(s.shelf!=="done") s.shelf="reading";
   clearTimeout(R.t); R.t=setTimeout(save,400);
-});
+}); },{passive:true});
 document.addEventListener("keydown",e=>{if(!$("reader").classList.contains("on"))return;
   if(e.key==="ArrowLeft"||e.key==="PageDown")go(R.page+1); if(e.key==="ArrowRight"||e.key==="PageUp")go(R.page-1);
   if(e.key==="Escape"){e.stopImmediatePropagation();$("rClose").click()}},true);
@@ -1114,7 +1124,10 @@ addEventListener("offline",()=>{ try{ toast("Offline ✦ saved stories still ope
 // ---- splash screen ----
 (()=>{ const sp=$("splash"); if(!sp) return;
   let gone=false; const hide=()=>{ if(gone) return; gone=true; sp.classList.add("out"); setTimeout(()=>sp.remove(),1000); try{ window.__pvIntro&&window.__pvIntro(); }catch(e){} setTimeout(()=>{ try{ if(!(window.showMoved&&window.showMoved())) window.showWelcome&&window.showWelcome(); }catch(e){} },450); };
-  const start=()=>{ sp.classList.add("go"); setTimeout(hide,3300); };
+  // leave as soon as the word has fully bloomed (~1.9s) AND the library is rendered; never sooner, never stuck
+  const start=()=>{ sp.classList.add("go"); const t0=performance.now();
+    const tryHide=()=>{ if(gone) return; const el=performance.now()-t0; if(el>=2200 && window.__libReady) hide(); else if(el>=6000) hide(); else setTimeout(tryHide,80); };
+    setTimeout(tryHide,2200); };
   sp.addEventListener("click",hide);
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(r=>setTimeout(r,700))]).then(start);
 })();
@@ -1128,7 +1141,7 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
     if(!res.ok) throw 0;
     BOOKS = (await res.json()).map((b,i,a)=>({...b,fileId:b.file||null,fileType:b.file&&/\.txt$/i.test(b.file)?"txt":"pdf",createdAt:a.length-i}));
   }catch(e){ BOOKS = FALLBACK.map((b,i,a)=>({...b,createdAt:a.length-i})); }
-  LOADED = true; render(); prefetchStories();
+  LOADED = true; render(); window.__libReady=true; prefetchStories();
   try{
     const sp=new URLSearchParams(location.search), sid=sp.get("story");
     if(sid && books().find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
@@ -1145,7 +1158,13 @@ if("serviceWorker" in navigator){
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); });
 }
 </script>
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+// OneSignal SDK loads after the app is up (idle, ~3s after load) instead of competing with first paint.
+// Everything that needs it goes through OneSignalDeferred, which waits for it; a tap on "enable notifications" loads it at once.
+(()=>{ let done=false; window.__loadOS=()=>{ if(done) return; done=true; const s=document.createElement("script"); s.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; s.defer=true; document.head.appendChild(s); };
+  const later=()=>setTimeout(()=>{ (window.requestIdleCallback||(f=>f()))(()=>window.__loadOS(),{timeout:2000}); },3000);
+  if(document.readyState==="complete") later(); else window.addEventListener("load",later); })();
+</script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal){
@@ -1208,7 +1227,7 @@ if("serviceWorker" in navigator){
   // ---- notifications: native permission (needs a tap on iPhone), then OneSignal registers the device ----
   if(!("Notification" in window) || !("serviceWorker" in navigator)) return;
   const withOS=fn=>{ window.OneSignalDeferred=window.OneSignalDeferred||[]; OneSignalDeferred.push(fn); };
-  const register=()=>withOS(async OS=>{ try{ await OS.User.PushSubscription.optIn(); }catch(e){} });
+  const register=()=>{ withOS(async OS=>{ try{ await OS.User.PushSubscription.optIn(); }catch(e){} }); try{ window.__loadOS&&window.__loadOS(); }catch(e){} };
   const NK="inkverse:notif-later";
   const refresh=()=>{ bell.style.display = Notification.permission==="granted" ? "none" : "grid"; };
   const card=(html)=>{ box.querySelector("h5").textContent="Never miss a story ✦"; msg.innerHTML=html; box.classList.add("on"); };
