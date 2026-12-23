@@ -663,6 +663,23 @@ html.ns #acct h5,html.ns #a2hs h5{color:#efe6fb}
 /* empty state */
 html.ns .empty{color:rgba(214,206,232,.62)}
 html.ns .empty svg{color:#c9a8f0;filter:drop-shadow(0 0 10px rgba(155,107,214,.45))}
+
+/* Phase 4 Section 5 - navigation (owner preview). Glass kept; motion uses the Phase 3 tokens. */
+html.ns .tabbar button{color:rgba(226,220,240,.56);position:relative;z-index:1;transition:color var(--dur-quick) var(--ease-standard)}
+html.ns .tabbar button svg{transition:transform var(--dur-base) var(--ease-emphasized)}
+html.ns .tabbar.tbi-on button.on,html.ns .tabbar.tbi-on .on{background:none!important;box-shadow:none!important}
+html.ns .tabbar button.on{color:#f4eefc}
+html.ns .tabbar button.on svg{transform:translateY(-1px) scale(1.06);filter:drop-shadow(0 0 6px rgba(190,160,255,.45))}
+html.ns .tabbar .tbi{position:absolute;top:5px;bottom:5px;left:0;border-radius:30px;pointer-events:none;z-index:0;will-change:transform;
+  background:linear-gradient(180deg,rgba(176,136,240,.30),rgba(130,90,210,.20));box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 .5px rgba(232,222,255,.22),0 0 16px rgba(155,107,214,.25);
+  transition:transform var(--dur-base) var(--ease-emphasized),width var(--dur-base) var(--ease-emphasized)}
+html.ns .tabbar .tbi.init{transition:none}
+/* header: the wordmark settles a little smaller once the library scrolls (transform only, no layout) */
+html.ns .brand b{display:inline-block;transform-origin:50% 60%;transition:transform var(--dur-base) var(--ease-standard),text-shadow var(--dur-base)}
+html.ns.hc .brand b{transform:scale(.84);text-shadow:0 0 12px rgba(225,228,240,.38)}
+/* search row eases in (the content below slides with it, FLIP in JS) */
+html.ns .searchrow.on{animation:srIn var(--dur-base) var(--ease-emphasized) both}
+@keyframes srIn{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -1555,7 +1572,29 @@ tb.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset
 };
 // keep tab bar hidden while reader/sheet open
 const upd=()=>{const hide=document.getElementById("reader").classList.contains("on")||document.getElementById("scrim").classList.contains("on");tb.style.opacity=hide?0:1;tb.style.pointerEvents=hide?"none":"auto"};
-new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});}
+new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
+// ---- Phase 4 Section 5 (owner preview): sliding tab indicator, smooth search open/close, compact header on scroll ----
+if(window.__NS){ try{
+  const RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ind=document.createElement("i"); ind.className="tbi init"; tb.insertBefore(ind,tb.firstChild); tb.classList.add("tbi-on");
+  const place=()=>{ const b=tb.querySelector("button.on")||tb.querySelector("button"); if(!b) return; ind.style.width=b.offsetWidth+"px"; ind.style.transform=`translate3d(${b.offsetLeft}px,0,0)`; };
+  place(); requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.remove("init")));
+  new MutationObserver(place).observe(tb,{subtree:true,attributes:true,attributeFilter:["class"]});
+  addEventListener("resize",()=>{ ind.classList.add("init"); place(); requestAnimationFrame(()=>ind.classList.remove("init")); });
+  // search: the row eases in/out and the library glides with it (FLIP on transform; no animated layout)
+  const sb=document.getElementById("searchBtn"), main=document.querySelector("main.wrap");
+  const flip=(change)=>{ const y0=main.getBoundingClientRect().top; change(); const y1=main.getBoundingClientRect().top;
+    if(!RM() && main.animate && Math.abs(y0-y1)>1) main.animate([{transform:`translate3d(0,${y0-y1}px,0)`},{transform:"none"}],{duration:340,easing:"cubic-bezier(.22,1,.36,1)"}); };
+  let closing=false;
+  sb.onclick=()=>{ if(closing) return;
+    if(!sr.classList.contains("on")){ flip(()=>sr.classList.add("on")); q.focus(); return; }
+    const done=()=>{ flip(()=>{ sr.classList.remove("on"); q.value=""; view.q=""; render(); }); closing=false; };
+    if(RM()||!sr.animate){ done(); return; }
+    closing=true; sr.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translate3d(0,-8px,0)"}],{duration:160,easing:"cubic-bezier(.4,0,1,1)"}).onfinish=done; };
+  // header: compact wordmark after a little scroll (class toggled only when crossing the threshold)
+  let hc=false, tk=false; const H=document.documentElement;
+  addEventListener("scroll",()=>{ if(tk) return; tk=true; requestAnimationFrame(()=>{ tk=false; const v=scrollY>28; if(v!==hc){ hc=v; H.classList.toggle("hc",v); } }); },{passive:true});
+}catch(e){} }}
 </script>
 <div id="moved" role="dialog" aria-label="New logo">
   <div class="wcard" dir="ltr">
