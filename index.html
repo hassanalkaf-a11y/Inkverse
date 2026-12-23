@@ -680,6 +680,16 @@ html.ns.hc .brand b{transform:scale(.84);text-shadow:0 0 12px rgba(225,228,240,.
 /* search row eases in (the content below slides with it, FLIP in JS) */
 html.ns .searchrow.on{animation:srIn var(--dur-base) var(--ease-emphasized) both}
 @keyframes srIn{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+
+/* account fixes (owner preview, Dec 23): the signed-in buttons were inline-blocks at 100% width with no break opportunity
+   between them, so on wider cards the second one («تسجيل الخروج») overflowed off the left edge (RTL). Now each is its own row. */
+html.ns #acct .out{display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:46px;font-size:15px}
+html.ns #acct .out[data-dash]{margin-top:14px}
+/* forgot password: right under the password field, clear but quieter than the sign-in button */
+html.ns #acct .lnk.fp{align-self:flex-start;margin:-2px 4px 2px;padding:6px 2px;font-size:13.5px;color:#cbb3f2;text-decoration:none;border-bottom:.5px solid rgba(201,168,240,.45);line-height:1.2}
+html.ns #acct .lnk.fp:disabled{opacity:.6}
+html.ns #acct .err.ok{color:#d9c6f7}
+@media (min-width:700px){ html.ns #acct{left:12px;right:12px;margin-inline:auto;max-width:460px} } /* iPad/desktop: a comfortable card instead of a full-width strip */
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -1490,9 +1500,9 @@ if("serviceWorker" in navigator){
     body.innerHTML=`<h5>${T("Your account ✦","حسابك ✦")}</h5><p>${T("Sign in to rate stories, write notes, and continue on any device.","سجّل دخولك عشان تقيّم القصص وتكتب ملاحظاتك وتكمّل من أي جهاز.")}</p>
       <div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">${T("Sign in","تسجيل الدخول")}</button><button data-m="up" class="${mode==="up"?"on":""}">${T("Sign up","حساب جديد")}</button></div>
       <form class="f" novalidate><input type="email" name="e" placeholder="${T("Email","الإيميل")}" autocomplete="email" inputmode="email">
-      <input type="password" name="p" placeholder="${T("Password","كلمة المرور")}${mode==="up"?T(" (6+ characters)"," (٦ أحرف أو أكثر)"):""}" autocomplete="${mode==="up"?"new-password":"current-password"}">
+      <input type="password" name="p" placeholder="${T("Password","كلمة المرور")}${mode==="up"?T(" (6+ characters)"," (٦ أحرف أو أكثر)"):""}" autocomplete="${mode==="up"?"new-password":"current-password"}">${mode==="in"&&window.__NS?`<button class="lnk fp" type="button" data-reset>نسيت كلمة المرور؟</button>`:""}
       <div class="err"></div><button class="go2" type="submit">${mode==="up"?T("Create account","إنشاء الحساب"):T("Sign in","تسجيل الدخول")}</button>
-      ${mode==="in"?`<button class="lnk" type="button" data-reset>${T("Forgot password?","نسيت كلمة المرور؟")}</button>`:""}</form>`;
+      ${mode==="in"&&!window.__NS?`<button class="lnk" type="button" data-reset>${T("Forgot password?","نسيت كلمة المرور؟")}</button>`:""}</form>`;
     body.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ const msg=body.querySelector("p").textContent; mode=b.dataset.m; paint(); body.querySelector("p").textContent=msg; });
     const f=body.querySelector("form"), err=body.querySelector(".err");
     f.onsubmit=async ev=>{ ev.preventDefault(); err.style.color=""; err.textContent="";
@@ -1509,7 +1519,20 @@ if("serviceWorker" in navigator){
       }catch(e){ err.textContent=arErr(e); go.disabled=false; }
     };
     const rs=body.querySelector("[data-reset]");
-    if(rs) rs.onclick=async()=>{ const em=f.e.value.trim(); err.style.color=""; if(!em){ err.textContent=T("Enter your email first.","اكتب إيميلك أول."); return; }
+    if(rs && window.__NS){ rs.onclick=async()=>{ if(rs.disabled) return; const em=f.e.value.trim(); err.style.color=""; err.className="err";
+        if(!em){ err.textContent="اكتب إيميلك في الخانة فوق، وبعدها اضغط «نسيت كلمة المرور؟»."; f.e.focus(); return; }
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ err.textContent="الإيميل غير صحيح، تأكد منه."; f.e.focus(); return; }
+        rs.disabled=true; const lbl=rs.textContent; rs.textContent="جارٍ الإرسال…";
+        try{ await api("sendOobCode",{requestType:"PASSWORD_RESET",email:em});
+          err.className="err ok"; err.textContent="أرسلنا رابط تغيير كلمة المرور إلى "+em+" ✦ شيّك بريدك (وحتى الرسائل غير المرغوبة).";
+        }catch(e){ const c=(e&&e.code)||"";
+          err.textContent = /EMAIL_NOT_FOUND/.test(c) ? "ما فيه حساب بهذا الإيميل. تأكد منه أو أنشئ حساب جديد."
+            : /INVALID_EMAIL|MISSING_EMAIL/.test(c) ? "الإيميل غير صحيح، تأكد منه."
+            : /TOO_MANY_ATTEMPTS|RESET_PASSWORD_EXCEED_LIMIT/.test(c) ? "طلبت رابط كذا مرة. جرّب بعد شوي."
+            : (e instanceof TypeError) ? "ما قدرنا نرسل الرابط، تأكد من الاتصال وجرّب مرة ثانية."
+            : "ما قدرنا نرسل الرابط الحين. جرّب مرة ثانية بعد شوي."; }
+        finally{ rs.disabled=false; rs.textContent=lbl; } }; }
+    else if(rs) rs.onclick=async()=>{ const em=f.e.value.trim(); err.style.color=""; if(!em){ err.textContent=T("Enter your email first.","اكتب إيميلك أول."); return; }
       try{ await api("sendOobCode",{requestType:"PASSWORD_RESET",email:em}); err.style.color="var(--gold2)"; err.textContent=T("Check your email for a reset link ✦","شيّك إيميلك، أرسلنا لك رابط تغيير كلمة المرور ✦"); }catch(e){ err.textContent=arErr(e); } };
   }
 
