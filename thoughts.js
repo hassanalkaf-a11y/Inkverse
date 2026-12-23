@@ -97,7 +97,7 @@
     seg.setAttribute("aria-label","الوضع"); const bx=document.getElementById("twx"); if(bx) bx.setAttribute("aria-label","رجوع");
     const si=document.createElement("i"); si.className="twsi"; seg.insertBefore(si,seg.firstChild);
     ta.placeholder="ابدأ هنا…";
-    const hint=document.createElement("div"); hint.className="twhint"; hint.textContent="شنو حسّيت وأنت تقرأ؟"; hint.setAttribute("aria-hidden","true"); stg.appendChild(hint);
+    /* the prompt above the line was removed at the owner's request (Dec 23) */
     const empt=()=>tw.classList.toggle("empty",!ta.value.trim()); ta.addEventListener("input",empt);
     const _open=window.openThoughts;
     window.openThoughts=id=>{ tw.classList.add("ign"); _open(id); if(!tw.classList.contains("on")){ tw.classList.remove("ign"); return; } empt();
