@@ -1252,7 +1252,7 @@ addEventListener("offline",()=>{ try{ toast(T("Offline ✦ saved stories still o
 if(window.RING_ON){ const s=document.createElement("script"); s.src="ring.js?v=1"; document.head.appendChild(s); }
 
 // ---- Thoughts: loaded on demand (thoughts.js) ----
-(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=10"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
+(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=11"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
   const stub=id=>{ if(!window.__user){ needLogin(); return; } load().then(()=>{ if(window.openThoughts!==stub) window.openThoughts(id); }).catch(()=>toast(T("Check your connection","تأكد من الاتصال"))); };
   window.openThoughts=stub; window.__loadThoughts=load;
   const idle=window.requestIdleCallback||(f=>setTimeout(f,2500)); window.addEventListener("load",()=>idle(()=>load().catch(()=>{}),{timeout:4000})); })();
