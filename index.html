@@ -711,6 +711,12 @@ html.ns .bans .ban.bx .bshade{inset:0;width:auto}
 html.ns .bans .ban.bm-ra .bshade{background:linear-gradient(to left,transparent 55%,rgba(16,8,28,.55))}
 html.ns .bans .ban.bm-rb .bshade{background:linear-gradient(to right,transparent 55%,rgba(16,8,28,.55))}
 html.ns .bans .ban.bx .bt{text-shadow:0 1px 14px rgba(0,0,0,.7),0 0 16px rgba(155,107,214,.35)}
+/* phones: rows run edge to edge (no side margins, corners, rim or gaps) so each cover spans the full screen width */
+@media (max-width:699px){
+  html.ns .bans{margin-inline:-16px;gap:0}
+  html.ns .bans .ban.bx{height:calc(100vw*.6);border-radius:0;box-shadow:none;border:0}
+  html.ns .bans .ban.bx .bimg,html.ns .bans .ban.bx .bblur{border-radius:0}
+}
 html.ns .bans .ban.bx .btx{top:0;bottom:0;width:calc(33.333% - 6px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 10px;box-sizing:border-box;transform:none}
 html.ns .bans .ban.bm-ra .btx{left:0;right:auto}
 html.ns .bans .ban.bm-rb .btx{right:0;left:auto}
@@ -724,6 +730,12 @@ html.ns .bans .ban.bx .bg{margin-top:8px;padding-top:8px;border-top:.5px solid r
   html.ns .bans .ban.bx .btx{padding:0 24px}
 }
 @media (min-width:1100px){ html.ns .bans .ban.bx{height:calc(100cqi*.3)} html.ns .bans .ban.bx .bt{font-size:34px} }
+/* phones: each row is full-bleed, edge to edge of the screen (no side margins, corners or rim) */
+@media (max-width:699px){
+  html.ns .bans{margin-inline:calc(50% - 50vw);gap:3px}
+  html.ns .bans .ban.bx{height:calc(100vw*.6);border-radius:0;--bxs:none;box-shadow:none;border:0}
+  html.ns .bans .ban.bx .btx{padding:0 14px}
+}
 /* hover (mouse only): gentle lift, cover breathes, glow warms */
 @media (hover:hover) and (pointer:fine){
   html.ns .bans .ban.bx{transition:transform var(--dur-base) var(--ease-emphasized),box-shadow var(--dur-base) var(--ease-standard)}
