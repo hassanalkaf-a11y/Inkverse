@@ -431,12 +431,12 @@ html.ns #splash.go .sp-tag{animation:spTag .6s cubic-bezier(.3,.7,.2,1) .78s for
    the type is perfectly sharp. The tagline follows once the word has settled. Runs once (the splash is removed after it). */
 /* (Dec 25, owner: «خليها تطلع من تحت») the letters rise up from below an invisible line: the word box clips everything under
    it, each letter slides up from fully below it into place (a soft ease-out, a 60ms ripple), sharp the whole way, no blur. */
-html.own #splash .sp-word{clip-path:inset(-50% -15% -14% -15%)}
-html.own #splash .sp-word>span{opacity:1!important;clip-path:none!important;filter:none!important;transform:translate3d(0,120%,0)}
-html.own #splash.go .sp-word>span{animation:spRise 1.15s cubic-bezier(.2,.85,.25,1) both!important;animation-delay:calc(.12s + var(--i)*.06s)!important}
+html.ns #splash .sp-word{clip-path:inset(-50% -15% -14% -15%)}
+html.ns #splash .sp-word>span{opacity:1!important;clip-path:none!important;filter:none!important;transform:translate3d(0,120%,0)}
+html.ns #splash.go .sp-word>span{animation:spRise 1.15s cubic-bezier(.2,.85,.25,1) both!important;animation-delay:calc(.12s + var(--i)*.06s)!important}
 @keyframes spRise{from{transform:translate3d(0,120%,0)}to{transform:translate3d(0,0,0)}}
-html.own #splash.go .sp-tag{animation-delay:1s}
-@media (prefers-reduced-motion:reduce){ html.own #splash .sp-word>span,html.own #splash.go .sp-word>span{transform:none!important;animation:none!important} }
+html.ns #splash.go .sp-tag{animation-delay:1s}
+@media (prefers-reduced-motion:reduce){ html.ns #splash .sp-word>span,html.ns #splash.go .sp-word>span{transform:none!important;animation:none!important} }
 
 /* header name follows the scroll (sticky), soft fade behind it instead of a bar */
 body>header{position:sticky!important;top:0;z-index:6;background:linear-gradient(to bottom,#07040c 0%,rgba(7,4,12,.92) 55%,rgba(7,4,12,0) 100%)!important}
