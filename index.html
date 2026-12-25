@@ -59,13 +59,6 @@
 #acct .lnk{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:2px;text-decoration:underline}
 #acct .err{min-height:1.2em;font-size:13px;color:#e7a27a}
 #acct .out{margin-top:12px;background:none;border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
-#a2hs{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;background:rgba(10,10,10,.96);border:1px solid var(--goldline);border-radius:16px;padding:16px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.7);transform:translateY(140%);transition:transform var(--dur-panel) var(--ease-standard);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#a2hs.on{transform:none}
-#a2hs h5{margin:0 0 6px;font-family:var(--display);font-size:19px;color:var(--gold2);font-weight:700}
-#a2hs p{margin:0;font-size:14px;line-height:1.9;color:var(--ink)}
-#a2hs .sh{display:inline-flex;vertical-align:-4px;color:var(--gold)}
-#a2hs .x{position:absolute;top:8px;left:10px;background:none;border:0;color:var(--muted);font-size:22px;padding:4px 8px;cursor:pointer}
-#a2hs .go{margin-top:10px;background:var(--gold);color:#000;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:#000}
 body{margin:0;color:var(--ink);font:15px/1.65 var(--ui);min-height:100vh}
@@ -267,11 +260,9 @@ main.wrap{padding-bottom:120px}
 .tabbar button.on{color:#ece0fb;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .reader.on~.tabbar,.scrim.on~.tabbar{opacity:0;pointer-events:none}
 .searchrow input{border-radius:999px;background:rgba(255,255,255,.08);border:.5px solid rgba(255,255,255,.16)!important;padding:12px 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-#a2hs{background:rgba(22,17,30,.62);-webkit-backdrop-filter:blur(34px) saturate(170%);backdrop-filter:blur(34px) saturate(170%);border:.5px solid rgba(255,255,255,.16)!important;border-radius:32px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 50px rgba(0,0,0,.6);bottom:calc(96px + env(safe-area-inset-bottom))}
-#a2hs .go{border-radius:999px!important;background:linear-gradient(180deg,#b48ce6,#8f5fcc)!important;box-shadow:inset 0 1px 0 rgba(240,232,255,.7)}
 #acct{bottom:calc(96px + env(safe-area-inset-bottom))}
-#a2hs:not(.on),#acct:not(.on){display:none}
-#a2hs.on,#acct.on{visibility:visible;transition:transform var(--dur-panel) var(--ease-standard),visibility 0s}
+#acct:not(.on){display:none}
+#acct.on{visibility:visible;transition:transform var(--dur-panel) var(--ease-standard),visibility 0s}
 .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .toast{opacity:0;pointer-events:none;transition:transform var(--dur-quick),opacity var(--dur-quick)}.toast.on{opacity:1}
 #feat .feat{display:flex;gap:18px;align-items:center;padding:16px;margin:0 0 30px;border-radius:30px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.45);cursor:pointer}
@@ -280,7 +271,7 @@ main.wrap{padding-bottom:120px}
 #feat .cover .badge,#feat .cover .ca{display:none}
 
 /* floating liquid-glass buttons (dark glass, lit rim) */
-.btn.primary,#acct .go2,#a2hs .go{color:#fff!important;border:1px solid transparent!important;background-image:linear-gradient(rgba(18,14,24,.55),rgba(18,14,24,.55)),linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.45))!important;background-color:transparent!important;background-origin:border-box!important;background-clip:padding-box,border-box!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 26px rgba(0,0,0,.55)!important;text-shadow:none}
+.btn.primary,#acct .go2{color:#fff!important;border:1px solid transparent!important;background-image:linear-gradient(rgba(18,14,24,.55),rgba(18,14,24,.55)),linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.05) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.45))!important;background-color:transparent!important;background-origin:border-box!important;background-clip:padding-box,border-box!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 26px rgba(0,0,0,.55)!important;text-shadow:none}
 .btn.primary:hover{background-image:linear-gradient(rgba(30,24,40,.6),rgba(30,24,40,.6)),linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.08) 40%,rgba(255,255,255,.08) 60%,rgba(255,255,255,.55))!important}
 #feat .btn.primary{padding:6px 13px!important;font-size:12.5px!important;gap:5px}
 #feat .btn.primary svg{width:13px;height:13px}
@@ -389,8 +380,8 @@ body>header{background:transparent;border-bottom:0!important;-webkit-backdrop-fi
 .top{justify-content:center;position:relative}
 .top .brand{margin:0 auto!important}
 .top .brand img{display:none}
-#acct[dir=ltr] .x,#a2hs[dir=ltr] .x{left:auto;right:10px}
-#acct[dir=ltr],#a2hs[dir=ltr]{text-align:left}
+#acct[dir=ltr] .x{left:auto;right:10px}
+#acct[dir=ltr]{text-align:left}
 .bans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0;padding-bottom:110px}
 .bans .ban{aspect-ratio:1/1;border-radius:16px}
 .bans .ban .bimg{object-fit:cover;object-position:center;inset:0}
@@ -631,10 +622,10 @@ html.ns{--g-fill:rgba(28,19,44,.58);--g-blur:blur(32px) saturate(170%);--g-hi:in
   --g-shadow:0 20px 50px rgba(0,0,0,.55),0 0 30px rgba(155,107,214,.12);
   --g-rim:linear-gradient(135deg,rgba(255,255,255,.55),rgba(232,222,255,.08) 38%,rgba(232,222,255,.05) 62%,rgba(255,255,255,.3))}
 /* floating glass surfaces: account card, app card, welcome / notice cards, toast */
-html.ns #acct,html.ns #a2hs,html.ns .wcard,html.ns .toast{background:var(--g-fill)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+html.ns #acct,html.ns .wcard,html.ns .toast{background:var(--g-fill)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
   border:1px solid rgba(255,255,255,.12)!important;box-shadow:var(--g-hi),var(--g-shadow)!important}
 html.ns .wcard{position:relative}
-html.ns #acct::after,html.ns #a2hs::after,html.ns .wcard::after,html.ns .toast::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:var(--g-rim);
+html.ns #acct::after,html.ns .wcard::after,html.ns .toast::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:var(--g-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html.ns .toast{color:#f1ecf8}
 /* navigation glass keeps its purple identity, gains the same lit rim + highlight */
@@ -647,16 +638,15 @@ html.ns #acct input::placeholder{color:rgba(214,206,232,.5)}
 html.ns #acct input:focus{border-color:rgba(201,168,240,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 3px rgba(155,107,214,.22)}
 html.ns #acct .seg button{border:1px solid rgba(214,206,232,.18);background:rgba(255,255,255,.05);color:rgba(233,228,242,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 html.ns #acct .seg button.on{border-color:rgba(201,168,240,.55);background:rgba(155,107,214,.22);color:#f4effb;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 14px rgba(155,107,214,.2)}
-html.ns #acct .go2,html.ns #a2hs .go,html.ns .wbtn.wmain{color:#fff!important;border:1px solid transparent!important;background-origin:border-box!important;background-clip:padding-box,padding-box,border-box!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+html.ns #acct .go2,html.ns .wbtn.wmain{color:#fff!important;border:1px solid transparent!important;background-origin:border-box!important;background-clip:padding-box,padding-box,border-box!important;-webkit-backdrop-filter:none;backdrop-filter:none;
   background-image:linear-gradient(180deg,rgba(160,112,232,.55),rgba(112,70,196,.42)),linear-gradient(rgba(22,16,32,.86),rgba(22,16,32,.86)),linear-gradient(135deg,rgba(255,255,255,.75),rgba(225,210,255,.18) 38%,rgba(225,210,255,.10) 62%,rgba(255,255,255,.5))!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 10px 26px -12px rgba(150,100,235,.7),0 0 20px rgba(155,107,214,.2)!important}
-html.ns #a2hs .go[data-later]{background-image:none!important;border-color:transparent!important;box-shadow:none!important;color:rgba(214,206,232,.7)!important}
 html.ns .wbtn:not(.wmain),html.ns #acct .out{border:1px solid transparent;background-origin:border-box;background-clip:padding-box,padding-box,border-box;color:#ece6f6;
   background-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)),linear-gradient(rgba(22,16,32,.82),rgba(22,16,32,.82)),linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.07) 40%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.32));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 html.ns #acct .out{border-radius:999px;padding:10px 16px;width:100%}
 html.ns #acct .lnk{color:rgba(214,206,232,.65)}
-html.ns #acct h5,html.ns #a2hs h5{color:#efe6fb}
+html.ns #acct h5{color:#efe6fb}
 /* empty state */
 html.ns .empty{color:rgba(214,206,232,.62)}
 html.ns .empty svg{color:#c9a8f0;filter:drop-shadow(0 0 10px rgba(155,107,214,.45))}
@@ -804,7 +794,7 @@ html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{object-position:50% 52%}
   <div class="wrap">
     <div class="top">
       <div class="brand"><img src="icon-192.png?v=2" alt=""><b>Plũme</b></div>
-      <div style="display:flex;gap:2px"><button class="iconbtn" id="acctBtn" aria-label="حسابي" style="color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg></button><button class="iconbtn" id="bellBtn" aria-label="تفعيل الإشعارات" style="display:none;position:relative;color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i style="position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold2)"></i></button><button class="iconbtn" id="searchBtn" aria-label="بحث"></button></div>
+      <div style="display:flex;gap:2px"><button class="iconbtn" id="acctBtn" aria-label="حسابي" style="color:var(--gold)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg></button><button class="iconbtn" id="searchBtn" aria-label="بحث"></button></div>
     </div>
     <div class="searchrow" id="searchRow"><input id="q" placeholder="ابحث في القصص…" autocomplete="off"></div>
     <div class="tabs" id="tabs"></div>
@@ -1409,103 +1399,8 @@ if("serviceWorker" in navigator){
 }
 </script>
 <script>
-// OneSignal SDK loads after the app is up (idle, ~3s after load) instead of competing with first paint.
-// Everything that needs it goes through OneSignalDeferred, which waits for it; a tap on "enable notifications" loads it at once.
-(()=>{ let done=false; window.__loadOS=()=>{ if(done) return; done=true; const s=document.createElement("script"); s.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; s.defer=true; document.head.appendChild(s); };
-  const later=()=>setTimeout(()=>{ (window.requestIdleCallback||(f=>f()))(()=>window.__loadOS(),{timeout:2000}); },3000);
-  if(document.readyState==="complete") later(); else window.addEventListener("load",later); })();
-</script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal){
-    await OneSignal.init({
-      appId: "71dc64cd-88e5-4f88-b6c0-6095817b4430",
-      serviceWorkerPath: (location.pathname.startsWith("/Inkverse/")?"Inkverse/":"")+"push/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: (location.pathname.startsWith("/Inkverse/")?"/Inkverse":"")+"/push/" },
-      notifyButton: { enable: false },
-      promptOptions: { slidedown: { prompts: [{
-        type: "push", autoPrompt: false,
-        text: { actionMessage: "Get notified when a new story is out?", acceptButton: "Yes", cancelButton: "Later" },
-        delay: { pageViews: 1, timeDelay: 8 }
-      }]}}
-    });
-  });
-</script>
-<div id="a2hs" role="dialog" aria-label="Add the app" dir="ltr"><button class="x" aria-label="Close">×</button><h5>Get the app ✦</h5><p id="a2hsMsg"></p></div>
-<script>
-(function(){
-  const KEY="inkverse:a2hs", box=document.getElementById("a2hs"), msg=document.getElementById("a2hsMsg"), bell=document.getElementById("bellBtn");
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-  const share='<span class="sh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span>';
-  let last=0; try{ last=+localStorage.getItem(KEY)||0; }catch(e){}
-  const hide=()=>{ box.classList.remove("on"); try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){} };
-  box.querySelector(".x").onclick=hide;
-  const iosMsg=()=>{
-    const inApp=/Instagram|FBAN|FBAV|Snapchat|Line\//.test(ua) || !/Safari/.test(ua);
-    msg.innerHTML = (inApp ? T("Open this link in <b>Safari</b> first. Then ","افتح الرابط في <b>سفاري</b> أول، بعدها ") : "")
-      + T("Tap ","اضغط ")+share+T(" → <b>Add to Home Screen</b>.<br>Open it from the icon to get new stories."," ← <b>إضافة إلى الشاشة الرئيسية</b>.<br>افتحه من الأيقونة عشان توصلك القصص الجديدة.")
-      + "<br><span style=\"color:var(--muted);font-size:12.5px\">"+T("In WhatsApp? Tap the compass or <b>Open in Safari</b>.","في واتساب؟ اضغط البوصلة أو <b>افتح في سفاري</b>.")+"</span>";
-  };
-  if(ios && !standalone){
-    window.offerNotif=()=>{ iosMsg(); box.querySelector("h5").textContent=T("Never miss a story ✦","لا تفوتك قصة ✦"); box.classList.add("on"); };
-    iosMsg();
-    bell.style.display="grid";
-    bell.onclick=()=>{ iosMsg(); box.classList.add("on"); };
-    return;
-  }
-  const android=/Android/.test(ua), webview=android && (/; wv\)/.test(ua) || /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|TikTok/.test(ua));
-  if(webview){
-    const intent="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
-    msg.innerHTML=T("This won't work inside other apps. Open it in <b>Chrome</b>.","ما يشتغل داخل التطبيقات الثانية، افتحه في <b>كروم</b>.")+"<br><a class=\"go\" style=\"display:inline-block;text-decoration:none\" href=\""+intent+"\">"+T("Open in Chrome","افتح في كروم")+"</a>";
-    window.offerNotif=()=>box.classList.add("on");
-    setTimeout(()=>box.classList.add("on"),4500);
-    bell.style.display="grid";
-    bell.onclick=()=>box.classList.add("on");
-    return;
-  }
-  if(!standalone){
-    addEventListener("beforeinstallprompt",e=>{
-      e.preventDefault();
-      msg.innerHTML=T("Install it to use it like an app and get new stories.","ثبّته عشان تستخدمه كتطبيق وتوصلك القصص الجديدة.")+"<br><button class=\"go\">"+T("Install","ثبّت")+"</button>";
-      box.querySelector(".go").onclick=()=>{ hide(); e.prompt(); };
-      window.__installEvt=e; // kept for the coming optional «Install Plũme» button; nothing pops up on entry any more
-    });
-  }
-  // ---- notifications: native permission (needs a tap on iPhone), then OneSignal registers the device ----
-  if(!("Notification" in window) || !("serviceWorker" in navigator)) return;
-  const withOS=fn=>{ window.OneSignalDeferred=window.OneSignalDeferred||[]; OneSignalDeferred.push(fn); };
-  const register=()=>{ withOS(async OS=>{ try{ await OS.User.PushSubscription.optIn(); }catch(e){} }); try{ window.__loadOS&&window.__loadOS(); }catch(e){} };
-  const NK="inkverse:notif-later";
-  const refresh=()=>{ bell.style.display = Notification.permission==="granted" ? "none" : "grid"; };
-  const card=(html)=>{ box.querySelector("h5").textContent=T("Never miss a story ✦","لا تفوتك قصة ✦"); msg.innerHTML=html; box.classList.add("on"); };
-  const deniedCard=()=>card(ios
-    ? T("Notifications are off.<br>Go to <b>Settings → Notifications → plũme</b> and turn on <b>Allow Notifications</b>.","الإشعارات مقفلة.<br>روح <b>الإعدادات ← الإشعارات ← plũme</b> وفعّل <b>السماح بالإشعارات</b>.")
-    : T("Notifications are off.<br>Tap 🔒 next to the link → <b>Permissions → Notifications</b> and turn them on.","الإشعارات مقفلة.<br>اضغط 🔒 جنب الرابط ← <b>الأذونات ← الإشعارات</b> وفعّلها."));
-  const ask=()=>{
-    box.classList.remove("on");
-    if(Notification.permission==="denied") return deniedCard();
-    let pr; try{ pr=Notification.requestPermission(); }catch(e){}
-    Promise.resolve(pr).then(p=>{
-      p = p || Notification.permission;
-      refresh();
-      if(p==="granted"){ register(); try{ toast(T("Done ✦ You'll get new stories","تم ✦ بيوصلك إشعار مع كل قصة جديدة")); }catch(e){} }
-      else if(p==="denied") deniedCard();
-    });
-  };
-  const offer=()=>{
-    card("تبي يوصلك إشعار أول ما تنزل قصة جديدة؟<br><button class=\"go\" data-yes>فعّل الإشعارات</button> <button class=\"go\" data-later style=\"background:none;color:var(--muted)\">لاحقًا</button>");
-    box.querySelector("[data-yes]").onclick=ask;
-    const later=()=>{ box.classList.remove("on"); try{ localStorage.setItem(NK,String(Date.now())); }catch(e){} };
-    box.querySelector("[data-later]").onclick=later; box.querySelector(".x").onclick=later;
-  };
-  refresh();
-  window.offerNotif=()=>{ if(Notification.permission==="default") offer(); else if(Notification.permission==="denied") deniedCard(); };
-  bell.onclick=()=> Notification.permission==="denied" ? deniedCard() : offer();
-  if(Notification.permission==="granted"){ register(); return; }
-  let lat=0; try{ lat=+localStorage.getItem(NK)||0; }catch(e){}
-  if(Notification.permission==="default" && Date.now()-lat > 864e5) setTimeout(()=>{ if(Notification.permission==="default") offer(); }, standalone ? 3500 : 9000);
-})();
+// the browser's install offer is kept (no popup) for the optional «Install Plũme» button that is coming
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); window.__installEvt=e; });
 </script>
 <div id="acct" role="dialog" aria-label="Account" dir="ltr"><button class="x" aria-label="Close">×</button><div id="acctBody"></div></div>
 <script>
@@ -1574,9 +1469,7 @@ if("serviceWorker" in navigator){
   addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&timer){ clearTimeout(timer); timer=null; push(); } else if(document.visibilityState==="visible") refresh(); });
   addEventListener("focus",refresh);
   setInterval(()=>{ if(document.visibilityState==="visible") refresh(); }, 30000);
-  function linkPush(){ const em=sess&&sess.email; window.OneSignalDeferred=window.OneSignalDeferred||[];
-    OneSignalDeferred.push(async OS=>{ try{ if(em){ if(OS.User.externalId!==em) await OS.login(em); OS.User.addTag("email",em); } else if(OS.User.externalId) await OS.logout(); }catch(e){} }); }
-  function setUser(){ linkPush(); window.__user = sess ? {uid:sess.uid, email:sess.email} : null; paint(); try{ render(); }catch(e){}
+  function setUser(){ window.__user = sess ? {uid:sess.uid, email:sess.email} : null; paint(); try{ render(); }catch(e){}
     try{ const m=document.getElementById("modal"); if(m&&m.dataset.id&&document.getElementById("scrim").classList.contains("on")&&!document.getElementById("scrim").classList.contains("closing")) openBook(m.dataset.id); }catch(e){} }
   const ICON_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
   const ICON_IN='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4z"/></svg>';
@@ -1618,7 +1511,6 @@ if("serviceWorker" in navigator){
         keep(); ready=false; setUser(); box.classList.remove("on");
         try{ toast(mode==="up"?"تم إنشاء حسابك ✦":"أهلًا بعودتك ✦"); }catch(e){}
         pull();
-        setTimeout(()=>{ try{ if(!("Notification" in window) || Notification.permission!=="granted") window.offerNotif && window.offerNotif(); }catch(e){} }, 1600);
       }catch(e){ err.textContent=arErr(e); go.disabled=false; }
     };
     const rs=body.querySelector("[data-reset]");
@@ -1743,10 +1635,10 @@ if(window.__NS){ try{
 </script>
 <script>/* owner preview: Arabic labels + RTL on the instruction cards */
 if(window.__NS){ try{ const q=(s)=>document.querySelector(s), set=(s,t)=>{ const e=q(s); if(e) e.textContent=t; };
-  ["acct","a2hs"].forEach(id=>{ const e=document.getElementById(id); if(e) e.dir="rtl"; }); document.querySelectorAll(".wcard").forEach(e=>e.dir="rtl");
+  ["acct"].forEach(id=>{ const e=document.getElementById(id); if(e) e.dir="rtl"; }); document.querySelectorAll(".wcard").forEach(e=>e.dir="rtl");
   set("#welcome h3","أهلًا فيك في plũme"); const wp=q("#welcome .wcard p"); if(wp) wp.innerHTML="سجّل دخولك عشان تنحفظ قراءتك وتقيّم القصص وتكتب ملاحظاتك.<br>أو اقرأ كضيف.";
   set("#wAcct","تسجيل الدخول / حساب جديد"); set("#wGuest","أكمل كضيف");
-  set("#a2hs h5","حمّل التطبيق ✦"); const ax=q("#a2hs .x"), cx=q("#acct .x"); if(ax) ax.setAttribute("aria-label","إغلاق"); if(cx) cx.setAttribute("aria-label","إغلاق");
+  const cx=q("#acct .x"); if(cx) cx.setAttribute("aria-label","إغلاق");
 }catch(e){} }
 </script>
 </body>

@@ -29,14 +29,13 @@ Every push to `main` is the release; friends get it at the same link automatical
 - `stories/<id>.jpg` — cover, resized to max 900px. Also make `stories/t/<id>.jpg` (352×500, centre-cropped to 176:250, q80): the small thumbnail the ring uses so rotation stays smooth on iPhone (falls back to the full cover if missing). Library tiles use square crops `stories/sq/<id>-360.jpg` and `-720.jpg` (centre-cropped square, q82, via srcset; falls back to the full cover). **Make both for every new story.** Story card and reader keep the full cover.
 - `sw.js` — service worker, network-first. **Bump `CACHE` (`inkverse-vNN`) on every change.** Story texts, covers and fonts go to the separate `inkverse-stories` cache (kept across updates) so stories open offline; the app prefetches all visible stories after load.
 - Writer dashboard (`openDash`, owner only, button in the account card): lists every `users/*` doc; needs the Firestore rule that lets the owner email read all user docs.
-- `push/OneSignalSDKWorker.js` — OneSignal worker (scope `/Inkverse/push/`).
 - `manifest.webmanifest`, icons, `og.png` (link preview).
 
 ## Adding a story
 1. Put text in `stories/<id>.txt` and cover in `stories/<id>.jpg`.
 2. Add the entry at the top of `books.json`. **Never set `"new": true` on any story unless the owner explicitly asks** (he decides what is featured as NEW).
 3. Bump the cache in `sw.js`, commit, push.
-4. Give the owner the deep link `https://plumestories.pages.dev/?story=<id>` (opens the story directly; use it as OneSignal Launch URL).
+4. Give the owner the deep link `https://plumestories.pages.dev/?story=<id>` (opens the story directly).
 
 ## Services
 - **Accounts + sync: Firebase** project `inkverse-9fdc5`, email/password only, via REST (no SDK, for instant load).
@@ -44,8 +43,7 @@ Every push to `main` is the release; friends get it at the same link automatical
   Rules allow read/write only when `request.auth.uid == uid`. Per-story entries carry `t` (ms); newest wins on merge.
   Ratings, notes, shelves, favorites and bookmarks require sign-in (`needLogin()`).
 - **Reader notes → owner: Formspree** `https://formspree.io/f/mljbkgjo` (story, rating, note, account email, device).
-- **Push: OneSignal** app `71dc64cd-88e5-4f88-b6c0-6095817b4430`, Custom Code integration. Device linked to account via `OneSignal.login(email)` + tag `email`.
-  iPhone needs the app added to the Home Screen; Android works in Chrome. In-app browsers get an «افتح في Chrome / Safari» card.
+- **Push notifications: REMOVED (Dec 25, owner).** OneSignal (SDK loader, init, account linking, `push/OneSignalSDKWorker.js`), the bell button, the «Get the app / Never miss a story» card (`#a2hs`) with its iOS/Android/in-app-browser instructions and permission flow are all gone. Only `beforeinstallprompt` is still captured (`window.__installEvt`) for the coming optional «Install Plũme» button.
 - **Analytics: Umami** website `c84b775f-79b1-4920-9d93-89564b696856`; each opened story is event `قصة: <title>`.
 
 ## Performance rules (Phase 1, Dec 2026)
@@ -55,7 +53,6 @@ Every push to `main` is the release; friends get it at the same link automatical
 - **Owner-only preview of the new startup (`window.__NS`, `html.ns`)**: set in `<head>` from the stored session email (or `?ns=1`). For the owner the word «plũme» is written in letter by letter (`spWrite`, ~0.7s) and the splash stays 2.5s (owner's request; was 1.5s until Dec 25) then fades; the library is already built underneath (no image wait), and the grid updates by key (cards and their <img> survive re-renders). Everyone else still gets the old path (≥2.2s + first-screen covers decoded) until the owner approves.
 - Don't add class names to `#grid` that already exist in the app CSS (e.g. `.intro` is `display:none!important`); the tile intro class is `tilesin`.
 - The owner tile intro runs only at the reveal moment (`__pvIntro(true)` from the splash), never on later re-renders.
-- OneSignal SDK is injected ~3s after load (`window.__loadOS`); tapping enable-notifications loads it at once. Use `OneSignalDeferred` for anything that needs it.
 - Reader scroll handler is passive + one rAF per frame.
 - Checkpoint before Phase 1: git tag `pre-phase1`.
 
