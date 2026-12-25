@@ -448,11 +448,10 @@ body:not(.ringon) .scrim.on .modal{animation:sheetUp var(--dur-sheet) var(--ease
    card, the library itself is blurred (static, rendered once and cached). The card keeps its own glass untouched.
    Opening: blur is on from the first frame while the dim fades in. Closing: blur stays while the card slides away and the
    dim fades, then the library sharpens in .2s once the card is gone (cheap: nothing else is moving by then). */
-@media (max-width:699px){ /* phones only: on wide screens the card's own glass dominates and this measured no clear win */
-html.ns body:not(.ringon) .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
-html.ns main.wrap,html.ns body>header{transition:filter .2s ease-out}
-html.ns body:not(.ringon):has(#scrim.on) main.wrap,html.ns body:not(.ringon):has(#scrim.on)>header{filter:blur(8px);transition:none}
-}
+/* Dec 25 (tap delay fix): A2 is OFF. Blurring main.wrap itself forced the whole library to be re-rasterised in the very
+   frame of the tap; with the Mosaic tiles (blurred cover copies + masks) that doubled tap → card time (≈80ms → ≈40ms at 4× CPU
+   without it) and also dropped more frames while opening/closing. The card uses the scrim's own 8px backdrop blur again
+   (same look, done by the compositor on already-rastered layers). */
 /* Group B (owner preview): card -> reader. Background deepens from transparent, chrome + text fade in,
    the cover is handed over by a transform-only clone (.rbfly). Reader layout and typography are untouched. */
 html.ns .reader.prep{opacity:0}
@@ -476,12 +475,10 @@ html.ns .reader.leave{pointer-events:none}
 html.ns.tab body:has(#reader.enter,#reader.leave) .modal{-webkit-backdrop-filter:none;backdrop-filter:none} /* iPad gets the same B/C path as phones */
 /* iPad / desktop B-C: the card backdrop's live blur (re-computed every frame under the dissolving reader) is swapped for a
    static blur of the library itself while the reader is open or a cover is in flight; it looks the same (8px) and the swap
-   back happens only after everything has settled. Phones keep A2 (already static). */
-@media (min-width:700px){
+   back happens only after everything has settled. Since A2 is off, phones use this too. */
 html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly)) .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly)) main.wrap,html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly))>header{filter:blur(8px)}
 html.ns body:is(:has(#reader.enter),:has(#reader.leave),:has(.rbfly)) .modal{-webkit-backdrop-filter:none;backdrop-filter:none}
-}
 html.ns .reader.leave .rstage,html.ns .reader.leave .rbar,html.ns .reader.leave .rprog,html.ns .reader.leave .rdock,html.ns .reader.leave .rfade{animation:rbFadeOut .2s var(--ease-exit) both}
 @keyframes rbFade{from{opacity:0}}
 @keyframes rbFadeOut{to{opacity:0}}
