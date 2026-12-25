@@ -776,6 +776,12 @@ html.ns{overflow-x:clip}
   html.ns .bans .ban.bx .bg{border-top:0;padding-top:0;margin-top:4px}
 }
 @media (min-width:1100px){ html.ns .bans{gap:22px} html.ns .bans .ban.bx{height:calc((100cqi - 44px)/3*1.02)} }
+/* per-cover framing: «حظٌّ عاثر» — the cube sits low in a tall black cover, so centre the crop on it (y≈52%) */
+html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{object-position:50% 52%}
+@media (min-width:700px){ /* wide tiles would cut the cube: show the cover smaller on its own black, cube centred and whole */
+  html.ns .bans .ban.bx[data-id="tawqeet-sayyi"]{background:#000}
+  html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{inset:auto;left:0;right:0;top:-80%;width:100%;height:250%;object-fit:contain;object-position:50% 50%;border-radius:0}
+}
 /* hover (mouse only): gentle lift, cover breathes, glow warms */
 @media (hover:hover) and (pointer:fine){
   html.ns .bans .ban.bx{transition:transform var(--dur-base) var(--ease-emphasized),box-shadow var(--dur-base) var(--ease-standard)}
