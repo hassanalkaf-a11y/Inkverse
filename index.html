@@ -727,13 +727,25 @@ html.ns .bans .ban.bx .bg{margin-top:8px;padding-top:8px;border-top:.5px solid r
   html.ns .bans .ban.bx .btx{padding:0 24px}
 }
 @media (min-width:1100px){ html.ns .bans .ban.bx{height:calc(100cqi*.3)} html.ns .bans .ban.bx .bt{font-size:34px} }
-/* phones: each row is full-bleed, edge to edge of the screen (no side margins, corners or rim) */
-@media (max-width:699px){
-  html.ns .bans{margin-inline:calc(50% - 50vw);gap:14px}
-  html.ns .bans .ban.bx{height:calc(100vw*.6);border-radius:0;border:0;
-    --bxs:inset 0 1px 0 rgba(226,212,255,.42),inset 0 -1px 0 rgba(226,212,255,.22),0 14px 26px -14px rgba(0,0,0,.95),0 -1px 0 rgba(155,107,214,.25),0 1px 0 rgba(155,107,214,.25),0 0 26px rgba(155,107,214,.16);box-shadow:var(--bxs)}
-  html.ns .bans .ban.bx .btx{padding:0 14px}
+/* every screen: each row is full-bleed, edge to edge (no side margins, corners or rim), lit edges + gap between rows.
+   iPad / laptop get their own heights so the cover isn't over-cropped. html clips the few px a desktop scrollbar adds. */
+html.ns{overflow-x:clip}
+@media (min-width:700px){
+  html.ns .bans .ban.bx{height:clamp(300px,46vw,520px)}
+  html.ns .bans .ban.bx .bimg,html.ns .bans .ban.bx .bblur{border-radius:0}
 }
+@media (min-width:1100px){
+  html.ns .bans .ban.bx{height:clamp(380px,36vw,600px)}
+  html.ns .bans .ban.bx .bimg{width:66%}
+  html.ns .bans .ban.bx .btx{width:calc(34% - 6px)}
+}
+@media (min-width:0px){
+  html.ns .bans{margin-inline:calc(50% - 50vw);gap:14px}
+  html.ns .bans .ban.bx{border-radius:0;border:0;
+    --bxs:inset 0 1px 0 rgba(226,212,255,.42),inset 0 -1px 0 rgba(226,212,255,.22),0 14px 26px -14px rgba(0,0,0,.95),0 -1px 0 rgba(155,107,214,.25),0 1px 0 rgba(155,107,214,.25),0 0 26px rgba(155,107,214,.16);box-shadow:var(--bxs)}
+}
+@media (max-width:699px){ html.ns .bans .ban.bx{height:calc(100vw*.6)} html.ns .bans .ban.bx .btx{padding:0 14px} }
+@media (min-width:700px){ html.ns .bans{gap:20px} }
 /* hover (mouse only): gentle lift, cover breathes, glow warms */
 @media (hover:hover) and (pointer:fine){
   html.ns .bans .ban.bx{transition:transform var(--dur-base) var(--ease-emphasized),box-shadow var(--dur-base) var(--ease-standard)}
