@@ -1446,9 +1446,7 @@ if("serviceWorker" in navigator){
     if(macSafari){ body.innerHTML=steps(["من قائمة <b>ملف</b> فوق، اختر <b>إضافة إلى Dock</b>.","اضغط <b>إضافة</b>، وافتح Plũme من الـ Dock."]); return; }
     body.innerHTML=steps(["اضغط أيقونة التثبيت في آخر شريط العنوان، أو افتح قائمة المتصفح.","اختر <b>تثبيت Plũme</b>."])+'<p class="inote">في فايرفوكس على الكمبيوتر التثبيت غير متوفر؛ جرّب كروم أو إيدج أو سفاري.</p>';
   };
-  // owner preview first (his standing rule for new features); remove `own` to show it to everyone once he approves
-  let own=/[?&]ns=1/.test(location.search); try{ const ss=JSON.parse(localStorage.getItem("inkverse:session")||"null"); own=own||!!(ss&&String(ss.email||"").toLowerCase()==="alkafabuali@gmail.com"); }catch(e){}
-  if(own&&!standalone()) btn.hidden=false;
+  if(!standalone()) btn.hidden=false; // published to everyone (Dec 25)
   btn.onclick=()=>{ fill(); sh.classList.add("on"); };
   document.getElementById("instClose").onclick=close;
   sh.addEventListener("click",e=>{ if(e.target===sh) close(); });
