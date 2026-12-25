@@ -1,4 +1,4 @@
-const CACHE="inkverse-v213";
+const CACHE="inkverse-v214";
 const STORE="inkverse-stories"; // story texts, covers and fonts: kept across app updates so stories open offline
 const SHELL=["./","index.html","thoughts.js","books.json","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
@@ -25,7 +25,16 @@ self.addEventListener("fetch",e=>{
     e.respondWith(caches.match(e.request).then(hit=>{ if(hit){ e.waitUntil(net.catch(()=>{})); return hit; } return net; }));
     return;
   }
-  // pages, catalog, story texts, scripts: always ask the server for the newest version; use the saved copy only when offline
+  // the page itself: open instantly from the saved copy (an iPhone home-screen launch otherwise shows a white screen while the
+  // network answers), then refresh the saved copy in the background, so a new release shows from the next opening on
+  if(e.request.mode==="navigate"){
+    const net=(e.preloadResponse?e.preloadResponse.then(p=>p||fetch(e.request,{cache:"no-cache"})):fetch(e.request,{cache:"no-cache"}))
+      .then(r=>{ if(r&&r.ok){ const c=r.clone(); caches.open(CACHE).then(x=>{ x.put(e.request,c.clone()); x.put("index.html",c); }); } return r; });
+    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||caches.match("index.html")).then(hit=>{
+      if(hit){ e.waitUntil(net.catch(()=>{})); return hit; } return net.catch(()=>caches.match("index.html")); }));
+    return;
+  }
+  // catalog, story texts, scripts: always ask the server for the newest version; use the saved copy only when offline
   const fresh=()=>fetch(e.request,{cache:"no-cache"});
   const first=e.request.mode==="navigate"&&e.preloadResponse ? e.preloadResponse.then(p=>p||fresh()) : fresh();
   e.respondWith(first.then(r=>save(store,e.request,r))
