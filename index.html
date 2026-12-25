@@ -693,6 +693,33 @@ html.ns #acct .err.ok{color:#d9c6f7}
 
 /* Section 7 QA (owner preview): account close button gets a full 44px hit area (glyph unchanged) */
 html.ns #acct .x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* Mosaic 5 library (owner preview): 3 columns, wide+narrow pairs alternating per row. Row height follows the grid width (container units). */
+html.ns #grid{container-type:inline-size}
+html.ns .bans{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:10px;grid-auto-rows:calc((100vw - 52px)/3*1.75);grid-auto-rows:calc((100cqi - 20px)/3*1.75)}
+html.ns .bans .ban.bx{aspect-ratio:auto;height:auto;min-height:0;grid-row:span 1}
+html.ns .bans .ban.bm-wide{grid-column:span 2}
+html.ns .bans .ban.bm-narrow{grid-column:span 1}
+html.ns .bans .ban.bm-full{grid-column:1/-1}
+html.ns .bans .ban.bx .bimg{object-fit:cover;object-position:center 35%}
+html.ns .bans .ban.bx{--bxs:0 18px 36px -22px rgba(0,0,0,.9),0 0 0 .5px rgba(214,200,245,.24),0 0 22px rgba(155,107,214,.12);box-shadow:var(--bxs)}
+html.ns .bans .ban.bm-wide .bt,html.ns .bans .ban.bm-full .bt{font-size:22px}
+html.ns .bans .ban.bm-narrow .bt{font-size:15.5px;line-height:1.35}
+html.ns .bans .ban.bm-narrow .btx{right:10px;left:10px;bottom:10px}
+html.ns .bans .ban.bm-wide .btx,html.ns .bans .ban.bm-full .btx{right:16px;left:16px;bottom:14px}
+@media (min-width:700px){
+  html.ns .bans{gap:18px;grid-auto-rows:calc((100vw - 120px)/3*1.15);grid-auto-rows:calc((100cqi - 36px)/3*1.15)}
+  html.ns .bans .ban.bm-wide .bt,html.ns .bans .ban.bm-full .bt{font-size:28px}
+  html.ns .bans .ban.bm-narrow .bt{font-size:19px}
+}
+@media (min-width:1100px){ html.ns .bans{gap:22px;grid-auto-rows:calc((100cqi - 44px)/3*1.05)} }
+/* hover (mouse only): gentle lift, cover breathes, glow warms */
+@media (hover:hover) and (pointer:fine){
+  html.ns .bans .ban.bx{transition:transform var(--dur-base) var(--ease-emphasized),box-shadow var(--dur-base) var(--ease-standard)}
+  html.ns .bans .ban.bx .bimg{transition:transform .6s var(--ease-emphasized),opacity .45s ease}
+  html.ns .bans .ban.bx:hover{transform:translate3d(0,-4px,0);box-shadow:var(--bxs),0 0 30px rgba(155,107,214,.28)}
+  html.ns .bans .ban.bx:hover .bimg{transform:scale(1.035)}
+}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme — مكتبة قصص قصيرة بالعربي: غموض، تشويق، وخيال علمي. اقرأ مجانًا من جوالك.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
@@ -867,9 +894,9 @@ function render(){
      <button class="btn primary go">${I.book} تابع</button></div>` : "";
 
   const fb = !view.q && all.find(b=>b.new && !b.draft && !b.only);
-  const banHTML=(b,h,big)=>{ const st0=state[b.id]||{}; const img=b.cover||"";
+  const banHTML=(b,h,big,bx)=>{ const st0=state[b.id]||{}; const img=b.cover||""; const bxSq=!bx;
     const tag=b.draft?`<span class="draftb">مسودة</span>`:b.only&&isOwner()?`<span class="draftb">خاصة</span>`:(!big&&b.new&&!st0.opened?`<span class="newb">جديد</span>`:"");
-    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div>${window.__NS&&!big&&b.genre?`<div class="bg">${esc(gname(b.genre))}</div>`:""}</div></div>`; };
+    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}${bx?` bx bm-${bx.m}`:""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover&&bxSq?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div>${window.__NS&&!big&&b.genre?`<div class="bg">${esc(gname(b.genre))}</div>`:""}</div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl0 = (window.RING_ON && LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
@@ -882,7 +909,8 @@ function render(){
   else if(!window.__NS) setH(grid, `<div class="bans">${list.map(b=>banHTML(b,0,false)).join("")}</div>`);
   else { let wrap=grid.firstElementChild; if(!wrap||!wrap.classList.contains("bans")){ grid.innerHTML='<div class="bans"></div>'; grid.__h=null; wrap=grid.firstElementChild; }
     const old=new Map([...wrap.children].map(n=>[n.dataset.id,n])); let prev=null;
-    list.forEach(b=>{ const h=banHTML(b,0,false); let n=old.get(b.id);
+    const BX=bentoSlots(list.length);
+    list.forEach((b,i)=>{ const h=banHTML(b,0,false,BX[i]); let n=old.get(b.id);
       if(n&&n.__h===h) old.delete(b.id);
       else { const tp=document.createElement("template"); tp.innerHTML=h; const nn=tp.content.firstElementChild; nn.__h=h;
         if(n){ const oi=n.querySelector(".bimg"), ni=nn.querySelector(".bimg"); if(oi&&ni&&oi.getAttribute("src")===ni.getAttribute("src")) ni.replaceWith(oi); n.replaceWith(nn); old.delete(b.id); }
@@ -893,6 +921,9 @@ function render(){
   document.body.classList.toggle("pv", isOwner());
 }
 
+// Owner preview: "Mosaic 5" library. 3 columns; each row pairs a wide cover (2 cols) with a narrow one (1 col), alternating
+// sides row by row as the reader scrolls (wide|narrow, narrow|wide, …). An odd last story takes the full row.
+function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: (n%2&&i===n-1)?"full":(i%4===0||i%4===3)?"wide":"narrow", d:""})); }
 const TWICON=`<svg class="twico" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V2.5h12V6"/><rect x="2" y="6" width="26" height="7" rx="2"/><path d="M1 8.5h1M28 8.5h1"/><path d="M4 13l-1.5 8.5h25L26 13"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="13" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/><circle cx="21" cy="17" r=".9" fill="currentColor"/><path d="M11 19.6h8"/></svg>`;
 function openBook(id){
   const b = books().find(x=>x.id===id); if(!b) return;
