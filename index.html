@@ -746,6 +746,18 @@ html.ns{overflow-x:clip}
 }
 @media (max-width:699px){ html.ns .bans .ban.bx{height:calc(100vw*.6)} html.ns .bans .ban.bx .btx{padding:0 14px} }
 @media (min-width:700px){ html.ns .bans{gap:20px} }
+/* iPhone frame (owner, Dec 25): iOS-style rounded cards instead of edge-to-edge strips: 16px side margin, soft 26px corners
+   (continuous "squircle" where the browser supports corner-shape), a fine lit rim (silver at the top fading to violet,
+   drawn once by a masked ::after, no blur) and a soft deep shadow. isolation keeps Safari clipping the corners. */
+@media (max-width:699px){
+  html.ns .bans{margin-inline:0;gap:16px}
+  html.ns .bans .ban.bx{height:calc((100vw - 32px)*.64);border-radius:26px;corner-shape:superellipse(1.6);isolation:isolate;
+    --bxs:0 22px 34px -20px rgba(0,0,0,.95),0 6px 14px -8px rgba(0,0,0,.6),0 0 28px -6px rgba(155,107,214,.22);box-shadow:var(--bxs)}
+  html.ns .bans .ban.bx .btx{padding:0 6px}
+  html.ns .bans .ban.bx::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;padding:1px;z-index:3;pointer-events:none;
+    background:linear-gradient(165deg,rgba(242,234,255,.62),rgba(206,184,250,.2) 34%,rgba(155,107,214,.1) 64%,rgba(214,196,255,.3));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+}
 /* hover (mouse only): gentle lift, cover breathes, glow warms */
 @media (hover:hover) and (pointer:fine){
   html.ns .bans .ban.bx{transition:transform var(--dur-base) var(--ease-emphasized),box-shadow var(--dur-base) var(--ease-standard)}
