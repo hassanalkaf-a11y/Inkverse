@@ -1,10 +1,16 @@
-const CACHE="inkverse-v206";
+const CACHE="inkverse-v207";
 const STORE="inkverse-stories"; // story texts, covers and fonts: kept across app updates so stories open offline
 const SHELL=["./","index.html","thoughts.js","books.json","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==STORE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener("activate",e=>{e.waitUntil(Promise.all([
+  caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==STORE).map(x=>caches.delete(x)))),
+  // navigation preload: the page request starts while the worker is still waking up (no extra wait on a cold start)
+  self.registration.navigationPreload?self.registration.navigationPreload.enable().catch(()=>{}):null
+]).then(()=>self.clients.claim()))});
 const keep=u=>u.pathname.includes("/stories/")||/\.(jpg|jpeg|png|webp)$/i.test(u.pathname);
+const isImg=u=>/\.(jpg|jpeg|png|webp|ico)$/i.test(u.pathname);
 const isFont=u=>u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
+const save=(store,req,r)=>{ if(r&&r.ok){ const c=r.clone(); caches.open(store).then(x=>x.put(req,c)); } return r; };
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=="GET") return;
@@ -14,7 +20,14 @@ self.addEventListener("fetch",e=>{
   }
   if(u.origin!==location.origin) return;
   const store=keep(u)?STORE:CACHE;
-  // always ask the server for the newest version; use the saved copy only when offline
-  e.respondWith(fetch(e.request,{cache:"no-cache"}).then(r=>{if(r.ok){const c=r.clone();caches.open(store).then(x=>x.put(e.request,c))}return r})
+  if(isImg(u)){ // covers and icons: show the saved copy at once, refresh it quietly in the background (a replaced cover shows on the next visit)
+    const net=fetch(e.request,{cache:"no-cache"}).then(r=>save(store,e.request,r));
+    e.respondWith(caches.match(e.request).then(hit=>{ if(hit){ e.waitUntil(net.catch(()=>{})); return hit; } return net; }));
+    return;
+  }
+  // pages, catalog, story texts, scripts: always ask the server for the newest version; use the saved copy only when offline
+  const fresh=()=>fetch(e.request,{cache:"no-cache"});
+  const first=e.request.mode==="navigate"&&e.preloadResponse ? e.preloadResponse.then(p=>p||fresh()) : fresh();
+  e.respondWith(first.then(r=>save(store,e.request,r))
     .catch(()=>caches.match(e.request,{ignoreSearch:e.request.mode==="navigate"}).then(hit=>hit||(e.request.mode==="navigate"?caches.match("index.html"):undefined))));
 });

@@ -5,6 +5,7 @@
 
 <meta charset="UTF-8">
 <script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__NS = true; /* Dec 25: the owner published every preview to everyone (was: owner email or ?ns=1) */ if(window.__NS) document.documentElement.classList.add("ns"); }catch(e){ window.__NS=false; } window.T=(en,ar)=>window.__NS?ar:en; /* owner preview: Arabic interface labels */ /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
+<script>/* WebP copies of each cover for the library tiles: stories/w/<id>-<width>.webp (same pixels/quality as the JPEG, smaller). Add an entry whenever a story gets a new cover (CLAUDE.md "Adding a story"). */window.COVER_W={"al-laylah-dhatuha":[480,720,800],"daeni-ashrah":[480,506],"laqta-nadira":[480,720,900],"lujub-alablaq":[480,600],"maataf-mulattakh":[480,720,900],"qitat-jareeda":[480,720,900],"rahn-addayn":[480],"tawqeet-sayyi":[480,675]};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plũme | قصص قصيرة بالعربي</title>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="c84b775f-79b1-4920-9d93-89564b696856"></script>
@@ -692,7 +693,8 @@ html.ns .bans .ban.bx .bimg{inset:0 auto 0 auto;width:calc(66.667% - 5px);height
 html.ns .bans .ban.bm-ra .bimg{right:0;border-radius:0 inherit inherit 0}
 html.ns .bans .ban.bm-rb .bimg{left:0;border-radius:inherit 0 0 inherit}
 /* the name panel continues the picture: a blurred, dimmed copy of the cover fills the row and the sharp cover melts into it */
-html.ns .bans .ban.bx .bblur{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(16px) brightness(.5) saturate(1.25);pointer-events:none}
+html.ns .bans .ban.bx .bblur{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;pointer-events:none} /* stories/b/: already blurred, dimmed and saturated (was a live blur(16px) filter, costly while scrolling) */
+html.ns .bans .ban.bx .bblur.bbf{filter:blur(16px) brightness(.5) saturate(1.25)} /* fallback if the small file is missing */
 html.ns .bans .ban.bx .bimg{width:74%}
 html.ns .bans .ban.bm-ra .bimg{border-radius:0;-webkit-mask-image:linear-gradient(to left,#000 70%,transparent);mask-image:linear-gradient(to left,#000 70%,transparent)}
 html.ns .bans .ban.bm-rb .bimg{border-radius:0;-webkit-mask-image:linear-gradient(to right,#000 70%,transparent);mask-image:linear-gradient(to right,#000 70%,transparent)}
@@ -987,8 +989,9 @@ function render(){
   const fb = !view.q && all.find(b=>b.new && !b.draft && !b.only);
   const banHTML=(b,h,big,bx)=>{ const st0=state[b.id]||{}; const img=b.cover||""; const bxSq=!bx;
     const tag=b.draft?`<span class="draftb">مسودة</span>`:b.only&&isOwner()?`<span class="draftb">خاصة</span>`:(!big&&b.new&&!st0.opened?`<span class="newb">جديد</span>`:"");
-    const bb=bx&&img?`<img class="bblur" src="stories/t/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(img)}'" alt="" aria-hidden="true" decoding="async">`:"";
-    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}${bx?` bx bm-${bx.m}`:""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${bb}${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover&&bxSq?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div>${window.__NS&&!big&&b.genre?`<div class="bg">${esc(gname(b.genre))}</div>`:""}</div></div>`; };
+    const lz=bx&&bx.i>1?' loading="lazy"':"";
+    const bb=bx&&img?`<img class="bblur" src="stories/b/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(img)}';this.classList.add('bbf')" alt="" aria-hidden="true" loading="lazy" decoding="async">`:"";
+    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}${bx?` bx bm-${bx.m}`:""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${bb}${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover&&bxSq?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}${bx&&window.COVER_W[b.id]?`srcset="${window.COVER_W[b.id].map(w=>`stories/w/${esc(b.id)}-${w}.webp ${w}w`).join(", ")}" sizes="(max-width:699px) calc((100vw - 32px) * .74), (max-width:1099px) 64vw, 760px" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}${lz}decoding="async" src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div>${window.__NS&&!big&&b.genre?`<div class="bg">${esc(gname(b.genre))}</div>`:""}</div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl0 = (window.RING_ON && LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
@@ -1015,7 +1018,7 @@ function render(){
 
 // Owner preview: "Mosaic 5" library. Each story is one row: the cover fills the big 2/3 block and its name sits in the
 // narrow 1/3 panel beside it. Sides alternate row by row as the reader scrolls (ra: cover right / rb: cover left).
-function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: i%2?"rb":"ra"})); }
+function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: i%2?"rb":"ra", i})); }
 const TWICON=`<svg class="twico" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V2.5h12V6"/><rect x="2" y="6" width="26" height="7" rx="2"/><path d="M1 8.5h1M28 8.5h1"/><path d="M4 13l-1.5 8.5h25L26 13"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="13" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/><circle cx="21" cy="17" r=".9" fill="currentColor"/><path d="M11 19.6h8"/></svg>`;
 function openBook(id){
   const b = books().find(x=>x.id===id); if(!b) return;
