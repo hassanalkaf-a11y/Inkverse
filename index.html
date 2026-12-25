@@ -841,7 +841,7 @@ html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{object-position:50% 52%}
   html.ns .bans .ban.bx:hover .bimg{transform:scale(1.035)}
 }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "alternateName": ["Plume", "بلوم"], "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme (Plume) — Short Story Library.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Plũme", "alternateName": ["Plume", "Plume Stories", "Plũme Stories", "Plume Short Stories", "Plume Short Story Library", "بلوم", "بلوم ستوريز"], "url": "https://plumestories.pages.dev/", "inLanguage": "ar", "description": "Plũme (Plume) — Short Story Library.", "hasPart": [{"@type": "ShortStory", "name": "رهْن الدّيْن", "url": "https://plumestories.pages.dev/?story=rahn-addayn", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/rahn-addayn.jpg"}, {"@type": "ShortStory", "name": "وهْج..", "url": "https://plumestories.pages.dev/?story=laqta-nadira", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/laqta-nadira.jpg"}, {"@type": "ShortStory", "name": "حظٌّ عاثر", "url": "https://plumestories.pages.dev/?story=tawqeet-sayyi", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/tawqeet-sayyi.jpg"}, {"@type": "ShortStory", "name": "قطعة جريدة", "url": "https://plumestories.pages.dev/?story=qitat-jareeda", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/qitat-jareeda.jpg"}, {"@type": "ShortStory", "name": "معطف ملطخ", "url": "https://plumestories.pages.dev/?story=maataf-mulattakh", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/maataf-mulattakh.jpg"}, {"@type": "ShortStory", "name": "الليله ذاتَها…", "url": "https://plumestories.pages.dev/?story=al-laylah-dhatuha", "inLanguage": "ar", "image": "https://plumestories.pages.dev/stories/al-laylah-dhatuha.jpg"}]}</script>
 </head>
 <body>
 <noscript><h1>Plũme — Short Stories</h1><ul><li><a href="?story=rahn-addayn">رهْن الدّيْن</a></li><li><a href="?story=laqta-nadira">وهْج..</a></li><li><a href="?story=tawqeet-sayyi">حظٌّ عاثر</a></li><li><a href="?story=qitat-jareeda">قطعة جريدة</a></li><li><a href="?story=maataf-mulattakh">معطف ملطخ</a></li><li><a href="?story=al-laylah-dhatuha">الليله ذاتَها…</a></li></ul></noscript>
@@ -1055,6 +1055,8 @@ function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: i%2?"rb":"ra", 
 const TWICON=`<svg class="twico" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V2.5h12V6"/><rect x="2" y="6" width="26" height="7" rx="2"/><path d="M1 8.5h1M28 8.5h1"/><path d="M4 13l-1.5 8.5h25L26 13"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="13" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/><circle cx="21" cy="17" r=".9" fill="currentColor"/><path d="M11 19.6h8"/></svg>`;
 function openBook(id){
   const b = books().find(x=>x.id===id); if(!b) return;
+  // each story link (?story=id) gets its own page title, so search engines can show the story by name
+  window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${b.title} — Plũme (Plume Stories)`; }catch(e){}
   const s = st(id), m = $("modal");
   const canResume = s.page>1 && s.fileId===b.fileId;
   m.innerHTML = `<button class="iconbtn close" data-close aria-label="إغلاق">${I.close}</button>
@@ -1335,7 +1337,7 @@ function sendNote(id){
       .then(r=>{ if(!r.ok) fail(); }).catch(fail);
   }catch(e){ fail(); }
 }
-function closeModal(){ const sc=$("scrim"), m=$("modal");
+function closeModal(){ const sc=$("scrim"), m=$("modal"); if(window.__baseTitle) document.title=window.__baseTitle;
   if(sc.classList.contains("closing")) return;                       // already on its way out
   const oid=m.dataset.id; if(oid) sendNote(oid);
   const animate=sc.classList.contains("on") && document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon");
@@ -1456,9 +1458,12 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
     Promise.race([Promise.all(ims.map(one)), new Promise(r=>setTimeout(r,4000))]).then(()=>{ window.__libReady=true; }); })();
   try{
     const sp=new URLSearchParams(location.search), sid=sp.get("story");
+    if(sid && books().find(b=>b.id===sid)){ const bk=books().find(b=>b.id===sid); window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${bk.title} — Plũme (Plume Stories)`; }catch(e){} }
     if(sid && books().find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
   }catch(e){}
 })();
+// back to the library (no card, no reader open): the page title returns to the site title
+try{ const rd=document.getElementById("reader"), sc=document.getElementById("scrim"); if(rd) new MutationObserver(()=>{ if(window.__baseTitle&&!rd.classList.contains("on")&&!(sc&&sc.classList.contains("on"))) document.title=window.__baseTitle; }).observe(rd,{attributes:true,attributeFilter:["class"]}); }catch(e){}
 if("serviceWorker" in navigator){
   // an update never interrupts reading: refresh only when no story is open, otherwise wait until it is closed
   let pendingReload=false, reloaded=false;
