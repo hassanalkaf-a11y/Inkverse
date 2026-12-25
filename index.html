@@ -694,25 +694,31 @@ html.ns #acct .err.ok{color:#d9c6f7}
 /* Section 7 QA (owner preview): account close button gets a full 44px hit area (glyph unchanged) */
 html.ns #acct .x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 
-/* Mosaic 5 library (owner preview): 3 columns, wide+narrow pairs alternating per row. Row height follows the grid width (container units). */
+/* Mosaic 5 library (owner preview): one row per story = cover block (2/3) + name panel (1/3), alternating sides. */
 html.ns #grid{container-type:inline-size}
-html.ns .bans{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:10px;grid-auto-rows:calc((100vw - 52px)/3*1.75);grid-auto-rows:calc((100cqi - 20px)/3*1.75)}
-html.ns .bans .ban.bx{aspect-ratio:auto;height:auto;min-height:0;grid-row:span 1}
-html.ns .bans .ban.bm-wide{grid-column:span 2}
-html.ns .bans .ban.bm-narrow{grid-column:span 1}
-html.ns .bans .ban.bm-full{grid-column:1/-1}
-html.ns .bans .ban.bx .bimg{object-fit:cover;object-position:center 35%}
-html.ns .bans .ban.bx{--bxs:0 18px 36px -22px rgba(0,0,0,.9),0 0 0 .5px rgba(214,200,245,.24),0 0 22px rgba(155,107,214,.12);box-shadow:var(--bxs)}
-html.ns .bans .ban.bm-wide .bt,html.ns .bans .ban.bm-full .bt{font-size:22px}
-html.ns .bans .ban.bm-narrow .bt{font-size:15.5px;line-height:1.35}
-html.ns .bans .ban.bm-narrow .btx{right:10px;left:10px;bottom:10px}
-html.ns .bans .ban.bm-wide .btx,html.ns .bans .ban.bm-full .btx{right:16px;left:16px;bottom:14px}
+html.ns .bans{grid-template-columns:minmax(0,1fr);gap:12px}
+html.ns .bans .ban.bx{grid-column:1/-1;aspect-ratio:auto;height:calc((100vw - 32px)*.56);height:calc(100cqi*.56);min-height:0;
+  background:linear-gradient(160deg,rgba(44,28,68,.72),rgba(20,13,32,.9));--bxs:0 18px 36px -22px rgba(0,0,0,.9),0 0 0 .5px rgba(214,200,245,.26),0 0 22px rgba(155,107,214,.12);box-shadow:var(--bxs)}
+html.ns .bans .ban.bx .bimg{inset:0 auto 0 auto;width:calc(66.667% - 5px);height:100%;object-fit:cover;object-position:center 35%}
+html.ns .bans .ban.bm-ra .bimg{right:0;border-radius:0 inherit inherit 0}
+html.ns .bans .ban.bm-rb .bimg{left:0;border-radius:inherit 0 0 inherit}
+/* hairline between the cover and the name panel */
+html.ns .bans .ban.bx .bshade{background:none;inset:12% auto 12% auto;width:1px}
+html.ns .bans .ban.bm-ra .bshade{right:calc(66.667% + 2px);background:linear-gradient(transparent,rgba(200,175,250,.45),transparent)}
+html.ns .bans .ban.bm-rb .bshade{left:calc(66.667% + 2px);background:linear-gradient(transparent,rgba(200,175,250,.45),transparent)}
+html.ns .bans .ban.bx .btx{top:0;bottom:0;width:calc(33.333% - 6px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 10px;box-sizing:border-box;transform:none}
+html.ns .bans .ban.bm-ra .btx{left:0;right:auto}
+html.ns .bans .ban.bm-rb .btx{right:0;left:auto}
+html.ns .bans .ban.bx .bt{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+html.ns .bans .ban.bx .bg{margin-top:8px;padding-top:8px;border-top:.5px solid rgba(200,175,250,.3);font-size:11.5px;letter-spacing:.02em}
 @media (min-width:700px){
-  html.ns .bans{gap:18px;grid-auto-rows:calc((100vw - 120px)/3*1.15);grid-auto-rows:calc((100cqi - 36px)/3*1.15)}
-  html.ns .bans .ban.bm-wide .bt,html.ns .bans .ban.bm-full .bt{font-size:28px}
-  html.ns .bans .ban.bm-narrow .bt{font-size:19px}
+  html.ns .bans{gap:20px}
+  html.ns .bans .ban.bx{height:calc(100cqi*.36)}
+  html.ns .bans .ban.bx .bt{font-size:30px}
+  html.ns .bans .ban.bx .bg{font-size:13.5px}
+  html.ns .bans .ban.bx .btx{padding:0 24px}
 }
-@media (min-width:1100px){ html.ns .bans{gap:22px;grid-auto-rows:calc((100cqi - 44px)/3*1.05)} }
+@media (min-width:1100px){ html.ns .bans .ban.bx{height:calc(100cqi*.3)} html.ns .bans .ban.bx .bt{font-size:34px} }
 /* hover (mouse only): gentle lift, cover breathes, glow warms */
 @media (hover:hover) and (pointer:fine){
   html.ns .bans .ban.bx{transition:transform var(--dur-base) var(--ease-emphasized),box-shadow var(--dur-base) var(--ease-standard)}
@@ -921,9 +927,9 @@ function render(){
   document.body.classList.toggle("pv", isOwner());
 }
 
-// Owner preview: "Mosaic 5" library. 3 columns; each row pairs a wide cover (2 cols) with a narrow one (1 col), alternating
-// sides row by row as the reader scrolls (wide|narrow, narrow|wide, …). An odd last story takes the full row.
-function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: (n%2&&i===n-1)?"full":(i%4===0||i%4===3)?"wide":"narrow", d:""})); }
+// Owner preview: "Mosaic 5" library. Each story is one row: the cover fills the big 2/3 block and its name sits in the
+// narrow 1/3 panel beside it. Sides alternate row by row as the reader scrolls (ra: cover right / rb: cover left).
+function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: i%2?"rb":"ra"})); }
 const TWICON=`<svg class="twico" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V2.5h12V6"/><rect x="2" y="6" width="26" height="7" rx="2"/><path d="M1 8.5h1M28 8.5h1"/><path d="M4 13l-1.5 8.5h25L26 13"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="13" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/><circle cx="21" cy="17" r=".9" fill="currentColor"/><path d="M11 19.6h8"/></svg>`;
 function openBook(id){
   const b = books().find(x=>x.id===id); if(!b) return;
