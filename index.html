@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="color-scheme" content="dark">
+<style>html,body{background:#07040c}</style>
 <script>(function(h){if(h==="hassanalkaf-a11y.github.io"||h==="plume-stories.github.io"){location.replace("https://plumestories.pages.dev"+location.pathname.replace(/^\/Inkverse/,"")+location.search+location.hash)}})(location.hostname)</script>
 
 <meta charset="UTF-8">
@@ -36,8 +38,8 @@
 <meta name="apple-mobile-web-app-title" content="plũme">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Italiana&text=Pl%C5%A9mepu%CC%83&display=swap" rel="stylesheet">
+<link id="fcss1" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap"></noscript>
+<link id="fcss2" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Italiana&text=Pl%C5%A9mepu%CC%83&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&text=Pl%C5%A9mepu%CC%83&display=swap"></noscript>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Reem+Kufi:wght@400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -1418,8 +1420,11 @@ if(window.RING_ON){ const s=document.createElement("script"); s.src="ring.js?v=1
       setTimeout(tryHide,2200); };
   }
   sp.addEventListener("click",hide);
-  const fontsIn=document.fonts&&document.fonts.load ? Promise.all([document.fonts.load('64px "Italiana"','pl\u0169me'),document.fonts.load('500 12px "Cormorant Garamond"','TALES BY HAND')]) : Promise.resolve();
-  Promise.race([fontsIn.catch(()=>{}), new Promise(r=>setTimeout(r,700))]).then(()=>requestAnimationFrame(start));
+  // the font stylesheets load without blocking the first paint, so first wait for them to arrive (then the faces exist to load)
+  const cssIn=Promise.all(["fcss1","fcss2"].map(id=>new Promise(r=>{ const l=document.getElementById(id); if(!l) return r(); let bad=false; l.addEventListener("error",()=>{bad=true;},{once:true});
+    (function chk(){ if(bad||(l.rel==="stylesheet"&&l.sheet)) return r(); setTimeout(chk,25); })(); })));
+  const fontsIn=cssIn.then(()=>document.fonts&&document.fonts.load ? Promise.all([document.fonts.load('64px "Italiana"','pl\u0169me'),document.fonts.load('500 12px "Cormorant Garamond"','TALES BY HAND')]) : null);
+  Promise.race([fontsIn.catch(()=>{}), new Promise(r=>setTimeout(r,1400))]).then(()=>requestAnimationFrame(start));
 })();
 
 render();
