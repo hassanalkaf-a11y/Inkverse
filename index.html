@@ -732,8 +732,9 @@ html.ns .bans .ban.bx .bg{margin-top:8px;padding-top:8px;border-top:.5px solid r
 @media (min-width:1100px){ html.ns .bans .ban.bx{height:calc(100cqi*.3)} html.ns .bans .ban.bx .bt{font-size:34px} }
 /* phones: each row is full-bleed, edge to edge of the screen (no side margins, corners or rim) */
 @media (max-width:699px){
-  html.ns .bans{margin-inline:calc(50% - 50vw);gap:3px}
-  html.ns .bans .ban.bx{height:calc(100vw*.6);border-radius:0;--bxs:none;box-shadow:none;border:0}
+  html.ns .bans{margin-inline:calc(50% - 50vw);gap:14px}
+  html.ns .bans .ban.bx{height:calc(100vw*.6);border-radius:0;border:0;
+    --bxs:inset 0 1px 0 rgba(226,212,255,.42),inset 0 -1px 0 rgba(226,212,255,.22),0 14px 26px -14px rgba(0,0,0,.95),0 -1px 0 rgba(155,107,214,.25),0 1px 0 rgba(155,107,214,.25),0 0 26px rgba(155,107,214,.16);box-shadow:var(--bxs)}
   html.ns .bans .ban.bx .btx{padding:0 14px}
 }
 /* hover (mouse only): gentle lift, cover breathes, glow warms */
