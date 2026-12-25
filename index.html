@@ -1371,10 +1371,10 @@ if(window.RING_ON){ const s=document.createElement("script"); s.src="ring.js?v=1
   // the splash covers only the time the library structure needs; it fades out (CSS .9s) the moment cards exist.
   // __libReady is set right after the first render with data; the 6s cap is a safety net for a failed catalog fetch.
   let start;
-  if(window.__NS){ // owner asked for the word to be written in and stay ~1.5s; the library is already built underneath
+  if(window.__NS){ // owner asked for the word to be written in and stay ~2.5s (was 1.5s; lengthened Dec 25 so the tagline can be read); the library is already built underneath
     let t0=0; start=()=>{ if(t0) return; t0=performance.now(); sp.classList.add("go"); };
     requestAnimationFrame(start);
-    const tryHide=()=>{ if(gone) return; const el=t0?performance.now()-t0:0; if((el>=1500&&window.__libReady)||el>6000) hide(); else requestAnimationFrame(tryHide); };
+    const tryHide=()=>{ if(gone) return; const el=t0?performance.now()-t0:0; if((el>=2500&&window.__libReady)||el>6000) hide(); else requestAnimationFrame(tryHide); };
     requestAnimationFrame(tryHide);
   } else {
     start=()=>{ sp.classList.add("go"); const t0=performance.now();
