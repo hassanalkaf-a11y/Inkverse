@@ -431,6 +431,13 @@ html.ns #splash .sp-word>span{opacity:0;clip-path:inset(-20% 100% -20% 0);transf
 html.ns #splash.go .sp-word>span{animation:spWrite .5s cubic-bezier(.3,.7,.2,1) forwards!important;animation-delay:calc(.08s + var(--i)*.15s)!important}
 @keyframes spWrite{0%{opacity:0;clip-path:inset(-20% 100% -20% 0);transform:translateY(6px);filter:blur(3px)}35%{opacity:1}100%{opacity:1;clip-path:inset(-20% 0 -20% 0);transform:none;filter:none}}
 #splash.go .sp-word{animation:none!important}
+/* tagline under the wordmark (owner preview): small Cormorant caps, wide tracking, muted lavender; fades up once the word is written */
+#splash .sp-tag{display:none}
+html.ns #splash .sp-tag{display:block;margin-top:22px;margin-bottom:-34px;/* keeps the word exactly where it was */ padding-left:.46em;font:500 12px/1 var(--latin);letter-spacing:.46em;color:rgba(206,190,236,.5);direction:ltr;text-align:center;opacity:0;transform:translateY(4px)}
+html.ns #splash.go .sp-tag{animation:spTag .6s cubic-bezier(.3,.7,.2,1) .78s forwards}
+@keyframes spTag{to{opacity:1;transform:none}}
+@media (min-width:700px){ html.ns #splash .sp-tag{margin-top:28px;margin-bottom:-42px;font-size:14px} }
+@media (prefers-reduced-motion:reduce){ html.ns #splash .sp-tag{opacity:1;transform:none;animation:none} }
 @keyframes spBloom{to{opacity:1;transform:none;filter:none}}
 
 /* header name follows the scroll (sticky), soft fade behind it instead of a bar */
@@ -798,6 +805,7 @@ html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{object-position:50% 52%}
   <div class="sp-rise"><img class="sp-icon" src="icon-512.png?v=2" alt=""></div>
   <div class="sp-line"></div>
   <div class="sp-word"><span style="--i:0">p</span><span style="--i:1">l</span><span style="--i:2">ũ</span><span style="--i:3">m</span><span style="--i:4">e</span></div>
+  <div class="sp-tag">TALES BY HAND</div>
 </div>
 <header>
   <div class="wrap">
