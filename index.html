@@ -795,6 +795,13 @@ html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{object-position:50% 52%}
 #inst li b{color:#f3ecfd;font-weight:600}
 #inst .ish{display:inline-flex;vertical-align:-3px;color:#c9a8f0;margin:0 2px}
 #inst .inote{margin:-6px 0 14px;font-size:12.5px;color:rgba(214,206,232,.7);line-height:1.8}
+
+/* Account sheet motion (Dec 25): same rise/settle as the story card (sheetUp: --dur-sheet, --ease-emphasized; out: --dur-sheet-out,
+   --ease-emphasized-out). Transform only. .closing keeps it visible while it slides away, then display:none again. */
+#acct.on{animation:acctIn var(--dur-sheet) var(--ease-emphasized) both;transition:visibility 0s}
+#acct.closing{display:block;visibility:visible;animation:acctOut var(--dur-sheet-out) var(--ease-emphasized-out) both;pointer-events:none;transition:none}
+@keyframes acctIn{from{transform:translate3d(0,calc(100% + 140px),0)}to{transform:translate3d(0,0,0)}}
+@keyframes acctOut{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(100% + 140px),0)}}
 /* hover (mouse only): gentle lift, cover breathes, glow warms */
 @media (hover:hover) and (pointer:fine){
   html.ns .bans .ban.bx{transition:transform var(--dur-base) var(--ease-emphasized),box-shadow var(--dur-base) var(--ease-standard)}
@@ -1459,6 +1466,10 @@ if("serviceWorker" in navigator){
   const KEY="AIzaSyCkmQnueNTqvNCHi0joxX8UxUO_kTtC9ms", PROJ="inkverse-9fdc5";
   const ID="https://identitytoolkit.googleapis.com/v1/accounts:", FS="https://firestore.googleapis.com/v1/projects/"+PROJ+"/databases/(default)/documents/users/";
   const box=document.getElementById("acct"), body=document.getElementById("acctBody"), btn=document.getElementById("acctBtn");
+  // the account sheet rises and settles like the story card (it used to pop: display:none → shown killed its slide transition)
+  let acT=0; const openA=()=>{ clearTimeout(acT); box.classList.remove("closing"); box.classList.add("on"); };
+  const closeA=()=>{ if(!box.classList.contains("on")) return; box.classList.remove("on"); box.classList.add("closing"); clearTimeout(acT); acT=setTimeout(()=>box.classList.remove("closing"),700); };
+  box.addEventListener("animationend",e=>{ if(e.target===box&&/^acctOut/.test(e.animationName)){ clearTimeout(acT); box.classList.remove("closing"); } });
   let sess=null, ready=false, timer=null, mode="in", syncInfo="";
   const mark=(ok,msg)=>{ const d=new Date(); syncInfo = ok ? T("✓ Synced ","✓ تمت المزامنة ")+d.toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}) : "⚠︎ "+msg; const el=document.getElementById("syncInfo"); if(el) el.textContent=syncInfo; };
   try{ sess=JSON.parse(localStorage.getItem("inkverse:session")||"null"); }catch(e){}
@@ -1539,8 +1550,8 @@ if("serviceWorker" in navigator){
     if(sess){
       btn.innerHTML=ICON_IN;
       body.innerHTML=`<h5>${T("Hi ","هلا ")}${esc2((sess.email||"").split("@")[0])} ✦</h5><p>${T("Your reading, ratings and notes are saved to your account.","قراءتك وتقييماتك وملاحظاتك محفوظة في حسابك.")}</p><p style="color:var(--muted);font-size:12.5px;margin-top:6px">${esc2(sess.email)}</p><p id="syncInfo" style="color:var(--muted);font-size:12px">${esc2(syncInfo||"…")}</p>${(sess.email||"").toLowerCase()==="alkafabuali@gmail.com"?`<button class="out" data-dash style="margin-bottom:8px;border-color:rgba(155,107,214,.5);color:#e6d8fa">لوحة الكاتب ✦</button>`:""}<button class="out" data-out>${T("Sign out","تسجيل الخروج")}</button>`;
-      { const db=body.querySelector("[data-dash]"); if(db) db.onclick=()=>{ box.classList.remove("on"); openDash(); }; }
-      body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); box.classList.remove("on"); try{ toast("تم تسجيل الخروج"); }catch(e){} };
+      { const db=body.querySelector("[data-dash]"); if(db) db.onclick=()=>{ closeA(); openDash(); }; }
+      body.querySelector("[data-out]").onclick=async()=>{ clearTimeout(timer); await push(); sess=null; ready=false; keep(); setUser(); closeA(); try{ toast("تم تسجيل الخروج"); }catch(e){} };
       return;
     }
     btn.innerHTML=ICON_OUT;
@@ -1559,7 +1570,7 @@ if("serviceWorker" in navigator){
       try{
         const j=await api(mode==="up"?"signUp":"signInWithPassword",{email:em,password:pw,returnSecureToken:true});
         sess={uid:j.localId,email:j.email||em,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};
-        keep(); ready=false; setUser(); box.classList.remove("on");
+        keep(); ready=false; setUser(); closeA();
         try{ toast(mode==="up"?"تم إنشاء حسابك ✦":"أهلًا بعودتك ✦"); }catch(e){}
         pull();
       }catch(e){ err.textContent=arErr(e); go.disabled=false; }
@@ -1618,9 +1629,9 @@ if("serviceWorker" in navigator){
     }
   }
   window.openDash=openDash;
-  window.openAcct=(msg)=>{ paint(); if(msg&&!sess){ const pp=body.querySelector("p"); if(pp) pp.textContent=msg; } box.classList.add("on"); };
-  btn.onclick=()=>{ paint(); box.classList.add("on"); };
-  box.querySelector(".x").onclick=()=>box.classList.remove("on");
+  window.openAcct=(msg)=>{ paint(); if(msg&&!sess){ const pp=body.querySelector("p"); if(pp) pp.textContent=msg; } openA(); };
+  btn.onclick=()=>{ paint(); openA(); };
+  box.querySelector(".x").onclick=()=>closeA();
   setUser();
   if(sess) pull();
 })();
