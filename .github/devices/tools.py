@@ -1,8 +1,9 @@
-import subprocess,base64,json,time,urllib.request,os
+import subprocess,base64,json,time,urllib.request,os,sys
+for f in(sys.stdout,sys.stderr):os.set_blocking(f.fileno(),True)      # a browser on the same pipe can leave it non-blocking, and a long picture then breaks the run
 def sh(c,t=600):
     try:r=subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t);return (r.stdout+r.stderr).strip()
     except subprocess.TimeoutExpired:return 'timeout: '+c[:80]
-def say(*a):print('>>',*[json.dumps(x,ensure_ascii=False) if not isinstance(x,str) else x for x in a],flush=True)
+def say(*a):os.set_blocking(1,True);print('>>',*[json.dumps(x,ensure_ascii=False) if not isinstance(x,str) else x for x in a],flush=True)
 # pictures travel inside the log (small ones), between two marks
 def out(name,png,w=520):
     j=png.rsplit('.',1)[0]+'.jpg'
@@ -10,7 +11,7 @@ def out(name,png,w=520):
     else:
         from PIL import Image
         i=Image.open(png).convert('RGB');i.resize((w,round(i.height*w/i.width)),Image.LANCZOS).save(j,quality=62)
-    b=base64.b64encode(open(j,'rb').read()).decode();n=3000;print(f'@@IMG {name} {len(b)}')
+    b=base64.b64encode(open(j,'rb').read()).decode();n=3000;os.set_blocking(1,True);print(f'@@IMG {name} {len(b)}')
     for k in range(0,len(b),n):print('@@'+b[k:k+n])
     print('@@END',flush=True)
 class Driver:                                          # WebDriver (Safari)

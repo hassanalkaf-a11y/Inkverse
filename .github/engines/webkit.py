@@ -15,10 +15,10 @@ class D:
     def shot(s,n):f=f'out/{s.tag}-{n}.png';s.p.screenshot(path=f);out(f'{s.tag}-{n}',f,1000 if s.p.viewport_size['width']>1000 else 420)
 with sync_playwright() as p:
     b=p.webkit.launch();say('WebKit',b.version)
-    for tag,dev,extra in (('iphone','iPhone 15',{}),('ipad-side','iPad Pro 11 landscape',{}),('ipad-up','iPad Pro 11',{}),('desk',None,{'viewport':{'width':1440,'height':860}})):
+    for tag,dev,extra in (('ipad-up','iPad Pro 11',{}),('ipad-side','iPad Pro 11 landscape',{}),('desk',None,{'viewport':{'width':1440,'height':860}})):
         o=dict(p.devices[dev]) if dev else {};o.pop('default_browser_type',None);o.update(extra);c=b.new_context(**o,locale='ar');c.route('**/cloud.umami.is/**',lambda r:r.abort());pg=c.new_page();say('=====',tag,o.get('viewport'))
         d=D(pg,'wk-'+tag)
-        try:walk(d,'http://localhost:8791/',say,shots=tag!='ipad-up')
+        try:walk(d,'http://localhost:8791/',say,shots=True)
         except Exception as e:say('stopped at',repr(e)[:300])
         c.close()
     b.close()

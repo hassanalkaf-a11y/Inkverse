@@ -8,7 +8,7 @@ WATCH="if(!window.__err){window.__err=[];addEventListener('error',function(e){__
 EYE="""var h=innerHeight*.64,b=null,n=0;document.querySelectorAll('#rText p').forEach(function(p,i){var r=p.getBoundingClientRect();if(r.top<=h&&r.bottom>=h)b=[i,Math.round(r.top)];});return b"""
 # scrolls through the whole story at an even speed and times every frame
 RUN="""window.__run=null;var s=document.getElementById('rStage'),m=s.scrollHeight-s.clientHeight,F=[],l=0,y=0,v=arguments[0]||1.6;s.scrollTop=0;function f(t){if(l)F.push(t-l);var d=l?Math.min(50,t-l):16;l=t;y+=v*d;s.scrollTop=y;if(y<m)requestAnimationFrame(f);else{F.sort(function(a,b){return a-b});var q=function(p){return Math.round(F[Math.floor(F.length*p)]*10)/10};window.__run={frames:F.length,median:q(.5),p95:q(.95),worst:Math.round(F[F.length-1]),over25:F.filter(function(x){return x>25}).length,over50:F.filter(function(x){return x>50}).length}}}requestAnimationFrame(f);return m"""
-AT="""var q=arguments[0],f=arguments[1],s=document.getElementById('rStage'),e=[].slice.call(document.querySelectorAll('#rText p')).find(function(p){return p.textContent.indexOf(q)>=0}),w=document.createTreeWalker(e,4),n;while((n=w.nextNode())&&n.data.indexOf(q)<0);var r=document.createRange();r.setStart(n,n.data.indexOf(q));r.setEnd(n,n.data.indexOf(q)+2);var to=r.getBoundingClientRect().top+s.scrollTop-s.clientHeight*f,a=s.scrollTop,k=0;(function g(){k++;s.scrollTop=a+(to-a)*k/30;if(k<30)requestAnimationFrame(g)})();return Math.round(to)"""
+AT="""var q=arguments[0],f=arguments[1],s=document.getElementById('rStage'),e=[].slice.call(document.querySelectorAll('#rText p')).find(function(p){return p.textContent.indexOf(q)>=0}),w=document.createTreeWalker(e,4),n;while((n=w.nextNode())&&n.data.indexOf(q)<0);var r=document.createRange();r.setStart(n,n.data.indexOf(q));r.setEnd(n,n.data.indexOf(q)+2);var to=r.getBoundingClientRect().top+s.scrollTop-s.clientHeight*f,a=s.scrollTop,t0=performance.now();window.__at=0;(function g(){var k=Math.min(1,(performance.now()-t0)/500);s.scrollTop=a+(to-a)*k;if(k<1)requestAnimationFrame(g);else window.__at=1})();return Math.round(to)"""
 def until(d,code,t=20):
     a=time.time()
     while time.time()-a<t:
@@ -32,10 +32,10 @@ def walk(d,base,say,shots=True):
     tap(d,'.ban[data-id="%s"]'%K,CARD%K,say);time.sleep(1.2);shot('2-card');tap(d,'#modal [data-read]',"return !!document.querySelector('#reader.on')",say);say('story open after',until(d,"return !!document.querySelector('#reader.on #rText p')"),'s');time.sleep(1.8);s=d.js(STATE);say('reading',s);shot('3-reading')
     tap(d,'#rMode [data-m=visual]',"return SC.vis",say);say('first picture after',until(d,"return !!document.querySelector('.im-front .im-pic.on img')"),'s');time.sleep(1.9);s=d.js(STATE);say('visual',s);shot('4-visual')
     for i,(q,f) in enumerate((('ونظر إلى أول',.5),('معطفك غارق',.6),('لا وشوم عصابات',.6),('آثار مقاومة',.6),('وبدأت ترتسم',.62))):
-        d.js(AT,q,f);time.sleep(2.6);shot('5-%d'%(i+1))
+        d.js(AT,q,f);until(d,"return window.__at===1",15);time.sleep(2.2);shot('5-%d'%(i+1))
     YM="var s=document.getElementById('rStage');return [Math.round(s.scrollTop*10)/10,s.scrollHeight-s.clientHeight]"
     for q,f in (('وبدأت ترتسم',.62),('أي نظريات',.6),('هل أنت متوتر',.66)):
-        d.js(AT,q,f);time.sleep(1.4);e1=[d.js(EYE),d.js(YM)];d.js("pickMode('reading');return 1");time.sleep(.7);e2=[d.js(EYE),d.js(YM)]
+        d.js(AT,q,f);until(d,"return window.__at===1",15);time.sleep(1.4);e1=[d.js(EYE),d.js(YM)];d.js("pickMode('reading');return 1");time.sleep(.7);e2=[d.js(EYE),d.js(YM)]
         if q[0]=='و':shot('6-same-place-reading')
         d.js("pickMode('visual');return 1");e=[d.js(YM)];time.sleep(.15);e+=[d.js(YM)];time.sleep(1.1);e3=[d.js(EYE),d.js(YM)];say('same words when switching',e1,e2,e3,'at once',e)
     d.js(RUN,1.6);until(d,"return !!window.__run",60);say('scrolling, pictures',d.js("return window.__run"));time.sleep(1.5);shot('7-end');say('end',d.js(STATE))

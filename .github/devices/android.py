@@ -14,7 +14,7 @@ def attach(tag):
 for t in sys.argv[1].split(','):
     base=here if t=='new' else LIVE;say('=====','android',t)
     # a brand-new visitor whose Google app opens the site in Chrome: nothing saved, the referrer says Google
-    sh('adb shell am force-stop com.android.chrome');sh('adb shell pm clear com.android.chrome');sh('adb shell am set-debug-app --persistent com.android.chrome');sh(f'adb shell "am start -a android.intent.action.VIEW -d \'{base}\' --es android.intent.extra.REFERRER_NAME \'https://www.google.com/\' com.android.chrome"')
+    sh('adb shell am force-stop com.android.chrome');sh('adb shell pm clear com.android.chrome');sh('adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS');sh('adb shell am set-debug-app --persistent com.android.chrome');sh(f'adb shell "am start -a android.intent.action.VIEW -d \'{base}\' --es android.intent.extra.REFERRER_NAME \'https://www.google.com/\' com.android.chrome"')
     time.sleep(16);snap(f'out/a.png');out(f'android-{t}-0-from-google','out/a.png',420);d=attach('android-'+t)
     if not d:continue
     try:
