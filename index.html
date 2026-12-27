@@ -1056,7 +1056,7 @@ function bxWide(bx){ if(!bx) return true; const k=bx.i%4; return k===0||k===3||(
 function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: i%2?"rb":"ra", i, last:i===n-1})); }
 const TWICON=`<svg class="twico" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V2.5h12V6"/><rect x="2" y="6" width="26" height="7" rx="2"/><path d="M1 8.5h1M28 8.5h1"/><path d="M4 13l-1.5 8.5h25L26 13"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="13" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/><circle cx="21" cy="17" r=".9" fill="currentColor"/><path d="M11 19.6h8"/></svg>`;
 function openBook(id){
-  const b = books().find(x=>x.id===id); if(!b) return;
+  const b = books().find(x=>x.id===id); if(!b) return; cinePrep(b);
   // each story link (?story=id) gets its own page title, so search engines can show the story by name
   window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${b.title} — Plũme (Plume Stories)`; }catch(e){}
   const s = st(id), m = $("modal");
@@ -1099,17 +1099,30 @@ async function loadBook(b){
 }
 
 
+// ---- cinematic scenes (cinema.js + stories/cinema/<id>/): owner account on iPhone only for now ----
+// A story opts in with "cinema": <version> in books.json; raise the number when its pictures or scenes.json change.
+// For everyone else nothing is requested and nothing changes. Off switch: CINEMA_ON=false (the reader is then exactly as before).
+const CINEMA_ON=true, CINE={};
+const cineOK=b=>CINEMA_ON && window.__OWN && /iPhone/.test(navigator.userAgent) && b && b.cinema;   // iPhone first (owner's request); remove the iPhone test once he approves it for the other devices
+function cinePrep(b){ if(!cineOK(b)) return null; if(CINE[b.id]) return CINE[b.id].p;
+  const c=CINE[b.id]={}, js=window.cinema?null:new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="cinema.js?v=1"; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+  const conf=fetch(`stories/cinema/${b.id}/scenes.json?v=${b.cinema}`,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{ c.conf=j; });
+  return c.p=Promise.race([Promise.all([js,conf]),new Promise(r=>setTimeout(r,3500))]).catch(()=>{ delete CINE[b.id]; });   // never blocks the text: a failure means a plain story
+}
+function cineMount(el, b){ const c=cineOK(b)&&CINE[b.id]; if(!c||!c.conf||!window.cinema) return;
+  const at=f=>new URL(f==="grain.png"?"stories/cinema/grain.png":`stories/cinema/${b.id}/${f}?v=${b.cinema}`,location.href).href;
+  try{ window.cinema(el,c.conf,{root:$("rStage"),url:at}); }catch(e){ console.warn("cinema",e); } }
 // ---- story typesetting: blank line = new paragraph, "# " = chapter heading, "***" = scene break ----
 function renderStory(el, b, text, opt){
   opt=opt||{};
-  if(opt.bodyOnly){ renderStoryBody(el, text); return; }
+  if(opt.bodyOnly){ renderStoryBody(el, text); cineMount(el, b); return; }
   const head = document.createElement("div"); head.className="sthead";
   if(b.cover){ const im=document.createElement("img"); im.src=b.cover; im.alt=""; im.className="stcover"+(b.coverInvert?" inv":""); head.appendChild(im); }
   const t = document.createElement("h1"); t.dir="auto"; t.textContent = b.title; head.appendChild(t);
   const m = document.createElement("div"); m.className="stmeta"; m.textContent = [b.author, b.tag||gname(b.genre), b.minutes?`${minsAr(b.minutes)} قراءة`:""].filter(Boolean).join("  ·  "); head.appendChild(m);
   el.appendChild(head);
   if(opt.headOnly) return;
-  renderStoryBody(el, text);
+  renderStoryBody(el, text); cineMount(el, b);
 }
 function renderStoryBody(el, text){
   String(text).replace(/\r\n?/g,"\n").split(/\n\s*\n/).forEach(block=>{
@@ -1142,7 +1155,7 @@ async function openReader(id,opt){
   $("rStage").innerHTML = '<div class="rload">جارٍ فتح الكتاب…</div>';
   $("reader").classList.add("on");
   try{
-    const rec = await loadBook(b); if(!rec) throw new Error("هذه القصة غير متاحة بعد.");
+    const [rec] = await Promise.all([loadBook(b),cinePrep(b)]); if(!rec) throw new Error("هذه القصة غير متاحة بعد.");
     $("reader").classList.add("txt");
     $("rStage").style.display="flex";
     $("rStage").innerHTML = `<article class="rtext" id="rText"></article>`;
@@ -1208,7 +1221,7 @@ async function openReaderB(id){
   const art=$("rText"); renderStory(art,b,"",{headOnly:true});
   const body=document.createElement("div"); body.className="stbody"; art.appendChild(body);
   applyRead();
-  const load=loadBook(b).then(r=>{ if(!r) throw new Error("هذه القصة غير متاحة بعد."); return r; });
+  const load=Promise.all([loadBook(b),cinePrep(b)]).then(([r])=>{ if(!r) throw new Error("هذه القصة غير متاحة بعد."); return r; });
   let rec=null, err=null;
   await Promise.race([load.then(r=>{rec=r},e=>{err=e}), new Promise(r=>setTimeout(r,250))]);
   if(tok!==RB.tok) return;

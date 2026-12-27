@@ -8,7 +8,8 @@
   "minutes": 4,
   "cover": "stories/daeni-ashrah.jpg",
   "file": "stories/daeni-ashrah.txt",
-  "fill": true
+  "fill": true,
+  "cinema": 1
  },
  {
   "id": "lujub-alablaq",

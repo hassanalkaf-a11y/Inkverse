@@ -23,6 +23,7 @@ Every push to `main` is the release; friends get it at the same link automatical
   `genre` is an English key mapped by `GENRES` in index.html (Horror, Mystery, Thriller, Detective, Science Fiction, …).
   `draft: true` hides the story from everyone except the owner account (alkafabuali@gmail.com), shown with a dashed «مسودة» badge. Remove `draft` to publish. Files are still publicly fetchable on GitHub.
   `only: ["email",…]` shows the story only to those accounts (plus the owner); with `draft: true` they see it as a draft too. Owner sees a «خاصة» badge on non-draft `only` stories.
+  `cinema: <n>` turns on the cinematic scenes of that story (see «Cinematic scenes»); raise the number when its pictures change.
   `fill: true` makes the cover fill its square tile (default shows the whole cover).
   `new: true` shows the gold «جديد» badge until the reader opens it — move it to the newest story.
 - `stories/<id>.txt` — story text. Blank line = paragraph, `# ` = heading, `***` = scene break. Short Latin-only lines render as gold centered clues.
@@ -74,6 +75,15 @@ Every push to `main` is the release; friends get it at the same link automatical
 - **Group C reader → library (owner preview, phones only, same path as B):** `closeReaderB` reverses the cover hand-off: if the reader cover is on screen (not inverted, reader not still preparing), a transform-only `.rbfly` clone sits at the destination (the open card's cover, else the «أكمل القراءة» cover for that story), starts from the reader cover's box and settles in .44s while the reader dissolves; the destination cover is hidden until it lands (800ms fallback). Otherwise a plain dissolve. Checkpoint before C: `0f3f314`.
 - **Group D microinteractions (owner preview):** rating / favorite / «أنهيتها» confirm with a short pop on the control that changed (`mPop()` after `openBook` re-renders; stars fill in sequence), a repeated tap on the same toggle within 320ms is ignored (no accidental undo), stars press-shrink, «أكمل القراءة» press-shrinks, the owner tile press replaces the old dimming, a toast whose message changes while visible settles (`.tick`), and interactive elements get `touch-action:manipulation`. Checkpoint before D: `9c098fd`.
 - Phase 3 rollback reference: `72ba1c5` (production before Phase 3).
+
+## Cinematic scenes (Dec 27, owner account on iPhone only for now)
+The owner's pictures appear while the paragraphs that describe them are read (Behance-style: picture melting into black, big cream first sentence, smaller text after it); all other paragraphs stay on plain black. First story: «دعني أشرح» (3 pictures drawn by the owner with Gemini: interrogation room, grocery, police).
+- **Gate:** `cineOK(b)` in index.html = `CINEMA_ON` + `window.__OWN` + iPhone user agent + `"cinema": <version>` in the story's books.json entry. He approves on his iPhone first; then remove the iPhone test (iPad / Android / laptop layouts already exist in the CSS); publish to everyone only when he says so (drop `window.__OWN`). Everyone else: zero requests, reader untouched. Off switch: `CINEMA_ON=false`.
+- **Files:** `cinema.js` (engine + its CSS, loaded on demand; bump `?v=` in `cinePrep` when edited; the header comment documents scenes.json), `stories/cinema/<id>/scenes.json` + `<name>-1344.webp`, `-960.webp`, `-soft.webp` (small blurred, muted first look), `stories/cinema/grain.png`. When pictures or scenes.json change, raise the story's `cinema` number (cache-busting `?v=`).
+- **Hooks in index.html:** `cinePrep(b)` (starts when the card opens, awaited with the text, max 3.5s, a failure = plain story) and `cineMount(el,b)` after `renderStoryBody`. The text is only wrapped in spans, never changed; heights are final at render, so saved positions and scrolling don't jump.
+- **How a scene works:** sticky frame (phones: top 47% of the stage; ≥1000px landscape: left 65%, text on the right) with a virtual camera that moves to the person the current sentence mentions (`shots`, tracked by IntersectionObserver, no scroll listeners). `cover` pieces hide a character until his sentence: detective (`door`), big man (`noman`, fridge rebuilt from the same picture), officers (`nocops`). Effects: lamp flicker, fridge glow, blue police light; each runs a few times, pauses off screen, doesn't restart on small scrolls; reduced motion = plain cuts. Transform/opacity only.
+- Other layouts ready for pictures between paragraphs: `full`, `pair`, `detail` (not used yet).
+- No pictures yet for the gun (P7–9) and the biscuit/shot (P28–32) paragraphs. Checkpoint before: `f5f8a24`.
 
 ## Checks before pushing
 - `node -e` parse every inline `<script>` (no build step catches syntax errors).
