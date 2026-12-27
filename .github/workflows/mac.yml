@@ -10,7 +10,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   mac:
-    runs-on: macos-latest
+    strategy: { fail-fast: false, matrix: { os: [macos-latest, macos-15] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     continue-on-error: true
     steps:
