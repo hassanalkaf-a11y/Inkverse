@@ -1,0 +1,21 @@
+# The same walk through the reader in Safari's engine (WebKit) on a quick machine: iPhone, iPad both ways, desktop. It only looks.
+name: engines
+on:
+  push:
+    paths: [".github/workflows/engines.yml", ".github/engines/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: engines
+  cancel-in-progress: true
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q playwright pillow --break-system-packages 2>&1 | tail -1; python3 -m playwright install --with-deps webkit 2>&1 | tail -2
+          PYTHONPATH=.github/devices PYTHONDONTWRITEBYTECODE=1 timeout 900 python3 .github/engines/webkit.py 2>&1 || true
