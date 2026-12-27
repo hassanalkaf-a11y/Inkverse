@@ -1148,16 +1148,19 @@ const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis =
 const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<500);
 const startsFresh=()=>(window.__OWN||isOwner())&&onIPhone();
 const readMode=()=>(state["~reader"]||{}).mode==="visual"?"visual":"reading";   // the reader's choice, for every story. It lives in state, so it follows the account to other devices
+// «film» (Dec 27): close-ups out of each picture with pure black round them (scenes.js, «film»). {story: version of its shots.json}. His iPhone first; for everyone: let filmOK say yes for all
+const FILM={"maataf-mulattakh":1}, filmOK=b=>!!FILM[b.id]&&(window.__OWN||isOwner())&&onIPhone();
 function sceneLoad(b){   // script + scenes.json, once, no pictures; null when anything is missing
   if(!sceneOK(b)) return Promise.resolve(null);
   if(SC.got[b.id]) return SC.got[b.id];
   const v="?v="+b.scenes, at=f=>`stories/scenes/${b.id}/${f}${v}`;
-  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=9"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
-  return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js])
-    .then(([conf])=>({conf,at})).catch(()=>{ delete SC.got[b.id]; return null; });
+  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=10"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
+  const shots=filmOK(b)?fetch(`stories/scenes/${b.id}/shots.json?v=${FILM[b.id]}`).then(r=>r.ok?r.json():null).catch(()=>null):null;
+  return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js,shots])
+    .then(([conf,,film])=>({conf,at,film})).catch(()=>{ delete SC.got[b.id]; return null; });
 }
 function sceneStart(k,body){ if(SC.on) SC.on.end();
-  SC.on=plumeScenes.start({reader:$("reader"),scroll:$("rStage"),body,conf:k.conf,at:k.at,ended:()=>{ SC.on=null; SC.vis=false; applyRead(); }}); SC.vis=true; applyRead(); }
+  SC.on=plumeScenes.start({reader:$("reader"),scroll:$("rStage"),body,conf:k.conf,at:k.at,film:k.film,ended:()=>{ SC.on=null; SC.vis=false; applyRead(); }}); SC.vis=true; applyRead(); }
 function sceneEnd(){ $("reader").classList.remove("scwait"); if(SC.on) SC.on.end(); SC.vis=false; }
 function paintMode(){ const b=books().find(x=>x.id===R.id), m=$("rMode"), now=SC.vis?"visual":"reading"; m.hidden=!(b&&sceneOK(b)); m.dataset.mode=now;
   m.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.m===now))); }

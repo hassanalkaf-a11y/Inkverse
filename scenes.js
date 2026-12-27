@@ -57,6 +57,25 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
 .im-pic.on .im-edge,.im-pic.under .im-edge{will-change:transform,opacity}
 .reader.scenes .im-scene.wide{padding-bottom:calc(var(--H,100svh)*.62)}      /* a quiet moment with the whole picture before the next scene */
 
+/* «film»: close-ups out of one picture, everything round them pure black (see the film part below) */
+.reader.film{--ground:0,0,0;--plum:0,0,0}
+html.ns .reader.scenes.film{--rbg:rgb(0,0,0)}
+.film .im-pic,.film .im-pic.on{transition:none;background:#000}
+.film .im-pic::after{display:none}
+.im-cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.im-back .im-cam{top:calc(var(--cut,0px)*-1)}
+.im-back .im-cam img{top:0}
+.im-cam .im-edge{top:0;height:17%;opacity:1}
+.im-back .im-cam .im-edge{top:0}
+.im-cam .im-edge.foot,.im-back .im-cam .im-edge.foot{top:auto;bottom:0;height:15%}
+.im-iris,.im-shade,.im-dark{position:absolute;left:0;top:0;pointer-events:none}
+.im-iris{z-index:3;opacity:0;will-change:transform,opacity}
+.im-shade{z-index:4;width:100%;height:var(--H,100svh);background:
+  linear-gradient(to bottom,#000 1%,rgba(0,0,0,.80) 4.5%,rgba(0,0,0,.36) 9.5%,rgba(0,0,0,.09) 14%,rgba(0,0,0,0) 18%),
+  linear-gradient(to top,#000 35%,rgba(0,0,0,.93) 40%,rgba(0,0,0,.76) 47%,rgba(0,0,0,.46) 54%,rgba(0,0,0,.17) 61%,rgba(0,0,0,.04) 66%,rgba(0,0,0,0) 70%)}
+.im-back .im-shade{top:calc(var(--cut,0px)*-1)}
+.im-dark{z-index:5;width:100%;height:100%;background:#000;will-change:opacity}
+
 .reader.scenes .rstage{position:absolute;inset:0;z-index:1;padding:0;overflow-x:hidden;overflow-anchor:none;overscroll-behavior:contain;outline:0}   /* the place is kept here (settle, hold), not by the browser as well */
 .reader.scenes.txt .rtext{max-width:668px;padding:0 36px 204px}   /* the usual page's column exactly: 14 + 22 at each side, 596 at most, and 190 + 14 under the last line */
 .reader.scenes .sthead{margin:0;padding:calc(var(--H,100svh)*.60) 0 calc(var(--H,100svh)*.14);border:0}
@@ -109,9 +128,9 @@ const able = Promise.race([new Promise(ok => { const i = new Image(); i.onload =
 const photo = (p, at, w, as = kind) => { const i = new Image(), f = n => at(`${p.file}-${n}.${as}`), all = slow ? p.sizes.slice(0, 1) : p.sizes; i.decoding = "async"; i.sizes = Math.round(w) + "px"; i.srcset = all.map(n => `${f(n)} ${n}w`).join(", "); i.src = f(all[0]); return i; };
 
 // reader = .reader, scroll = #rStage, body = the element that holds the paragraphs, at(file) = address of a scene file, ended() = called once when it is over
-const start = ({ reader, scroll, body, conf, at, ended }) => {
+const start = ({ reader, scroll, body, conf, at, ended, film }) => {
   const back = box("im-back"), front = box("im-front");
-  reader.prepend(back); scroll.after(front);
+  reader.prepend(back); scroll.after(front); reader.classList.toggle("film", !!film);
 
   // a scene's paragraphs go into one section, in their own order, with everything that stands between them
   const all = [...body.querySelectorAll("p")], end = body.querySelector(".stend");
@@ -126,6 +145,12 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     // where the sentences that turn the view begin (a range over their first letter; the paragraphs themselves stay untouched)
     const marks = (c.stops || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue;
       const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); if (k.pause) { p.classList.add("im-pause"); p.style.setProperty("--pause", k.pause); } return { m, all: !!k.all, cut: !!k.cut, x: k.x, y: k.y, when: k.when, over: k.over }; } return null; }).filter(Boolean);
+    if (film) {
+      const f = film[c.pic] || {}, shots = (f.shots || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue; const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1);
+        if (k.pause) { p.classList.add("im-pause"); p.style.setProperty("--pause", k.pause); } return { ...k, m }; } return null; }).filter(Boolean);
+      const cams = [], layers = [back, front].map(h => { const l = box("im-pic"), m = box("im-cam"); m.append(box("im-edge"), box("im-edge foot")); l.append(m); h.append(l); cams.push(m); return l; });
+      return [{ x: c.x, y: c.y, marks: [], part, pic: conf.pics[c.pic], layers, cams, shots, wide: { all: true, x: .5, w: .64, ...f.open }, near: f.open === false, soft: false, edges: [], end: true, imgs: [], keys: [], ready: false }];
+    }
     // a scene has one view of its picture, and one more for every cut
     const views = [{ x: c.x, y: c.y, all: c.all, marks: [] }]; marks.forEach(k => { if (k.cut) views.push({ x: k.x, y: k.y, all: k.all, cut: k, marks: [] }); else views[views.length - 1].marks.push(k); });
     return views.map((v, i) => {
@@ -187,10 +212,11 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
       s.sill = Math.round(s.ih * .13); s.edges.forEach(([a, b]) => { a.style.height = Math.round(s.ih * .20) + "px"; b.style.height = s.sill + "px"; });
     });
     scenes.forEach((s, i) => { if (!s.end) s.leave = scenes[i + 1].enter; });
+    if (film) lens.fit(o, last);
     wide = edges(); knit();
   });
   const load = s => { if (s.asked || performance.now() < (s.again || 0)) return; s.asked = true; const t = performance.now();
-    s.imgs = s.layers.map((l, k) => { const i = photo(s.pic, at, s.iw, s.fails ? "webp" : kind); i.alt = k || s.cut ? "" : s.pic.alt || ""; i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; l.prepend(i); return i; });
+    s.imgs = (s.cams || s.layers).map((l, k) => { const i = photo(s.pic, at, s.iw, s.fails ? "webp" : kind); i.alt = k || s.cut ? "" : s.pic.alt || ""; i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; l.prepend(i); return i; });
     const done = i => new Promise((ok, no) => { const dec = () => i.decode ? i.decode().then(ok, () => i.naturalWidth ? ok() : no()) : ok(); if (i.complete && i.naturalWidth) dec(); else { i.onload = dec; i.onerror = no; } });
     const mine = s.imgs; Promise.all(mine.map(done)).then(() => { if (mine !== s.imgs) return; if (performance.now() - t > 3500) slow = true; s.ready = true; s.fails = 0; if (alive) draw(); })
       // no answer: the lines go on over the dark, and the picture is asked for again a little later (or as soon as the connection is back)
@@ -221,11 +247,89 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     let before = null; for (const s of scenes) {
       if (y >= s.enter && y < s.leave) now = s.ready ? s : before && before.part === s.part && before.ready ? before : now;      // a new view that is still loading: the one before it stays
       if (s.end) s.part.classList.toggle("past", s.ready && y >= s.leave); before = s; }
-    show(now); glide(cur, y, time); glide(old, y, time);
+    if (film) lens.aim(now, y); else { show(now); glide(cur, y, time); glide(old, y, time); }
     // controls: gone after 40px of reading on, back after 24px of scrolling back, always there at both ends and while the text size is open
     const max = scroll.scrollHeight - scroll.clientHeight; if (Math.abs(y - seen) > H * .8) turn = y; seen = y; turn = away ? Math.max(turn, y) : Math.min(turn, y);
     if (!away && y > turn + 40 && y > H * .3 && y < max - 40 && !reader.querySelector(".rfpop.on")) step(true, y); else if (away && (y < turn - 24 || y > max - 24 || y < 40)) step(false, y); };
   const step = (yes, y) => { away = yes; turn = y; reader.classList.toggle("away", yes); };
+
+  /* ---- film: a sequence of close-ups out of one picture (the owner's brief, Dec 27: «Hidden Cinematic Viewport Transitions») ----
+     shots.json: {picture: {open, shots: [{at, x, y, w}]}}. When the sentence that starts with "at" is being read, the camera shows the part of the picture round the point x, y
+     (0 .. 1) that is "w" of its width wide; {at, "all": true} steps back to the whole picture; "when" = height of the sentence on the screen at that moment.
+     A picture first shows itself whole, then the camera goes in to its first close-up while the dark closes round it ("open": false starts with the close-up).
+     From one close-up to the next the light goes down, the camera is already on its way, and the new one comes out of the dark while the camera settles; when the two lie close
+     together the camera simply glides over. All of it runs on time, never on the finger: transform and opacity only, handed to the compositor. The page scrolls over pictures that stand still. */
+  const lens = film && (() => {
+    const mid = .285, sets = [back, front].map(h => { const iris = document.createElement("canvas"), dark = box("im-dark"); iris.className = "im-iris"; h.append(iris, box("im-shade"), dark); return { iris, dark }; });
+    const irises = sets.map(e => e.iris), darks = sets.map(e => e.dark), T = p => `translate3d(${p[0].toFixed(2)}px,${p[1].toFixed(2)}px,0) scale(${p[2].toFixed(5)})`, S = k => `scale(${k})`;
+    let shot = null, want = null, phase = "dark", run = [], timer = 0, turnNo = 0, w0 = 0, h0 = 0;
+    const same = (a, b) => a === b || !!a && !!b && a.s === b.s && a.k === b.k, view = q => q.k < 0 ? q.s.wide : q.s.shots[q.k];
+    const set = (l, k, v) => l.forEach(e => { e.style[k] = v; }), wait = (ms, f) => { clearTimeout(timer); timer = setTimeout(f, ms); };
+    const play = (l, frames, o) => l.forEach(e => run.push(e.animate(frames, { fill: "backwards", ...o })));
+    const stop = () => { run.forEach(a => a.cancel()); run = []; clearTimeout(timer); };
+    // what is on the screen at this moment, also in the middle of a move; everything stops there
+    const freeze = () => { const m = shot && new DOMMatrixReadOnly(getComputedStyle(shot.s.cams[1]).transform), i = getComputedStyle(irises[1]), n = { p: m && [m.m41, m.m42, m.a], dark: +getComputedStyle(darks[1]).opacity, iris: +i.opacity, open: new DOMMatrixReadOnly(i.transform).a };
+      if (shot) set(shot.s.cams, "transform", T(n.p)); set(darks, "opacity", n.dark); set(irises, "opacity", n.iris); set(irises, "transform", S(n.open)); stop(); return n; };
+    // the way from one place to another: the point it is about goes straight to its new place on the screen while the picture grows evenly round it
+    const ease = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, soft = t => t * t * t * (t * (6 * t - 15) + 10);
+    const way = (a, b, fx, fy, e, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const p = e(i / n), z = a[2] * (b[2] / a[2]) ** p, x = a[0] + fx * a[2], y = a[1] + fy * a[2]; return { transform: T([x + (b[0] + fx * b[2] - x) * p - fx * z, y + (b[1] + fy * b[2] - y) * p - fy * z, z]) }; });
+    const put = s => scenes.forEach(e => e.layers.forEach(l => { l.classList.toggle("near", e === s); l.classList.toggle("on", e === s); }));
+    const rested = () => { phase = "rest"; next(); };
+    // out of the dark: the camera is still arriving from the side it came from
+    const rise = async from => { const no = ++turnNo; stop(); if (!want) { shot = null; phase = "dark"; put(null); return; }
+      const goal = want, s = goal.s, v = view(goal), f = v.f, other = !shot || shot.s !== s; phase = "dark"; shot = goal; cur = s; set(s.cams, "transform", T(f)); set(darks, "opacity", 1);
+      if (other) { put(s); await Promise.race([Promise.all(s.imgs.map(i => i.decode ? i.decode().catch(() => {}) : 0)), new Promise(r => setTimeout(r, 260))]); if (no !== turnNo || !alive) return; if (!same(want, goal)) return rise(from); }
+      let a = f; if (!calm.matches) { const q = v.all ? 1.035 : .95; a = [W / 2 - (W / 2 - f[0]) * q, H * mid - (H * mid - f[1]) * q, f[2] * q];
+        if (from && from.s === s && !v.all && !view(from).all) { const o = view(from), dx = (v.x - o.x) * s.iw * f[2], dy = (v.y - o.y) * s.ih * f[2], d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, W * .15) / d; a = [a[0] + dx * m, a[1] + dy * m, a[2]]; } }
+      phase = "rise"; set(darks, "opacity", 0); set(irises, "opacity", v.all ? 0 : 1); set(irises, "transform", S(1));
+      if (calm.matches) { play(darks, [{ opacity: 1 }, { opacity: 0 }], { duration: 280 }); return wait(300, rested); }
+      play(s.cams, [{ transform: T(a) }, { transform: T(f) }], { duration: 2600, easing: "cubic-bezier(.14,.62,.2,1)" });
+      play(darks, [{ opacity: 1 }, { opacity: 0 }], { duration: 1150, delay: 40, easing: "cubic-bezier(.32,0,.3,1)" });
+      if (!v.all) play(irises, [{ transform: S(.80) }, { transform: S(1) }], { duration: 1700, easing: "cubic-bezier(.2,.5,.2,1)" });
+      wait(v.all ? 1500 : 900, rested); };
+    // into the dark: the light closes from the edges and the camera sets off towards the next close-up
+    const dim = () => { const n = freeze(), from = shot, s = shot.s; ++turnNo; phase = "dim"; const t = calm.matches ? 160 : 130 + 470 * (1 - n.dark); let to = n.p;
+      if (!calm.matches && want && want.s === s && !view(want).all) { const v = view(want), dx = W / 2 - (n.p[0] + v.x * s.iw * n.p[2]), dy = H * mid - (n.p[1] + v.y * s.ih * n.p[2]), d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, W * .15) / d; to = [n.p[0] + dx * m, n.p[1] + dy * m, n.p[2]]; }
+      set(s.cams, "transform", T(to)); set(darks, "opacity", 1); set(irises, "transform", S(.86));
+      play(s.cams, [{ transform: T(n.p) }, { transform: T(to) }], { duration: t, easing: "cubic-bezier(.55,0,.85,.6)" });
+      play(darks, [{ opacity: n.dark }, { opacity: 1 }], { duration: t, easing: "cubic-bezier(.42,0,.68,1)" });
+      if (!calm.matches) play(irises, [{ transform: S(n.open) }, { transform: S(.86) }], { duration: t, easing: "cubic-bezier(.4,0,.8,.7)" });
+      wait(t + 40, () => rise(from)); };
+    // in the light: from the whole picture into the close-up (the dark closes round it), back out again, or over to a place close by
+    const travel = zoom => { const n = freeze(), s = shot.s, v = view(want), about = v.all ? view(shot) : v, t = zoom ? 2700 : 1900; ++turnNo; const a = about.all ? [.5, .5] : [about.x, about.y]; shot = want; phase = "travel";
+      set(s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "opacity", v.all ? 0 : 1); set(irises, "transform", S(1));
+      play(s.cams, way(n.p, v.f, a[0] * s.iw, a[1] * s.ih, zoom ? soft : ease), { duration: t, easing: "linear" });
+      play(darks, zoom ? [{ opacity: n.dark }, { opacity: 0 }] : [{ opacity: n.dark, easing: "ease-in-out" }, { opacity: .5, offset: .46, easing: "ease-in-out" }, { opacity: 0 }], { duration: zoom ? 500 : t });
+      play(irises, [{ opacity: n.iris, transform: S(zoom && !v.all ? 1.5 : n.open) }, { opacity: v.all ? 0 : 1, transform: S(zoom && v.all ? 1.5 : 1) }], { duration: zoom ? t * .86 : t, easing: "cubic-bezier(.45,0,.35,1)" });
+      wait(t * .82, rested); };
+    // two close-ups are neighbours when the second one is already partly in the frame of the first
+    const beside = (a, b) => { const v = view(a), q = view(b), z = q.f[2]; return Math.hypot((v.x - q.x) * a.s.iw * z, (v.y - q.y) * a.s.ih * z) < W * .78; };
+    const next = () => { if (same(want, shot)) return; if (!shot || phase === "dark") return rise(null); if (phase === "dim") return;                          // it looks again once it is dark
+      if (want && want.s === shot.s && !calm.matches) { const a = !!view(shot).all, b = !!view(want).all;
+        if (phase === "rise" && shot.k < 0) return;                                                                                             // the whole picture is seen first; rested() asks again
+        if (a !== b) { if (b || want.k === 0 || shot.k > want.k) return travel(true); } else if (phase !== "travel" && beside(shot, want)) return travel(false); }
+      dim(); };
+    return {
+      // places of the camera on this screen, and the scroll position from which each close-up is the one being read
+      fit(o, last) {
+        const line = tall.matches ? 1 : 2.0, clip = (v, a, b) => a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v));
+        scenes.forEach(s => { s.cams.forEach(c => { c.style.width = s.iw + "px"; c.style.height = s.ih + "px"; }); const z1 = W / s.iw, whole = [0, Math.max(0, H * gone - s.ih * z1), z1], z0 = W / Math.min(1, s.wide.w * (tall.matches ? 1 : 1.5)) / s.iw;
+          s.wide.f = [clip(W / 2 - s.wide.x * s.iw * z0, W - s.iw * z0, 0), H * .265 - s.ih * z0 / 2, z0];
+          s.shots.forEach((v, i) => { v.there = Math.min(last - 2 * (s.shots.length - i), v.m.getBoundingClientRect().top - o - H * (v.when || (i ? .70 : .80))); if (v.all) { v.f = whole; return; }
+            // the picture's own head and foot are melted into the dark, so the camera may go close to them
+            const z = W / Math.min(1, v.w * line) / s.iw; v.f = [clip(W / 2 - v.x * s.iw * z, W * .96 - s.iw * z, W * .04), clip(H * mid - v.y * s.ih * z, H * .46 - s.ih * z, H * .12), z]; }); });
+        if (w0 === W && h0 === H) return; w0 = W; h0 = H; stop();
+        // the dark round a close-up: drawn once, small and soft, and stretched over the screen; beyond its opening it is pure black
+        const cw = 220, ch = Math.round(cw * 1.8 * H / (2 * W)), px = new ImageData(cw, ch), up = mid, down = .315;
+        for (let j = 0, i = 3; j < ch; j++) for (let k = 0; k < cw; k++, i += 4) { const u = Math.abs((k + .5) / cw - .5) * 2 * 2, y = ((j + .5) / ch - .5) * 1.8, q = Math.abs(y) / (y < 0 ? up : down), d = (u ** 2.5 + q ** 2.5) ** .4, e = Math.min(1, Math.max(0, (d - .56) / .44)); px.data[i] = Math.round(255 * e * e * (3 - 2 * e)); }
+        irises.forEach((c, i) => { c.width = cw; c.height = ch; c.getContext("2d").putImageData(px, 0, 0); c.style.width = W * 2 + "px"; c.style.height = H * 1.8 + "px"; c.style.left = -W / 2 + "px"; c.style.top = H * (mid - .9) - (i ? 0 : Math.round(H * (gone - .01))) + "px"; });
+        if (shot) { const v = view(shot); set(shot.s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "opacity", v.all ? 0 : 1); set(irises, "transform", S(1)); phase = "rest"; } },
+      aim(s, y) { let k = -1; if (s) { if (s.near) k = 0; s.shots.forEach((v, i) => { if (y >= v.there - (want && want.s === s && want.k >= i ? 30 : 0)) k = Math.max(k, i); }); reader.classList.add("lit"); }
+        const q = s ? { s, k } : null; if (!same(q, want)) { want = q; next(); } },
+      reset() { ++turnNo; stop(); shot = want = null; phase = "dark"; put(null); set(darks, "opacity", 1); set(irises, "transform", S(1)); },
+      now: () => ({ pic: shot && shot.s.pic.file, k: shot && shot.k, phase }), table: () => scenes.map(s => [s.pic.file, Math.round(s.enter), s.shots.map(v => Math.round(v.there)), Math.round(s.leave)])
+    };
+  })();
 
   let was = ""; const size = () => [reader.clientWidth, reader.clientHeight, body.offsetHeight].join();
   // the words under the reader's eyes stay there when the text size, the theme, the font or turning the phone changes the layout
@@ -246,11 +350,11 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
   const settle = y => { scroll.scrollTop = y; const put = turn = seen = scroll.scrollTop, t = performance.now(); let n = 0; const stay = () => { if (!alive || held || n++ > 1 || performance.now() - t > 200) return; if (Math.abs(scroll.scrollTop - put) > 2) scroll.scrollTop = put; requestAnimationFrame(stay); }; requestAnimationFrame(stay); note(); };
 
   const view = {
-    shown: on,
+    shown: on, film: x => lens && (x ? lens.table() : lens.now()),
     // true = the scenes, false = the usual page, words only. Same words at the same height of the screen, whichever way
     dark(yes) { if (!alive || yes === on()) return; hush(() => { const y = scroll.scrollTop, both = [back, front]; clearTimeout(fade); away = false;
       if (yes) { plain = edges(); clearTimeout(tidy); scenes.forEach(s => s.layers.forEach(l => l.classList.remove("on", "under", "near"))); cur = old = null; W = 0;
-        reader.classList.add("scenes", "swap"); both.forEach(l => { l.classList.remove("out"); l.classList.add("live"); }); measure(); settle(swap(1, y)); was = size(); draw(); fade = setTimeout(() => reader.classList.remove("swap"), 900); }
+        if (film) lens.reset(); reader.classList.add("scenes", "swap"); both.forEach(l => { l.classList.remove("out"); l.classList.add("live"); }); measure(); settle(swap(1, y)); was = size(); draw(); fade = setTimeout(() => reader.classList.remove("swap"), 900); }
       else { const to = swap(0, y); clearTimeout(soon); reader.classList.remove("scenes", "lit", "away"); reader.classList.add("swap"); both.forEach(l => l.classList.add("out")); settle(to); was = size();
         fade = setTimeout(() => { both.forEach(l => l.classList.remove("live", "out")); reader.classList.remove("swap"); }, 360); } }); },
     // the place as a part of the usual page (0 .. 1): what is saved and what the progress line shows; go() is the way back. The story is over only at the end of the scenes
@@ -258,8 +362,8 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     // raw() = the same place as a part of the scenes: between two scenes a long way has the same place on the usual page, and a refresh should come back to the exact spot
     raw: () => +(scroll.scrollTop / wide.max).toFixed(5),
     go(part, raw) { const y = part * plain.max, own = raw * wide.max; settle(raw != null && Math.abs(cross(0, own) - y) < 90 ? own : cross(1, y)); draw(); },
-    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); removeEventListener("online", back2); [rest, soon, fade, tidy].forEach(clearTimeout); cancelAnimationFrame(frameAsk);
-      back.remove(); front.remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still"); ["--H", "--cut", "--gone", "--full", "--melt", "--k", "--rise"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
+    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); removeEventListener("online", back2); [rest, soon, fade, tidy].forEach(clearTimeout); cancelAnimationFrame(frameAsk); if (film) lens.reset();
+      back.remove(); front.remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still", "film"); ["--H", "--cut", "--gone", "--full", "--melt", "--k", "--rise"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
   };
   // closing the reader ends it and frees the pictures
   const mo = new MutationObserver(() => { if (!reader.classList.contains("on")) view.end(); }); mo.observe(reader, { attributes: true, attributeFilter: ["class"] });
