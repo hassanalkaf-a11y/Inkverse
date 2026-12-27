@@ -17,18 +17,30 @@ def until(d,code,t=20):
         except Exception as e:pass
         time.sleep(.15)
     return None
+def tap(d,css,done,say):
+    d.js("var e=document.querySelector(arguments[0]);if(e)e.scrollIntoView({block:'center'});return 1",css);time.sleep(.7)
+    for k in range(3):
+        try:d.click(css)
+        except Exception as e:say('tap',css,repr(e)[:120])
+        if until(d,done,3) is not None:return say('tap',css,'worked at try',k+1) if k else None
+    d.js("document.querySelector(arguments[0]).click();return 1",css);say('tap',css,'needed a click from the script',until(d,done,3))
+CARD="return document.getElementById('scrim').classList.contains('on')&&document.getElementById('modal').dataset.id==='%s'"
 def walk(d,base,say,shots=True):
     shot=d.shot if shots else (lambda n:None)
     d.goto(base);d.js(WATCH);say('library ready after',until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')"),'s');time.sleep(1.2);say('env',d.js("return [innerWidth,innerHeight,devicePixelRatio,navigator.userAgent.slice(-70),document.documentElement.className]"))
     d.js("try{localStorage.setItem('inkverse:welcomed','1');localStorage.setItem('umami.disabled','1')}catch(e){}var w=document.getElementById('welcome');if(w)w.classList.remove('on');return 1");shot('1-library')
-    d.click('.ban[data-id="%s"]'%K);time.sleep(1.2);shot('2-card');t=time.time();d.click('#modal [data-read]');say('story open after',until(d,"return !!document.querySelector('#reader.on #rText p')"),'s');time.sleep(1.8);s=d.js(STATE);say('reading',s);shot('3-reading')
-    d.click('#rMode [data-m=visual]');say('first picture after',until(d,"return !!document.querySelector('.im-front .im-pic.on img')"),'s');time.sleep(1.9);s=d.js(STATE);say('visual',s);shot('4-visual')
+    tap(d,'.ban[data-id="%s"]'%K,CARD%K,say);time.sleep(1.2);shot('2-card');tap(d,'#modal [data-read]',"return !!document.querySelector('#reader.on')",say);say('story open after',until(d,"return !!document.querySelector('#reader.on #rText p')"),'s');time.sleep(1.8);s=d.js(STATE);say('reading',s);shot('3-reading')
+    tap(d,'#rMode [data-m=visual]',"return SC.vis",say);say('first picture after',until(d,"return !!document.querySelector('.im-front .im-pic.on img')"),'s');time.sleep(1.9);s=d.js(STATE);say('visual',s);shot('4-visual')
     for i,(q,f) in enumerate((('ونظر إلى أول',.5),('معطفك غارق',.6),('لا وشوم عصابات',.6),('آثار مقاومة',.6),('وبدأت ترتسم',.62))):
         d.js(AT,q,f);time.sleep(2.6);shot('5-%d'%(i+1))
-    e1=d.js(EYE);d.js("pickMode('reading');return 1");time.sleep(.7);e2=d.js(EYE);shot('6-same-place-reading');d.js("pickMode('visual');return 1");time.sleep(1.2);e3=d.js(EYE);say('same words when switching',e1,e2,e3)
+    YM="var s=document.getElementById('rStage');return [Math.round(s.scrollTop*10)/10,s.scrollHeight-s.clientHeight]"
+    for q,f in (('وبدأت ترتسم',.62),('أي نظريات',.6),('هل أنت متوتر',.66)):
+        d.js(AT,q,f);time.sleep(1.4);e1=[d.js(EYE),d.js(YM)];d.js("pickMode('reading');return 1");time.sleep(.7);e2=[d.js(EYE),d.js(YM)]
+        if q[0]=='و':shot('6-same-place-reading')
+        d.js("pickMode('visual');return 1");e=[d.js(YM)];time.sleep(.15);e+=[d.js(YM)];time.sleep(1.1);e3=[d.js(EYE),d.js(YM)];say('same words when switching',e1,e2,e3,'at once',e)
     d.js(RUN,1.6);until(d,"return !!window.__run",60);say('scrolling, pictures',d.js("return window.__run"));time.sleep(1.5);shot('7-end');say('end',d.js(STATE))
     d.js("document.getElementById('rClose').click();return 1");time.sleep(1.2);s=d.js(STATE);say('arrow: story closed',not s['story'],'card',s['card']);shot('8-card-again')
-    d.click('#modal [data-read]');until(d,"return !!document.querySelector('#reader.on #rText p')");time.sleep(2.2);s=d.js(STATE);say('reopened: remembers Visualize',s['visual'],'y',s['y'],s['err'])
+    tap(d,'#modal [data-read]',"return !!document.querySelector('#reader.on')",say);until(d,"return !!document.querySelector('#reader.on #rText p')");time.sleep(2.2);s=d.js(STATE);say('reopened: remembers Visualize',s['visual'],'y',s['y'],s['err'])
     d.js("document.getElementById('rStage').scrollTop=2600;return 1");time.sleep(1.4);y=d.js(STATE)['y'];d.reload();d.js(WATCH);until(d,"return !!document.querySelector('#reader.on #rText p')&&!document.getElementById('splash')",25);time.sleep(1.5);s=d.js(STATE);say('after refresh: same story',s['story']==K,'place',y,s['y'],'visual',s['visual']);shot('9-refreshed')
     d.back();time.sleep(1.4);
     try:s=d.js(STATE);say('Back: story closed',not s['story'],'still on the site',d.js('return location.href'))

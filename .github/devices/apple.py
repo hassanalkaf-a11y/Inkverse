@@ -18,12 +18,12 @@ else:
 d=None
 for k in range(6):
     try:
-        d=Driver(4444,caps,which)
+        d=Driver(4444,caps,which);d.udid=u
         if d.s:break
     except Exception as e:say('no session yet',repr(e)[:260]);time.sleep(15);d=None
 if d and d.s:
     say('session',d.info['capabilities'].get('browserVersion'),d.info['capabilities'].get('safari:deviceName'))
-    if which=='mac':d.call('POST',d.s+'/window/rect',{'x':0,'y':30,'width':1440,'height':860})
+    if which=='mac':say(d.call('POST',d.s+'/window/rect',{'x':0,'y':0,'width':1440,'height':900}),sh('system_profiler SPDisplaysDataType | grep -i resolution'))
     for t in targets:
         d.tag=which+'-'+t;say('=====',which,t)
         try:walk(d,here if t=='new' else LIVE,say)

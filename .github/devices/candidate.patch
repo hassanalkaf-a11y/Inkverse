@@ -1,16 +1,19 @@
 diff --git a/index.html b/index.html
-index 1632ea8..cf47702 100644
+index 1632ea8..ac376b7 100644
 --- a/index.html
 +++ b/index.html
-@@ -7,7 +7,7 @@
+@@ -6,9 +6,9 @@
+ <script>(function(h){if(h==="hassanalkaf-a11y.github.io"||h==="plume-stories.github.io"){location.replace("https://plumestories.pages.dev"+location.pathname.replace(/^\/Inkverse/,"")+location.search+location.hash)}})(location.hostname)</script>
  
  <meta charset="UTF-8">
++<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><!-- before the scripts: an iPhone measures 980px until it has read this -->
  <script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__swok = 1; /* a page from after the update fix (Dec 27); thoughts.js rescues the ones without it */ window.__NS = true; /* Dec 25: the owner published every preview to everyone (was: owner email or ?ns=1) */ if(window.__NS) document.documentElement.classList.add("ns"); try{ window.__OWN=!!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com")||/[?&]ns=1/.test(location.search); if(window.__OWN) document.documentElement.classList.add("own"); }catch(e){} }catch(e){ window.__NS=false; } window.T=(en,ar)=>window.__NS?ar:en; /* owner preview: Arabic interface labels */ /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
 -<script>/* WebP copies of each cover for the library tiles: stories/w/<id>-<width>.webp (same pixels/quality as the JPEG, smaller). Add an entry whenever a story gets a new cover (CLAUDE.md "Adding a story"). */window.COVER_W={"al-laylah-dhatuha":[480,720,800],"daeni-ashrah":[480,506],"laqta-nadira":[480,720,900],"lujub-alablaq":[480,600],"maataf-mulattakh":[480,720,900],"qitat-jareeda":[480,720,900],"rahn-addayn":[480],"tawqeet-sayyi":[480,675]};</script>
+-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 +<script>/* WebP copies of each cover for the library tiles: stories/w/<id>-<width>.webp (same pixels/quality as the JPEG, smaller). Add an entry whenever a story gets a new cover (CLAUDE.md "Adding a story"). */window.COVER_W={"al-laylah-dhatuha":[480,720,800],"daeni-ashrah":[480,506],"laqta-nadira":[480,720,900],"lujub-alablaq":[480,600],"maataf-mulattakh":[480,720,900],"qitat-jareeda":[480,720,900],"rahn-addayn":[480],"tawqeet-sayyi":[480,675]};/* size of each full cover, so the story header keeps its place while the cover is still on its way (add it with a new story) */window.COVER_S={"daeni-ashrah":[506,900],"rahn-addayn":[480,720],"laqta-nadira":[900,858],"tawqeet-sayyi":[675,1200],"qitat-jareeda":[900,900],"maataf-mulattakh":[900,900],"al-laylah-dhatuha":[800,800]};</script>
- <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <title>Plũme | Short Stories</title>
  <script defer src="https://cloud.umami.is/script.js" data-website-id="c84b775f-79b1-4920-9d93-89564b696856"></script>
+ <meta name="description" content="Plũme — tales by hand. A quiet library of original short stories, written in Arabic.">
 @@ -199,7 +199,7 @@ textarea:focus{outline:none;border-color:var(--gold)}
  /* pictures inside a story: still; width/height attributes keep the final size from the start, so the text never jumps */
  .rtext h2{font-size:1.25em;color:var(--gold2);text-align:center;margin:2.2em 0 1.2em;font-weight:700}
@@ -107,7 +110,7 @@ index 1632ea8..cf47702 100644
    const stub=id=>{ if(!window.__user){ needLogin(); return; } load().then(()=>{ if(window.openThoughts!==stub) window.openThoughts(id); }).catch(()=>toast(T("Check your connection","تأكد من الاتصال"))); };
    window.openThoughts=stub; window.__loadThoughts=load;
    const idle=window.requestIdleCallback||(f=>setTimeout(f,2500)); window.addEventListener("load",()=>idle(()=>load().catch(()=>{}),{timeout:4000})); })();
-@@ -1521,8 +1524,38 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
+@@ -1521,8 +1524,41 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
      // back from an automatic update (owner): the same story at the same place
      const up=JSON.parse(sessionStorage.getItem("inkverse:upd")||"null"); sessionStorage.removeItem("inkverse:upd");
      if(up){ if(up.id && !sid && books().find(b=>b.id===up.id)) setTimeout(()=>{ up.reader?openReader(up.id,{resume:true}):openBook(up.id); },400); setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); }
@@ -115,10 +118,13 @@ index 1632ea8..cf47702 100644
 +    if(sid && books().find(b=>b.id===sid)){ window.__deep=true; setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400); }
 +    // the page was refreshed (or the visitor came back to it) while a story or its card was open: the same story at the same place
 +    const was=!sid && !up && history.state && history.state.pl && books().find(b=>b.id===history.state.id) ? history.state : null;
-+    if(was) setTimeout(()=>{ was.k==="read" ? openReader(was.id,{resume:true}) : openBook(was.id); },60);
++    // (under the splash, once the story font is here: in another font the same line stands somewhere else)
++    if(was){ await fontIn(1800); was.k==="read" ? openReader(was.id,{resume:true}) : openBook(was.id); }
    }catch(e){}
 +  setTimeout(()=>window.__trail&&window.__trail(),460);
 +})();
++// the story font (Amiri) has arrived, or ms have passed
++function fontIn(ms){ return Promise.race([new Promise(r=>{ const l=document.getElementById("fcss1"); (function chk(){ if(!l||(l.rel==="stylesheet"&&l.sheet)) return r(); setTimeout(chk,30); })(); }).then(()=>document.fonts.load("21px Amiri","قصة")).catch(()=>{}), new Promise(r=>setTimeout(r,ms))]); }
 +// ---- the browser's Back (Android's button, the swipe on iPhone) closes the open story, then its card, instead of leaving the site ----
 +// Each open layer is one entry of the history and knows what to open again, for a refresh or Forward. The address stays the same: visits are counted per address.
 +(()=>{ if(!history.pushState) return;
@@ -147,7 +153,7 @@ index 1632ea8..cf47702 100644
  })();
  // back to the library (no card, no reader open): the page title returns to the site title
  try{ const rd=document.getElementById("reader"), sc=document.getElementById("scrim"); if(rd) new MutationObserver(()=>{ if(window.__baseTitle&&!rd.classList.contains("on")&&!(sc&&sc.classList.contains("on"))) document.title=window.__baseTitle; }).observe(rd,{attributes:true,attributeFilter:["class"]}); }catch(e){}
-@@ -1538,13 +1571,13 @@ if("serviceWorker" in navigator){
+@@ -1538,13 +1574,13 @@ if("serviceWorker" in navigator){
    const update=()=>{ if(mine()?typing():busy()){ pendingReload=true; return; }
      if(mine()) try{ save(); const rd=on("reader"); sessionStorage.setItem("inkverse:upd",JSON.stringify({reader:rd,id:rd?R.id:on("scrim")?document.getElementById("modal").dataset.id:""})); }catch(e){}
      doReload(); };
@@ -165,7 +171,7 @@ index 1632ea8..cf47702 100644
    setInterval(()=>{ if(pendingReload) update(); },1500);
    setInterval(()=>{ if(mine() && document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); },45000);
    window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
-@@ -1812,7 +1845,7 @@ if(window.__NS){ try{
+@@ -1812,7 +1848,7 @@ if(window.__NS){ try{
    const w=document.getElementById("welcome"), K="inkverse:welcomed";
    const done=()=>{ w.classList.remove("on"); try{ localStorage.setItem(K,"1"); }catch(e){} };
    window.showWelcome=()=>{ let seen=false; try{ seen=!!localStorage.getItem(K)||!!localStorage.getItem("inkverse:session")||!!localStorage.getItem("inkverse:hadAcct"); }catch(e){}
@@ -175,7 +181,7 @@ index 1632ea8..cf47702 100644
    document.getElementById("wAcct").onclick=()=>{ done(); setTimeout(()=>{ if(window.openAcct) window.openAcct(); },250); };
  })();
 diff --git a/scenes.js b/scenes.js
-index fbf129c..c6bc1f2 100644
+index fbf129c..2251bf7 100644
 --- a/scenes.js
 +++ b/scenes.js
 @@ -1,11 +1,11 @@
@@ -215,6 +221,15 @@ index fbf129c..c6bc1f2 100644
  .im-pic.on{opacity:1;visibility:visible;z-index:2;transition:opacity 1.3s cubic-bezier(.4,0,.2,1),visibility 0s}
  .im-pic.cut.on{transition-duration:.9s,0s}
  .im-pic.under{z-index:1;transition:opacity 0s 1.3s,visibility 0s 1.3s}      /* the old picture stays until the new one has covered it */
+@@ -54,7 +57,7 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
+ .im-pic.on .im-edge,.im-pic.under .im-edge{will-change:transform,opacity}
+ .reader.scenes .im-scene.wide{padding-bottom:calc(var(--H,100svh)*.62)}      /* a quiet moment with the whole picture before the next scene */
+ 
+-.reader.scenes .rstage{position:absolute;inset:0;z-index:1;padding:0;overflow-x:hidden;overscroll-behavior:contain;outline:0}
++.reader.scenes .rstage{position:absolute;inset:0;z-index:1;padding:0;overflow-x:hidden;overflow-anchor:none;overscroll-behavior:contain;outline:0}   /* the place is kept here (settle, hold), not by the browser as well */
+ .reader.scenes.txt .rtext{max-width:668px;padding:0 36px 204px}   /* the usual page's column exactly: 14 + 22 at each side, 596 at most, and 190 + 14 under the last line */
+ .reader.scenes .sthead{margin:0;padding:calc(var(--H,100svh)*.60) 0 calc(var(--H,100svh)*.14);border:0}
+ .reader.scenes .stcover,.reader.scenes .stmeta{display:none}
 @@ -84,17 +87,13 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
  .reader.scenes.away .rmode{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
  html.ns .reader.leave .im-back,html.ns .reader.leave .im-front{animation:rbFadeOut .2s var(--ease-exit) both}

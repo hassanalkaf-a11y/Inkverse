@@ -2,7 +2,7 @@
 # a phone with Android and its own Chrome
 export PYTHONPATH=.github/devices PYTHONDONTWRITEBYTECODE=1; mkdir -p out; pip install -q pillow websocket-client --break-system-packages 2>&1 | tail -1
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1; ls -l /dev/kvm
-SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | tail -1); export PATH=$(dirname $SM):$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | tail -1); export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME; export PATH=$(dirname $SM):$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
 yes 2>/dev/null | timeout 60 sdkmanager --licenses >/dev/null 2>&1
 timeout 90 sdkmanager --list 2>/dev/null | grep -oE "system-images;android-3[4-9][^ ]*;google_apis;x86_64" | sort -u | tr '\n' ' '
 IMG="system-images;android-35;google_apis;x86_64"; date +%T; timeout 600 sdkmanager --install emulator platform-tools "$IMG" 2>&1 | tail -1; date +%T
