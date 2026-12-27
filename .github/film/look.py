@@ -2,7 +2,7 @@
 import sys,time,json,subprocess
 from playwright.sync_api import sync_playwright
 from tools import *
-if len(sys.argv)<2:print(K,sh('git apply --whitespace=nowarn .github/film/candidate.patch && git status --short | head'));subprocess.Popen(['python3','-m','http.server','8791'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1);BASE='http://localhost:8791/'
+if len(sys.argv)<2:print(sh('git apply --whitespace=nowarn .github/film/candidate.patch && git status --short | head'));subprocess.Popen(['python3','-m','http.server','8791'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1);BASE='http://localhost:8791/'
 else:published();BASE=LIVE
 import os
 K=os.environ.get('STORY','daeni-ashrah')
@@ -16,7 +16,7 @@ with sync_playwright() as p:
         T=pg.evaluate("SC.on.film(1)");say('table',T);n=1;bad=0;go=lambda y:pg.evaluate("y=>document.getElementById('rStage').scrollTop=y",y)
         for pic,a,t,l,first in T:
             for y in ([a+4] if first<0 and a>0 else [])+[v+8 for v in t]:
-                go(y);pg.wait_for_timeout(2900);r=pg.evaluate(EXP);bad+=r['want']!=r['is'] or r['phase']!='rest';say(r);shot(f'{K[:2]}-{n:02d}-{pic}');n+=1
+                go(y);pg.wait_for_timeout(2900);r=pg.evaluate(EXP);bad+=r['want']!=r['is'] or r['phase']!='rest';say(r);n%3 or shot(f'{K[:2]}-{n:02d}-{pic}');n+=1
         for name,a,z in(('dark',T[0][2][0]+8,T[0][2][1]+8),('zoom',T[-1][2][-2]+8,T[-1][2][-1]+8)):
             go(a);pg.wait_for_timeout(5000);go(z);t0=time.time()
             for k in range(6):shot(f'{K[:2]}-{name}-{k}');say(name,round(time.time()-t0,2),pg.evaluate(EXP));pg.wait_for_timeout(120)

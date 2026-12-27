@@ -325,7 +325,7 @@ index 0000000..bf95a88
 + ]}
 +}
 diff --git a/stories/scenes/maataf-mulattakh/shots.json b/stories/scenes/maataf-mulattakh/shots.json
-index fc68665..f0fcc32 100644
+index fc68665..095d7b6 100644
 --- a/stories/scenes/maataf-mulattakh/shots.json
 +++ b/stories/scenes/maataf-mulattakh/shots.json
 @@ -1,5 +1,5 @@
@@ -357,7 +357,7 @@ index fc68665..f0fcc32 100644
   "envelope": {"open": false, "shots": [
    {"at": "مدّ المحقق يده", "x": 0.715, "y": 0.34, "w": 0.3},
 -  {"at": "وأخرج ظرفًا سميكًا", "x": 0.375, "y": 0.71, "w": 0.275, "when": 0.62},
-+  {"at": "وأخرج ظرفًا سميكًا", "x": 0.39, "y": 0.8, "w": 0.235, "when": 0.62},
++  {"at": "وأخرج ظرفًا سميكًا", "x": 0.385, "y": 0.72, "w": 0.21, "when": 0.62},
    {"at": "وبدأت ترتسم على وجهه", "x": 0.31, "y": 0.4, "w": 0.28, "when": 0.64},
    {"at": "سررتُ بالعمل معك", "all": true, "when": 0.62, "pause": 0.28}
   ]}
