@@ -508,6 +508,7 @@ html.ns .reader.leave .rstage,html.ns .reader.leave .rbar,html.ns .reader.leave 
 .rbfly{position:fixed;z-index:45;pointer-events:none;border-radius:24px;background-size:cover;background-position:center;will-change:transform,opacity;transform-origin:50% 50%;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 /* slow network: quiet placeholder lines under the story header */
 .stskel{padding:6px 0}
+.reader.scwait .sthead{visibility:hidden}   /* a story with scenes: no cover header before the first picture */
 .stskel i{display:block;height:12px;border-radius:6px;margin:0 0 18px auto;background:linear-gradient(90deg,rgba(155,107,214,.10),rgba(225,215,255,.14),rgba(155,107,214,.10));animation:rbBreathe 1.4s ease-in-out infinite alternate}
 @keyframes rbBreathe{from{opacity:.45}to{opacity:.9}}
 /* Group D (owner preview): microinteractions. Transform/opacity only, nothing delays the action itself. */
@@ -1063,6 +1064,7 @@ function openBook(id){
   window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${b.title} — Plũme (Plume Stories)`; }catch(e){}
   const s = st(id), m = $("modal");
   const canResume = s.page>1 && s.fileId===b.fileId;
+  if(sceneOK(b)) sceneLoad(b);   // picture scenes: ready before «اقرأ القصة» is tapped
   m.innerHTML = `<button class="iconbtn close" data-close aria-label="إغلاق">${I.close}</button>
    <div class="mhead">${coverHTML(b)}
     <div class="mbody"><h3 dir="auto">${esc(b.title)}</h3>${b.author?`<div class="by" dir="auto">${esc(b.author)}</div>`:""}
@@ -1120,9 +1122,24 @@ function placePics(el, b){
   if(!b.pics || !(window.__OWN||isOwner()) || !onIPhone()) return;
   const ps=[...el.querySelectorAll("p")];
   b.pics.forEach(x=>{ const p=ps.find(p=>p.textContent.includes(x.after)); if(!p) return;   // a sentence that is no longer in the story: no picture
-    const im=new Image(x.w,x.h); im.className="stpic"; im.alt=x.alt||""; im.decoding="async"; im.sizes="(min-width:700px) 640px, 100vw";
+    const im=new Image(x.w,x.h); im.className="stpic"; im.alt=x.alt||""; im.decoding="async"; im.loading="lazy"; im.sizes="(min-width:700px) 640px, 100vw";
     im.srcset=[960,x.w].map(w=>`${x.file}-${w}.webp ${w}w`).join(", "); im.src=`${x.file}-${x.w}.webp`; p.after(im); });
 }
+// ---- picture scenes ("scenes": <version> in books.json): the picture is the page and the story moves through it (scenes.js) ----
+// Owner's preview: his account on iPhone only. Drop the iPhone test for his other devices, the owner test to publish. Nobody else loads anything or sees any change.
+const sceneOK=b=>!!b.scenes && (window.__OWN||isOwner()) && onIPhone();
+const SC={on:null,light:false,got:{},js:null};   // on = the running scenes, light = the plain light page was asked for in this story
+function sceneLoad(b){   // script + scenes.json, once; null when anything is missing (then the story opens in the usual reader)
+  if(!sceneOK(b)) return Promise.resolve(null);
+  if(SC.got[b.id]) return SC.got[b.id];
+  const v="?v="+b.scenes, at=f=>`stories/scenes/${b.id}/${f}${v}`;
+  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=1"; x.onload=ok; x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
+  return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js])
+    .then(([conf])=>{ const k={conf,at}; plumeScenes.warm(k); return k; }).catch(()=>{ delete SC.got[b.id]; return null; });
+}
+function sceneStart(k,body){ sceneEnd(); SC.light=false;   // a story with scenes always opens in its scenes; the light button shows the usual light page
+  SC.on=plumeScenes.start({reader:$("reader"),scroll:$("rStage"),body,conf:k.conf,at:k.at,ended:()=>{ SC.on=null; applyRead(); }}); $("rProg").style.width=(st(R.id).progress||0)+"%"; applyRead(); }
+function sceneEnd(){ $("reader").classList.remove("scwait"); if(SC.on) SC.on.end(); }
 function renderStoryBody(el, text){
   String(text).replace(/\r\n?/g,"\n").split(/\n\s*\n/).forEach(block=>{
     const s = block.trim(); if(!s) return;
@@ -1139,7 +1156,7 @@ function renderStoryBody(el, text){
 // ---- story reader (text stories, vertical scroll) ----
 const R = {id:null,type:null};
 async function openReader(id,opt){
-  opt=opt||{}; R.viaB=false;
+  opt=opt||{}; R.viaB=false; sceneEnd();
   if(document.documentElement.classList.contains("ns")){ const s0=st(id); s0.lr=Date.now();
     if(!opt.resume){ if((s0.progress||0)>0||(s0.scroll||0)>0){ if(s0.shelf==="done") s0.reread=true; s0.scroll=0; s0.progress=0; } } }
   // Group B runs on phones only (on wide screens the card's glass under the fading reader measured too costly)
@@ -1169,11 +1186,11 @@ $("rClose").innerHTML=document.documentElement.classList.contains("ns")
 if(document.documentElement.classList.contains("ns")) $("rClose").setAttribute("aria-label","رجوع");
 
 const fsN = () => Math.min(20,Math.max(7, +store.get("rFsN",12)||12));
-function applyRead(){ const r=$("reader"); r.classList.toggle("light", store.get("rLight",false)); r.classList.toggle("dockoff", store.get("rDockOff",false));
+function applyRead(){ const r=$("reader"), lt=SC.on?SC.light:!r.classList.contains("scwait") && store.get("rLight",false); r.classList.toggle("light", lt); if(SC.on) SC.on.dark(!lt); r.classList.toggle("dockoff", store.get("rDockOff",false));
   const n=fsN(), t=$("rText"); if(t) t.style.fontSize=(n*1.75)+"px";
   $("rFrange").value=n; $("rFval").textContent=n; $("rFrange").style.setProperty("--p",((n-7)/13*100)+"%"); }
 const setFs = n => { store.set("rFsN", Math.min(20,Math.max(7,n))); applyRead(); };
-$("rTheme").onclick=()=>{ store.set("rLight",!store.get("rLight",false)); applyRead(); };
+$("rTheme").onclick=()=>{ if(SC.on) SC.light=!SC.light; else store.set("rLight",!store.get("rLight",false)); applyRead(); };
 $("rFont").onclick=e=>{ e.stopPropagation(); const on=!$("rFpop").classList.contains("on"); $("rFpop").classList.toggle("on",on); $("rFont").classList.toggle("on",on); };
 $("rFrange").oninput=e=>setFs(+e.target.value);
 $("rFdec").onclick=()=>setFs(fsN()-1); $("rFinc").onclick=()=>setFs(fsN()+1);
@@ -1219,12 +1236,15 @@ async function openReaderB(id){
   stage.style.display="flex"; stage.innerHTML=`<article class="rtext" id="rText"></article>`;
   const art=$("rText"); renderStory(art,b,"",{headOnly:true});
   const body=document.createElement("div"); body.className="stbody"; art.appendChild(body);
+  const sc=sceneOK(b) ? Promise.race([sceneLoad(b),new Promise(r=>setTimeout(r,4000,null))]) : null; let scn=null;   // picture scenes (scenes.js); the text never waits longer than this for them
+  if(sc) rd.classList.add("scwait");
   applyRead();
-  const load=loadBook(b).then(r=>{ if(!r) throw new Error("هذه القصة غير متاحة بعد."); return r; });
+  const load=loadBook(b).then(r=>{ if(!r) throw new Error("هذه القصة غير متاحة بعد."); return sc ? sc.then(k=>{ scn=k; return r; }) : r; });
+  if(sc) load.catch(()=>{ if(tok===RB.tok){ rd.classList.remove("scwait"); applyRead(); } });
   let rec=null, err=null;
   await Promise.race([load.then(r=>{rec=r},e=>{err=e}), new Promise(r=>setTimeout(r,250))]);
   if(tok!==RB.tok) return;
-  const fill=(r)=>{ renderStory(body,b,r.text,{bodyOnly:true}); };
+  const fill=(r)=>{ renderStory(body,b,r.text,{bodyOnly:true}); if(!sc) return; rd.classList.remove("scwait"); if(scn) sceneStart(scn,body); else applyRead(); };
   const restore=()=>{ const el=stage; el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); };
   if(rec){ fill(rec); restore(); }
   else if(!err){ body.innerHTML='<div class="stskel"><i></i><i></i><i></i><i style="width:62%"></i></div>'; rd.classList.add("rbwait"); }
