@@ -24,6 +24,8 @@ def tap(d,css,done,say):
         except Exception as e:say('tap',css,repr(e)[:120])
         if until(d,done,3) is not None:return say('tap',css,'worked at try',k+1) if k else None
     d.js("document.querySelector(arguments[0]).click();return 1",css);say('tap',css,'needed a click from the script',until(d,done,3))
+# the film: which close-up is on, how much of the screen the picture's part takes, the oval's place, and whether the story starts below it
+FILM="""if(!SC.on||!SC.on.film)return 'no film';var f=SC.on.film(),r=document.getElementById('reader'),h=r.clientHeight,b=document.querySelector('.im-front').getBoundingClientRect(),d=document.querySelector('.im-dark');return {film:r.classList.contains('film'),shot:f&&[f.pic,f.k,f.phase],picture:Math.round(1000*b.height/h)/10+'%',light:d?1-getComputedStyle(d).opacity:null}"""
 CARD="return document.getElementById('scrim').classList.contains('on')&&document.getElementById('modal').dataset.id==='%s'"
 # runs before the page's own scripts: counts the loads of a first visit and notes when a worker takes over or the page leaves
 LOADS="""try{var q=JSON.parse(sessionStorage.__loads||'[]'),t0=Date.now(),me={at:new Date().toISOString().slice(14,23),kind:(performance.getEntriesByType('navigation')[0]||{}).type,ref:document.referrer,ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),notes:[]};q.push(me);var put=function(n){me.notes.push(Date.now()-t0+' '+n);sessionStorage.__loads=JSON.stringify(q)};put('start');if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){put('worker took over')});addEventListener('pagehide',function(){put('left')});addEventListener('load',function(){put('loaded')})}catch(e){}"""
@@ -32,9 +34,9 @@ def walk(d,base,say,shots=True):
     d.goto(base);d.js(WATCH);say('library ready after',until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')"),'s');time.sleep(1.2);say('env',d.js("return [innerWidth,innerHeight,devicePixelRatio,navigator.userAgent.slice(-70),document.documentElement.className]"))
     d.js("try{localStorage.setItem('inkverse:welcomed','1');localStorage.setItem('umami.disabled','1')}catch(e){}var w=document.getElementById('welcome');if(w)w.classList.remove('on');return 1");shot('1-library')
     tap(d,'.ban[data-id="%s"]'%K,CARD%K,say);time.sleep(1.2);shot('2-card');tap(d,'#modal [data-read]',"return !!document.querySelector('#reader.on')",say);say('story open after',until(d,"return !!document.querySelector('#reader.on #rText p')"),'s');time.sleep(1.8);s=d.js(STATE);say('reading',s);shot('3-reading')
-    tap(d,'#rMode [data-m=visual]',"return SC.vis",say);say('first picture after',until(d,"return !!document.querySelector('.im-front .im-pic.on img')"),'s');time.sleep(1.9);s=d.js(STATE);say('visual',s);shot('4-visual')
+    tap(d,'#rMode [data-m=visual]',"return SC.vis",say);say('first picture after',until(d,"return !!document.querySelector('.im-front .im-pic.on img')"),'s');time.sleep(1.9);s=d.js(STATE);say('visual',s);say('film',d.js(FILM));shot('4-visual')
     for i,(q,f) in enumerate((('ونظر إلى أول',.5),('معطفك غارق',.6),('لا وشوم عصابات',.6),('آثار مقاومة',.6),('وبدأت ترتسم',.62))):
-        d.js(AT,q,f);until(d,"return window.__at===1",15);time.sleep(2.2);shot('5-%d'%(i+1))
+        d.js(AT,q,f);until(d,"return window.__at===1",15);time.sleep(3.6);say('at «%s»'%q,d.js(FILM));shot('5-%d'%(i+1))
     YM="var s=document.getElementById('rStage');return [Math.round(s.scrollTop*10)/10,s.scrollHeight-s.clientHeight]"
     for q,f in (('وبدأت ترتسم',.62),('أي نظريات',.6),('هل أنت متوتر',.66)):
         d.js(AT,q,f);until(d,"return window.__at===1",15);time.sleep(1.4);e1=[d.js(EYE),d.js(YM)];d.js("pickMode('reading');return 1");time.sleep(.7);e2=[d.js(EYE),d.js(YM)]
@@ -42,10 +44,10 @@ def walk(d,base,say,shots=True):
         d.js("pickMode('visual');return 1");e=[d.js(YM)];time.sleep(.15);e+=[d.js(YM)];time.sleep(1.1);e3=[d.js(EYE),d.js(YM)];say('same words when switching',e1,e2,e3,'at once',e)
     d.js(RUN,1.6);until(d,"return !!window.__run",60);say('scrolling, pictures',d.js("return window.__run"));time.sleep(1.5);shot('7-end');say('end',d.js(STATE))
     d.js("document.getElementById('rClose').click();return 1");time.sleep(1.2);s=d.js(STATE);say('arrow: story closed',not s['story'],'card',s['card']);shot('8-card-again')
-    tap(d,'#modal [data-read]',"return !!document.querySelector('#reader.on')",say);until(d,"return !!document.querySelector('#reader.on #rText p')");time.sleep(2.2);s=d.js(STATE);say('reopened: remembers Visualize',s['visual'],'y',s['y'],s['err'])
-    d.js("document.getElementById('rStage').scrollTop=2600;return 1");time.sleep(1.4);y=d.js(STATE)['y'];d.reload();d.js(WATCH);until(d,"return !!document.querySelector('#reader.on #rText p')&&!document.getElementById('splash')",25);time.sleep(1.5);s=d.js(STATE);say('after refresh: same story',s['story']==K,'place',y,s['y'],'visual',s['visual']);shot('9-refreshed')
+    tap(d,'#modal [data-read]',"return !!document.querySelector('#reader.on')",say);until(d,"return !!document.querySelector('#reader.on #rText p')");time.sleep(2.2);s=d.js(STATE);say('reopened: on Reading, at the first line',not s['visual'] and s['y']<3,'y',s['y'],s['err'])
+    d.js("pickMode('visual');return 1");until(d,"return !!document.querySelector('.im-front .im-pic.on img')");time.sleep(1.2);d.js("var s=document.getElementById('rStage');s.scrollTop=(s.scrollHeight-s.clientHeight)*.6;return 1");time.sleep(1.4);y=d.js(STATE)['y'];d.reload();d.js(WATCH);until(d,"return !!document.querySelector('#reader.on #rText p')&&!document.getElementById('splash')",25);time.sleep(1.5);s=d.js(STATE);say('after refresh: same story',s['story']==K,'place',y,s['y'],'visual',s['visual']);shot('9-refreshed')
     d.back();time.sleep(1.4);
     try:s=d.js(STATE);say('Back: story closed',not s['story'],'still on the site',d.js('return location.href'))
     except Exception as e:say('Back left the page',repr(e)[:120])
-    d.goto(base+'?story='+N);d.js(WATCH);until(d,"return !!document.querySelector('#reader.on #rText p')&&!document.getElementById('splash')",25);time.sleep(2.4);s=d.js(STATE);say('link to the other story',s);shot('10-link')
+    d.goto(base+'?story='+N);d.js(WATCH);until(d,"return !!document.querySelector('#reader.on #rText p')&&!document.getElementById('splash')",25);time.sleep(2.4);s=d.js(STATE);say('link to the other story: on Reading',not s['visual'],s);d.js("pickMode('visual');return 1");until(d,"return !!document.querySelector('.im-front .im-pic.on img')");time.sleep(5);say('film',d.js(FILM));shot('10-link')
     d.js("pickMode('reading');return 1");time.sleep(.8);d.js(RUN,1.6);until(d,"return !!window.__run",60);say('scrolling, words only',d.js("return window.__run"));say('errors',d.js("return window.__err"))
