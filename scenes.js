@@ -323,13 +323,13 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
         if (a !== b) { if (b || want.k === 0 || shot.k > want.k) return travel(true); } else if (phase !== "travel" && beside(shot, want)) return travel(false); }
       dim(); };
     return {
-      // the part above the text: 30 % of the screen, the story has the other 70 (his numbers, Dec 27, 22:58); a little more on large screens and on a phone on its side
-      stage() { return Math.round(H * (H < 520 ? .42 : Math.min(W, H) >= 700 ? .36 : .30)); },
+      // the part above the text: 30 % of the screen, the story has the other 70 (his numbers, Dec 27, 22:58). A low screen (a small laptop, a phone on its side) gives it up to 240 px
+      stage() { return Math.round(W < 700 ? H * (H < 520 ? .42 : .30) : Math.max(H * .30, Math.min(240, H * .40))); },
       // places of the camera on this screen, and the scroll position from which each close-up is the one being read
       fit(o, last) {
         const clip = (v, a, b) => Math.min(b, Math.max(a, v)); hs = lens.stage();
-        // the oval lies, like the pictures: never as wide as the screen. On a phone it starts where the switch ends, so nothing stands on the picture
-        const top = H < 520 ? 4 : W < 700 ? 42 : 18, foot = hs - 2; ry = (foot - top) / 2; cy = (foot + top) / 2; rx = Math.min(W * .44, ry * 1.62); wp = rx * 2;
+        // the oval lies, like the pictures: never as wide as the screen, nor wider than the story's lines. On a phone it starts where the switch ends, so nothing stands on the picture
+        const top = H < 520 ? 4 : W < 700 ? 42 : 18, foot = hs - 2; ry = (foot - top) / 2; cy = (foot + top) / 2; rx = Math.min(W * .44, 300, ry * (W < 700 ? 1.62 : 1.8)); wp = rx * 2;
         const asp = rx / ry, air = asp / .81 * .76;
         scenes.forEach(s => { s.cams.forEach(c => { c.style.width = s.iw + "px"; c.style.height = s.ih + "px"; });
           const pose = v => { const z = wp / Math.min(1, asp * s.ih / s.iw, v.w * air) / s.iw; return [clip(W / 2 - v.x * s.iw * z, W / 2 + rx - s.iw * z, W / 2 - rx), clip(cy - (v.y == null ? .5 : v.y) * s.ih * z, cy + ry - s.ih * z, cy - ry), z]; };
