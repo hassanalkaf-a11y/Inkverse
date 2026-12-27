@@ -3,8 +3,10 @@ from playwright.sync_api import sync_playwright
 from tools import *
 from scenario import walk,AT,until
 os.makedirs('out',exist_ok=True)
-if os.path.exists('.github/engines/candidate.patch'):print(sh('git apply --whitespace=nowarn .github/engines/candidate.patch && git status --short | head'))
-subprocess.Popen(['python3','-m','http.server','8791'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+new=os.path.exists('.github/engines/candidate.patch')
+if new:print(sh('git apply --whitespace=nowarn .github/engines/candidate.patch && git status --short | head'));subprocess.Popen(['python3','-m','http.server','8791'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+else:published()
+BASE='http://localhost:8791/' if new else LIVE
 class D:
     def __init__(s,pg,tag):s.p=pg;s.tag=tag
     def js(s,c,*a):return s.p.evaluate("([c,a])=>(new Function(c)).apply(null,a)",[c,list(a)])
@@ -15,10 +17,10 @@ class D:
     def shot(s,n):f=f'out/{s.tag}-{n}.png';s.p.screenshot(path=f);out(f'{s.tag}-{n}',f,1000 if s.p.viewport_size['width']>1000 else 420)
 with sync_playwright() as p:
     b=p.webkit.launch();say('WebKit',b.version)
-    for tag,dev,extra in (('ipad-up','iPad Pro 11',{}),('ipad-side','iPad Pro 11 landscape',{}),('desk',None,{'viewport':{'width':1440,'height':860}})):
+    for tag,dev,extra in (('iphone','iPhone 15',{}),('ipad-up','iPad Pro 11',{}),('ipad-side','iPad Pro 11 landscape',{}),('desk',None,{'viewport':{'width':1440,'height':860}})):
         o=dict(p.devices[dev]) if dev else {};o.pop('default_browser_type',None);o.update(extra);c=b.new_context(**o,locale='ar');c.route('**/cloud.umami.is/**',lambda r:r.abort());pg=c.new_page();say('=====',tag,o.get('viewport'))
         d=D(pg,'wk-'+tag)
-        try:walk(d,'http://localhost:8791/',say,shots=True)
+        try:walk(d,BASE,say,shots=tag in('iphone','desk'))
         except Exception as e:say('stopped at',repr(e)[:300])
         c.close()
     b.close()

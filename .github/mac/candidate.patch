@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 1632ea8..ac376b7 100644
+index 1632ea8..c1ac8c9 100644
 --- a/index.html
 +++ b/index.html
 @@ -6,9 +6,9 @@
@@ -110,11 +110,13 @@ index 1632ea8..ac376b7 100644
    const stub=id=>{ if(!window.__user){ needLogin(); return; } load().then(()=>{ if(window.openThoughts!==stub) window.openThoughts(id); }).catch(()=>toast(T("Check your connection","تأكد من الاتصال"))); };
    window.openThoughts=stub; window.__loadThoughts=load;
    const idle=window.requestIdleCallback||(f=>setTimeout(f,2500)); window.addEventListener("load",()=>idle(()=>load().catch(()=>{}),{timeout:4000})); })();
-@@ -1521,8 +1524,41 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
+@@ -1520,9 +1523,42 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
+     if(sid && books().find(b=>b.id===sid)){ const bk=books().find(b=>b.id===sid); window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${bk.title} — Plũme (Plume Stories)`; }catch(e){} }
      // back from an automatic update (owner): the same story at the same place
      const up=JSON.parse(sessionStorage.getItem("inkverse:upd")||"null"); sessionStorage.removeItem("inkverse:upd");
-     if(up){ if(up.id && !sid && books().find(b=>b.id===up.id)) setTimeout(()=>{ up.reader?openReader(up.id,{resume:true}):openBook(up.id); },400); setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); }
+-    if(up){ if(up.id && !sid && books().find(b=>b.id===up.id)) setTimeout(()=>{ up.reader?openReader(up.id,{resume:true}):openBook(up.id); },400); setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); }
 -    if(sid && books().find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
++    if(up){ setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); if(up.id && !sid && books().find(b=>b.id===up.id)){ await fontIn(1800); up.reader?openReader(up.id,{resume:true}):openBook(up.id); } }
 +    if(sid && books().find(b=>b.id===sid)){ window.__deep=true; setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400); }
 +    // the page was refreshed (or the visitor came back to it) while a story or its card was open: the same story at the same place
 +    const was=!sid && !up && history.state && history.state.pl && books().find(b=>b.id===history.state.id) ? history.state : null;

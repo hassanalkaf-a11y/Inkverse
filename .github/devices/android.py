@@ -11,7 +11,8 @@ def attach(tag):
             if L:return CDP(L[0]['webSocketDebuggerUrl'],tag,snap)
         except Exception as e:time.sleep(1.5)
     say('Chrome does not answer')
-for t in sys.argv[1].split(','):
+for t in targets(sys.argv[1] if len(sys.argv)>1 else 'auto'):
+    if t=='live':published()
     base=here if t=='new' else LIVE;say('=====','android',t)
     # a brand-new visitor whose Google app opens the site in Chrome: nothing saved, the referrer says Google
     sh('adb shell am force-stop com.android.chrome');sh('adb shell pm clear com.android.chrome');sh('adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS');sh('adb shell am set-debug-app --persistent com.android.chrome');sh(f'adb shell "am start -a android.intent.action.VIEW -d \'{base}\' --es android.intent.extra.REFERRER_NAME \'https://www.google.com/\' com.android.chrome"')

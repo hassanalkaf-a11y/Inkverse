@@ -1,18 +1,18 @@
 # Opens the site on real browsers (Safari on iPhone and iPad simulators and on a Mac, Chrome on an Android phone) and walks through the reader.
-# It only looks: nothing here changes the site. Runs when these files change, or by hand (new = the files of the repo, live = the public site).
+# It only looks: nothing here changes the site. Runs when these files change, or by hand (auto = the version in candidate.patch, or else the public site).
 name: devices
 on:
   push:
     paths: [".github/workflows/devices.yml", ".github/devices/**"]
   workflow_dispatch:
-    inputs: { target: { description: "new, live or new,live", default: "live" } }
+    inputs: { target: { description: "auto, new or live", default: "auto" } }
 permissions:
   contents: read
 concurrency:
   group: devices
   cancel-in-progress: true
 env:
-  TARGET: ${{ inputs.target || 'new' }}
+  TARGET: ${{ inputs.target || 'auto' }}
 jobs:
   apple:
     strategy: { fail-fast: false, matrix: { which: [mac, iphone, ipad] } }

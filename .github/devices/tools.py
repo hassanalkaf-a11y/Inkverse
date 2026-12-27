@@ -61,3 +61,17 @@ def serve():                                           # the version under test,
     if os.path.exists('.github/devices/candidate.patch'):print(sh('git apply --whitespace=nowarn .github/devices/candidate.patch && git status --short | head -20'))
     subprocess.Popen(['python3','-m','http.server','8791'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1);return 'http://localhost:8791/'
 LIVE='https://plumestories.pages.dev/'
+# auto = the version waiting in candidate.patch, or else the public site once it serves the release of this repo
+def targets(t):return (['new'] if os.path.exists('.github/devices/candidate.patch') else ['live']) if t in('','auto') else t.split(',')
+def published(minutes=8):
+    import re
+    want=re.search(r'inkverse-v\d+',open('sw.js').read()).group(0);t=time.time();got='?'
+    while time.time()-t<minutes*60:
+        try:
+            q=lambda f:urllib.request.urlopen(urllib.request.Request(LIVE+f+'?t='+str(int(time.time())),headers={'User-Agent':'Mozilla/5.0 plume-check'}),timeout=20).read().decode('utf8','replace')
+            got=re.search(r'inkverse-v\d+',q('sw.js')).group(0)
+            if got==want:
+                h=q('');same={f:q(f)==open(f,encoding='utf8').read() for f in('scenes.js','books.json','sw.js','thoughts.js')};say('the public site serves',got,'| page identical to the repo',h==open('index.html',encoding='utf8').read(),'| files',same,'| scenes for everyone','const sceneOK=b=>!!b.scenes;' in h);return True
+        except Exception as e:got=repr(e)[:120]
+        time.sleep(10)
+    say('the public site still serves',got,'and not',want);return False

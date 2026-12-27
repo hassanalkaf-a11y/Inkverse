@@ -1,0 +1,18 @@
+# one question at a time for real Safari on a Mac
+name: mac
+on:
+  push:
+    paths: [".github/mac/**"]
+permissions:
+  contents: read
+concurrency:
+  group: mac
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: PYTHONPATH=.github/devices PYTHONDONTWRITEBYTECODE=1 python3 .github/mac/ask.py 2>&1 || true

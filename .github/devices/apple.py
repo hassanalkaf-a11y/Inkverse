@@ -1,7 +1,7 @@
 import sys,time,json,subprocess
 from tools import *
 from scenario import walk
-which,targets=sys.argv[1],sys.argv[2].split(',');sh('mkdir -p out');sh("sudo sh -c 'echo \"127.0.0.1 cloud.umami.is\" >> /etc/hosts'")      # these visits are not readers: keep them out of the statistics
+which,todo=sys.argv[1],targets(sys.argv[2] if len(sys.argv)>2 else 'auto');sh('mkdir -p out');sh("sudo sh -c 'echo \"127.0.0.1 cloud.umami.is\" >> /etc/hosts'")      # these visits are not readers: keep them out of the statistics
 print(sh('sudo safaridriver --enable'));here=serve();drv=subprocess.Popen(['safaridriver','-p','4444'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(2);u=None
 if which=='mac':caps={'browserName':'safari'}
 else:
@@ -24,7 +24,8 @@ for k in range(6):
 if d and d.s:
     say('session',d.info['capabilities'].get('browserVersion'),d.info['capabilities'].get('safari:deviceName'))
     if which=='mac':say(d.call('POST',d.s+'/window/rect',{'x':0,'y':0,'width':1440,'height':900}),sh('system_profiler SPDisplaysDataType | grep -i resolution'))
-    for t in targets:
+    for t in todo:
+        if t=='live':published()
         d.tag=which+'-'+t;say('=====',which,t)
         try:walk(d,here if t=='new' else LIVE,say)
         except Exception as e:say('stopped at',repr(e)[:400])
@@ -35,6 +36,7 @@ if d and d.s:
     d.quit()
 else:
     # without a driver: at least what real Safari shows
-    for t in targets:
+    for t in todo:
+        if t=='live':published()
         for q in('','?story=maataf-mulattakh'):
             sh(f'xcrun simctl openurl {u} "{(here if t=="new" else LIVE)+q}"',150);time.sleep(14);f=f'out/{which}-{t}-{len(q)}.png';sh(f'xcrun simctl io {u} screenshot {f}');out(f'{which}-{t}-{"story" if q else "library"}',f,420)

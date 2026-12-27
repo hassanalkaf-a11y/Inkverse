@@ -1,14 +1,15 @@
 /* Rescue for installed apps frozen on a release from Dec 25-27 (Safari kept their old worker busy forever, see sw.js, so no update could
-   take over). Those pages have no window.__swok, but they still load this file fresh from the site. Owner only for now. */
+   take over). Those pages have no window.__swok, but they still load this file fresh from the site. For everyone since Dec 27 (it freed the owner's app);
+   a friend's page waits until no story or card is open. */
 (async()=>{ try{
-  if(window.__swok || !("serviceWorker" in navigator) || !(window.__OWN||isOwner())) return;
+  if(window.__swok || !("serviceWorker" in navigator)) return; const mine=!!window.__OWN||(typeof isOwner==="function"&&isOwner());
   const n=+sessionStorage.getItem("inkverse:fix")||0; if(n>1) return; sessionStorage.setItem("inkverse:fix",n+1);
   const r=await navigator.serviceWorker.getRegistration(), p=await fetch("./",{cache:"reload"}); if(!r||!p.ok) return;
   const html=await p.text(); if(!html.includes("__swok")) return;
   for(const k of await caches.keys()) if(/^inkverse-v/.test(k)){ const c=await caches.open(k); for(const u of ["./","index.html"]) await c.put(u,new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8"}})); }
   await Promise.race([r.unregister(),new Promise(z=>setTimeout(z,4000))]);
   const on=id=>{ const e=document.getElementById(id); return !!(e&&e.classList.contains("on")); };
-  const go=()=>{ if(on("tw")||on("acct")||on("dash")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) return setTimeout(go,1500);
+  const go=()=>{ if(!mine&&(on("reader")||on("scrim"))||on("tw")||on("acct")||on("dash")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) return setTimeout(go,1500);
     try{ save(); const rd=on("reader"); sessionStorage.setItem("inkverse:upd",JSON.stringify({reader:rd,id:rd?R.id:on("scrim")?document.getElementById("modal").dataset.id:""})); }catch(e){}
     location.reload(); };
   go();
