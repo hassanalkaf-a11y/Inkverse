@@ -6,7 +6,7 @@
 <script>(function(h){if(h==="hassanalkaf-a11y.github.io"||h==="plume-stories.github.io"){location.replace("https://plumestories.pages.dev"+location.pathname.replace(/^\/Inkverse/,"")+location.search+location.hash)}})(location.hostname)</script>
 
 <meta charset="UTF-8">
-<script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__NS = true; /* Dec 25: the owner published every preview to everyone (was: owner email or ?ns=1) */ if(window.__NS) document.documentElement.classList.add("ns"); try{ window.__OWN=!!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com")||/[?&]ns=1/.test(location.search); if(window.__OWN) document.documentElement.classList.add("own"); }catch(e){} }catch(e){ window.__NS=false; } window.T=(en,ar)=>window.__NS?ar:en; /* owner preview: Arabic interface labels */ /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
+<script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__swok = 1; /* a page from after the update fix (Dec 27); thoughts.js rescues the ones without it */ window.__NS = true; /* Dec 25: the owner published every preview to everyone (was: owner email or ?ns=1) */ if(window.__NS) document.documentElement.classList.add("ns"); try{ window.__OWN=!!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com")||/[?&]ns=1/.test(location.search); if(window.__OWN) document.documentElement.classList.add("own"); }catch(e){} }catch(e){ window.__NS=false; } window.T=(en,ar)=>window.__NS?ar:en; /* owner preview: Arabic interface labels */ /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
 <script>/* WebP copies of each cover for the library tiles: stories/w/<id>-<width>.webp (same pixels/quality as the JPEG, smaller). Add an entry whenever a story gets a new cover (CLAUDE.md "Adding a story"). */window.COVER_W={"al-laylah-dhatuha":[480,720,800],"daeni-ashrah":[480,506],"laqta-nadira":[480,720,900],"lujub-alablaq":[480,600],"maataf-mulattakh":[480,720,900],"qitat-jareeda":[480,720,900],"rahn-addayn":[480],"tawqeet-sayyi":[480,675]};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plũme | Short Stories</title>
@@ -1427,7 +1427,7 @@ addEventListener("offline",()=>{ try{ toast(T("Offline ✦ saved stories still o
 if(window.RING_ON){ const s=document.createElement("script"); s.src="ring.js?v=1"; document.head.appendChild(s); }
 
 // ---- Thoughts: loaded on demand (thoughts.js) ----
-(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=11"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
+(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=12"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
   const stub=id=>{ if(!window.__user){ needLogin(); return; } load().then(()=>{ if(window.openThoughts!==stub) window.openThoughts(id); }).catch(()=>toast(T("Check your connection","تأكد من الاتصال"))); };
   window.openThoughts=stub; window.__loadThoughts=load;
   const idle=window.requestIdleCallback||(f=>setTimeout(f,2500)); window.addEventListener("load",()=>idle(()=>load().catch(()=>{}),{timeout:4000})); })();
@@ -1493,7 +1493,13 @@ if("serviceWorker" in navigator){
   const update=()=>{ if(mine()?typing():busy()){ pendingReload=true; return; }
     if(mine()) try{ save(); const rd=on("reader"); sessionStorage.setItem("inkverse:upd",JSON.stringify({reader:rd,id:rd?R.id:on("scrim")?document.getElementById("modal").dataset.id:""})); }catch(e){}
     doReload(); };
-  navigator.serviceWorker.addEventListener("controllerchange",update);
+  // first install: the page is already the newest one, nothing to reload (owner only for now; everyone else still reloads once)
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had && mine()){ had=true; return; } update(); });
+  // a new worker that stays "waiting" means the old one is stuck (see sw.js): drop it and take the page from the network (owner only for now)
+  const unstick=async r=>{ const n=+sessionStorage.getItem("inkverse:fix")||0; if(n>1) return; sessionStorage.setItem("inkverse:fix",n+1);
+    const p=await fetch("./",{cache:"reload"}); if(!p.ok) return; await Promise.race([r.unregister(),new Promise(z=>setTimeout(z,4000))]); update(); };
+  setInterval(()=>{ if(mine()) navigator.serviceWorker.getRegistration().then(r=>{ if(!r||!r.waiting){ delete unstick.t; return; } unstick.t=unstick.t||Date.now(); if(Date.now()-unstick.t>6000){ delete unstick.t; return unstick(r); } }).catch(()=>{}); },2000);
   setInterval(()=>{ if(pendingReload) update(); },1500);
   setInterval(()=>{ if(mine() && document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); },45000);
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
