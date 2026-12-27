@@ -14,7 +14,8 @@
              {at, x, "cut": true} changes the view with a dissolve instead of a glide: for a jump to the other end of the picture.
              {at, "all": true} pulls the view back instead until the whole picture is on the screen, its foot where the lines dissolve.
              a stop may also say "when" (height of its sentence on the screen, 0 top .. 1 bottom, when the view arrives) and "over" (how much
-             scrolling the move takes, in screens) if the usual timing leaves the person of the sentence before too early.
+             scrolling the move takes, in screens) if the usual timing leaves the person of the sentence before too early. "pause" leaves that
+             much of a screen free before its paragraph: a breath in which the view can move before the line comes (for a last line).
    The controls (text size, light, dock arrow) step back while reading on and return on scrolling back, a tap, or at either end.
    The words are never changed or moved; a scene's paragraphs only get a <section> around them. Paragraphs outside every scene stay on the plain dark page. If a sentence is missing
    or a picture cannot load, that scene is plain text. Everything is scoped to .reader.scenes: without that class the reader is the usual one.
@@ -63,6 +64,7 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
 .reader.scenes .im-scene+.im-scene{padding-top:calc(var(--H,100svh)*.04)}
 .reader.scenes .im-scene.first{padding-top:0}
 .reader.scenes .im-scene.last{padding-bottom:0}
+.reader.scenes .im-scene .im-pause{margin-top:calc(var(--H,100svh)*var(--pause))}
 .reader.scenes .im-scene.past{opacity:0}                       /* its lines already dissolved into the picture, so they don't come back when it goes */
 
 /* the reader's own bar, progress line, foot and dock, laid over the picture */
@@ -121,7 +123,7 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     if (part.nextElementSibling === end) { part.classList.add("last"); if (end) part.append(end); }
     // where the sentences that turn the view begin (a range over their first letter; the paragraphs themselves stay untouched)
     const marks = (c.stops || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue;
-      const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); return { m, all: !!k.all, cut: !!k.cut, x: k.x, y: k.y, when: k.when, over: k.over }; } return null; }).filter(Boolean);
+      const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); if (k.pause) { p.classList.add("im-pause"); p.style.setProperty("--pause", k.pause); } return { m, all: !!k.all, cut: !!k.cut, x: k.x, y: k.y, when: k.when, over: k.over }; } return null; }).filter(Boolean);
     // a scene has one view of its picture, and one more for every cut
     const views = [{ x: c.x, y: c.y, all: c.all, marks: [] }]; marks.forEach(k => { if (k.cut) views.push({ x: k.x, y: k.y, all: k.all, cut: k, marks: [] }); else views[views.length - 1].marks.push(k); });
     return views.map((v, i) => {
@@ -230,8 +232,8 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
         reader.classList.add("scenes", "swap"); both.forEach(l => { l.classList.remove("out"); l.classList.add("live"); }); measure(); settle(swap(1, y)); was = size(); draw(); fade = setTimeout(() => reader.classList.remove("swap"), 900); }
       else { const to = swap(0, y); clearTimeout(soon); reader.classList.remove("scenes", "lit", "away"); reader.classList.add("swap"); both.forEach(l => l.classList.add("out")); settle(to); was = size();
         fade = setTimeout(() => { both.forEach(l => l.classList.remove("live", "out")); reader.classList.remove("swap"); }, 360); } },
-    // the place as a part of the usual page (0 .. 1): what is saved and what the progress line shows; go() is the way back
-    place: () => Math.min(1, Math.max(0, cross(0, scroll.scrollTop) / plain.max)),
+    // the place as a part of the usual page (0 .. 1): what is saved and what the progress line shows; go() is the way back. The story is over only at the end of the scenes
+    place: () => { const y = scroll.scrollTop; return Math.min(y < wide.max - 40 ? .98 : 1, Math.max(0, cross(0, y) / plain.max)); },
     go(part) { settle(cross(1, part * plain.max)); draw(); },
     end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); [rest, soon, fade].forEach(clearTimeout); cancelAnimationFrame(frameAsk);
       back.remove(); front.remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still"); ["--H", "--cut"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
