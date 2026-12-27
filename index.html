@@ -1145,7 +1145,7 @@ function sceneLoad(b){   // script + scenes.json, once, no pictures; null when a
   if(!sceneOK(b)) return Promise.resolve(null);
   if(SC.got[b.id]) return SC.got[b.id];
   const v="?v="+b.scenes, at=f=>`stories/scenes/${b.id}/${f}${v}`;
-  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=3"; x.onload=ok; x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
+  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=4"; x.onload=ok; x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
   return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js])
     .then(([conf])=>({conf,at})).catch(()=>{ delete SC.got[b.id]; return null; });
 }

@@ -9,6 +9,7 @@
      scenes: [{pic, from, to, x, stops: [{at, x}]}]    from / to = words from the first and last paragraph of the scene
              x = the point of the picture (0 left .. 1 right) in the middle of a tall phone screen. The picture stays still while it is read;
              when the sentence that starts with "at" comes up, it glides to the next x with the reader's own scrolling, never by itself.
+             {at, x, "cut": true} changes the view with a dissolve instead of a glide: for a jump to the other end of the picture.
              {at, "all": true} pulls the view back instead until the whole picture is on the screen, its foot where the lines dissolve.
    The controls (text size, light, dock arrow) step back while reading on and return on scrolling back, a tap, or at either end.
    The words are never changed or moved; a scene's paragraphs only get a <section> around them. Paragraphs outside every scene stay on the plain dark page. If a sentence is missing
@@ -34,6 +35,7 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
 .im-front{z-index:2;bottom:auto;height:var(--full);-webkit-mask-image:linear-gradient(to bottom,#000 80.8%,transparent);mask-image:linear-gradient(to bottom,#000 80.8%,transparent)}
 .im-pic{position:absolute;inset:0;background:rgb(var(--ground));opacity:0;visibility:hidden;transition:opacity 1.3s cubic-bezier(.4,0,.2,1),visibility 0s 1.3s}
 .im-pic.on{opacity:1;visibility:visible;z-index:2;transition:opacity 1.3s cubic-bezier(.4,0,.2,1),visibility 0s}
+.im-pic.cut.on{transition-duration:.9s,0s}
 .im-pic.under{z-index:1;transition:opacity 0s 1.3s,visibility 0s 1.3s}      /* the old picture stays until the new one has covered it */
 .im-pic img{position:absolute;left:0;top:0;max-width:none;display:block;transform-origin:0 0}
 .im-pic.on img,.im-pic.under img{will-change:transform}
@@ -104,9 +106,9 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
 
   // a scene's paragraphs go into one section, in their own order, with everything that stands between them
   const all = [...body.querySelectorAll("p")], end = body.querySelector(".stend");
-  const scenes = conf.scenes.map(c => {
+  const scenes = conf.scenes.flatMap(c => {
     const a = all.findIndex(p => p.textContent.includes(c.from)), b = all.findIndex((p, i) => i >= a && p.textContent.includes(c.to));
-    if (a < 0 || b < 0 || !conf.pics[c.pic]) return null;
+    if (a < 0 || b < 0 || !conf.pics[c.pic]) return [];
     const own = all.slice(a, b + 1), run = [], part = document.createElement("section"); part.className = "im-scene";
     for (let e = own[0]; e; e = e.nextElementSibling) { run.push(e); if (e === all[b]) break; }
     own[0].before(part); part.append(...run);
@@ -114,11 +116,14 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     if (part.nextElementSibling === end) { part.classList.add("last"); if (end) part.append(end); }
     // where the sentences that turn the view begin (a range over their first letter; the paragraphs themselves stay untouched)
     const marks = (c.stops || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue;
-      const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); return { m, all: !!k.all, x: k.all ? .5 : k.x }; } return null; }).filter(Boolean);
-    const layers = [back, front].map(h => { const l = box("im-pic"); h.append(l); return l; }), wide = marks.some(k => k.all), edges = [];
-    if (wide) { part.classList.add("wide"); layers.forEach(l => { const a = box("im-edge"), b = box("im-edge foot"); l.append(a, b); edges.push([a, b]); }); }
-    return { c, part, pic: conf.pics[c.pic], marks, layers, wide, edges, imgs: [], keys: [], ready: false };
-  }).filter(Boolean);
+      const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); return { m, all: !!k.all, cut: !!k.cut, x: k.all ? .5 : k.x }; } return null; }).filter(Boolean);
+    // a scene has one view of its picture, and one more for every cut
+    const views = [{ x: c.x, marks: [] }]; marks.forEach(k => { if (k.cut) views.push({ x: k.x, cut: k, marks: [] }); else views[views.length - 1].marks.push(k); });
+    return views.map((v, i) => {
+      const layers = [back, front].map(h => { const l = box(v.cut ? "im-pic cut" : "im-pic"); h.append(l); return l; }), wide = v.marks.some(k => k.all), edges = [];
+      if (wide) { part.classList.add("wide"); layers.forEach(l => { const a = box("im-edge"), b = box("im-edge foot"); l.append(a, b); edges.push([a, b]); }); }
+      return { ...v, part, pic: conf.pics[c.pic], layers, wide, edges, end: i === views.length - 1, imgs: [], keys: [], ready: false }; });
+  });
 
   let W = 0, H = 0, cur = null, old = null, frame = 0, gone = .42, alive = true, spot = null, moved = 0, rest = 0, turn = 0, seen = 0, away = false, popped = false;
   let plain = null, wide = null, knots = [[0, 0]], pin = null, soon = 0, fade = 0; const EYE = .64;                          // EYE = the height of the screen where the eyes read
@@ -148,24 +153,25 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     scenes.forEach(s => {
       const r = s.part.getBoundingClientRect(), next = s.part.nextElementSibling; s.top = r.top - o; s.bottom = r.bottom - o;
       // the picture comes in once the paragraph before has left the middle of the screen, and goes when its own last line has dissolved
-      s.enter = s.part.classList.contains("first") ? -1 : s.top - H * (joined(s.part.previousElementSibling) ? .90 : .26);
+      s.enter = s.cut ? s.cut.m.getBoundingClientRect().top - o - H * .72 : s.part.classList.contains("first") ? -1 : s.top - H * (joined(s.part.previousElementSibling) ? .90 : .26);
       s.leave = joined(next) ? s.bottom - H * .90 : next ? s.bottom - H * (gone + .38) : Infinity;
       Object.assign(s, fit(s.pic, W, H)); const k = s.pic.w / s.pic.h;
       s.imgs.forEach(i => { i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; });
       // the view arrives when its sentence is in the middle of the reading area
-      let was = s.enter, x = s.c.x, z = 0; s.keys = []; s.eye = null;
+      let was = s.enter, x = s.x, z = 0; s.keys = []; s.eye = null;
       s.marks.forEach(k => { const there = k.m.getBoundingClientRect().top - o - H * (gone + (k.all ? .08 : .12)), from = Math.max(was, there - H * (k.all ? .50 : .36)); if (there > from) { s.keys.push([from, there, x, k.x, z, +k.all]); was = there; x = k.x; z = +k.all; } });
       // seen whole: as wide as the screen, its foot where the lines dissolve
       if (s.wide) { s.aw = W; s.ah = W / k; s.at = Math.max(0, H * gone - s.ah); const hs = [Math.round(s.ah * .20), Math.round(s.ah * .13)]; s.edges.forEach(e => e.forEach((g, i) => { g.style.height = hs[i] + "px"; })); s.hs = hs; }
     });
+    scenes.forEach((s, i) => { if (!s.end) s.leave = scenes[i + 1].enter; });
     wide = edges(); knit();
   };
   const load = s => { if (s.asked) return; s.asked = true;
-    s.imgs = s.layers.map((l, k) => { const i = photo(s.pic, at, s.iw); i.alt = k ? "" : s.pic.alt || ""; i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; l.prepend(i); return i; });
+    s.imgs = s.layers.map((l, k) => { const i = photo(s.pic, at, s.iw); i.alt = k || s.cut ? "" : s.pic.alt || ""; i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; l.prepend(i); return i; });
     const done = i => new Promise((ok, no) => { const dec = () => i.decode ? i.decode().then(ok, () => i.naturalWidth ? ok() : no()) : ok(); if (i.complete && i.naturalWidth) dec(); else { i.onload = dec; i.onerror = no; } });
     Promise.all(s.imgs.map(done)).then(() => { s.ready = true; if (alive) draw(); }).catch(() => { s.asked = false; s.imgs.forEach(i => i.remove()); s.imgs = []; s.fails = (s.fails || 0) + 1; }); };
   const glide = (s, y, now) => { if (!s || !s.imgs.length) return;
-    let c = s.c.x, z = 0; for (const [a, b, m, n, p, q] of s.keys) { if (y <= a) break; const t = Math.min(1, (y - a) / (b - a)), u = calm.matches ? +(t > .5) : t * t * (3 - 2 * t);
+    let c = s.x, z = 0; for (const [a, b, m, n, p, q] of s.keys) { if (y <= a) break; const t = Math.min(1, (y - a) / (b - a)), u = calm.matches ? +(t > .5) : t * t * (3 - 2 * t);
       if (p === q) { c = m + (n - m) * u; z = p; } else { c = q ? m : n; z = p + (q - p) * u; } }
     const spare = s.iw - W, x = Math.min(spare, Math.max(0, tall.matches ? c * s.iw - W / 2 : spare * c)), v = (s.ih - s.fh) * .3;
     if (!s.wide) { s.imgs.forEach(i => { i.style.transform = `translate3d(${-x.toFixed(2)}px,${-v.toFixed(1)}px,0)`; }); return; }
@@ -179,7 +185,9 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
   const show = s => { if (s === cur) return; old = cur; cur = s; if (s) s.eye = null; reader.classList.toggle("lit", !!s);
     scenes.forEach(e => e.layers.forEach(l => { l.classList.toggle("on", e === s); l.classList.toggle("under", e === old && !!s); })); };
   const draw = time => { frame = 0; if (!alive || !on() || !H) return; const y = scroll.scrollTop; let now = null;
-    for (const s of scenes) { if (y > s.enter - H * 2.5 && y < s.leave + H * 2 && !(s.fails > 2)) load(s); if (y >= s.enter && y < s.leave && s.ready) now = s; s.part.classList.toggle("past", s.ready && y >= s.leave); }
+    let before = null; for (const s of scenes) { if (y > s.enter - H * 2.5 && y < s.leave + H * 2 && !(s.fails > 2)) load(s);
+      if (y >= s.enter && y < s.leave) now = s.ready ? s : before && before.part === s.part && before.ready ? before : now;      // a new view that is still loading: the one before it stays
+      if (s.end) s.part.classList.toggle("past", s.ready && y >= s.leave); before = s; }
     show(now); glide(cur, y, time); glide(old, y, time);
     // controls: gone after 40px of reading on, back after 24px of scrolling back, always there at both ends and while the text size is open
     const max = scroll.scrollHeight - scroll.clientHeight; if (Math.abs(y - seen) > H * .8) turn = y; seen = y; turn = away ? Math.max(turn, y) : Math.min(turn, y);
