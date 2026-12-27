@@ -1087,7 +1087,7 @@ function openBook(id){
   window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${b.title} — Plũme (Plume Stories)`; }catch(e){}
   const s = st(id), m = $("modal");
   const canResume = s.page>1 && s.fileId===b.fileId;
-  if(sceneOK(b)&&readMode()==="visual") sceneLoad(b).then(k=>{ if(k) plumeScenes.warm(k); });   // picture scenes: ready before «اقرأ القصة» is tapped
+  if(sceneOK(b)&&!startsFresh()&&readMode()==="visual") sceneLoad(b).then(k=>{ if(k) plumeScenes.warm(k); });   // picture scenes: ready before «اقرأ القصة» is tapped
   m.innerHTML = `<button class="iconbtn close" data-close aria-label="إغلاق">${I.close}</button>
    <div class="mhead">${coverHTML(b)}
     <div class="mbody"><h3 dir="auto">${esc(b.title)}</h3>${b.author?`<div class="by" dir="auto">${esc(b.author)}</div>`:""}
@@ -1143,6 +1143,10 @@ function renderStory(el, b, text, opt){
 // For everyone, on every device (Dec 27, owner: «انشرها للكل»). A story without "scenes" loads nothing and looks as it always did.
 const sceneOK=b=>!!b.scenes;
 const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis = this story is being read with its pictures
+// Dec 27 (owner): every time a story is opened it starts on «Reading», at its first line, also when it was left on «Visualize». Only a page that is refreshed inside a story keeps
+// the place and the mode; «أكمل القراءة» keeps the place. His iPhone first: for everyone, make this return true
+const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<500);
+const startsFresh=()=>(window.__OWN||isOwner())&&onIPhone();
 const readMode=()=>(state["~reader"]||{}).mode==="visual"?"visual":"reading";   // the reader's choice, for every story. It lives in state, so it follows the account to other devices
 function sceneLoad(b){   // script + scenes.json, once, no pictures; null when anything is missing
   if(!sceneOK(b)) return Promise.resolve(null);
@@ -1179,6 +1183,7 @@ function renderStoryBody(el, text){
 const R = {id:null,type:null};
 async function openReader(id,opt){
   opt=opt||{}; R.viaB=false; sceneEnd();
+  if(!opt.same && startsFresh() && readMode()==="visual"){ state["~reader"]={mode:"reading"}; save(); }
   if(document.documentElement.classList.contains("ns")){ const s0=st(id); s0.lr=Date.now();
     if(!opt.resume){ if((s0.progress||0)>0||(s0.scroll||0)>0){ if(s0.shelf==="done") s0.reread=true; s0.scroll=0; s0.progress=0; } } }
   // Group B runs on phones only (on wide screens the card's glass under the fading reader measured too costly)
@@ -1523,12 +1528,14 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
     if(sid && books().find(b=>b.id===sid)){ const bk=books().find(b=>b.id===sid); window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${bk.title} — Plũme (Plume Stories)`; }catch(e){} }
     // back from an automatic update (owner): the same story at the same place
     const up=JSON.parse(sessionStorage.getItem("inkverse:upd")||"null"); sessionStorage.removeItem("inkverse:upd");
-    if(up){ setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); if(up.id && !sid && books().find(b=>b.id===up.id)){ await fontIn(1800); up.reader?openReader(up.id,{resume:true}):openBook(up.id); } }
+    if(up){ setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); if(up.id && !sid && books().find(b=>b.id===up.id)){ await fontIn(1800); up.reader?openReader(up.id,{resume:true,same:true}):openBook(up.id); } }
     if(sid && books().find(b=>b.id===sid)){ window.__deep=true; setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400); }
     // the page was refreshed (or the visitor came back to it) while a story or its card was open: the same story at the same place
     const was=!sid && !up && history.state && history.state.pl && books().find(b=>b.id===history.state.id) ? history.state : null;
     // (under the splash, once the story font is here: in another font the same line stands somewhere else)
-    if(was){ await fontIn(1800); was.k==="read" ? openReader(was.id,{resume:true}) : openBook(was.id); }
+    // more than a minute after leaving it is no refresh but a new visit (the phone had let the page go): then the story starts afresh
+    const here=!startsFresh() || Date.now()-(+sessionStorage.getItem("inkverse:left")||Date.now())<60000;
+    if(was){ await fontIn(1800); was.k==="read" ? openReader(was.id,here?{resume:true,same:true}:{}) : openBook(was.id); }
   }catch(e){}
   setTimeout(()=>window.__trail&&window.__trail(),460);
 })();
@@ -1554,11 +1561,12 @@ function fontIn(ms){ return Promise.race([new Promise(r=>{ const l=document.getE
       if(top){ const L=open(); if(L[depth-1]&&put("pushState",depth,L[depth-1])){ const x=document.querySelector(top[1]); if(x) x.click(); return; } }
       depth=to; const L=open(), slid="hasUAVisualTransition" in e ? e.hasUAVisualTransition : /iP(hone|ad)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
       for(let i=L.length;i>to;i--){ if(L[i-1].k==="read"){ R.now=slid; $("rClose").onclick(); R.now=false; } else closeModal(slid); }
-    } else if(to>depth && s.id && books().some(b=>b.id===s.id)){ depth=to; s.k==="read" ? openReader(s.id,{resume:true}) : openBook(s.id); }
+    } else if(to>depth && s.id && books().some(b=>b.id===s.id)){ depth=to; s.k==="read" ? openReader(s.id,{resume:true,same:true}) : openBook(s.id); }
     else depth=to;
     setTimeout(sync); });
   [card,rd].forEach(e=>new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:["class"]}));
   window.__trail=()=>{ live=true; sync(); };
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") try{ sessionStorage.setItem("inkverse:left",Date.now()); }catch(e){} });      // when the page was last on the screen
 })();
 // back to the library (no card, no reader open): the page title returns to the site title
 try{ const rd=document.getElementById("reader"), sc=document.getElementById("scrim"); if(rd) new MutationObserver(()=>{ if(window.__baseTitle&&!rd.classList.contains("on")&&!(sc&&sc.classList.contains("on"))) document.title=window.__baseTitle; }).observe(rd,{attributes:true,attributeFilter:["class"]}); }catch(e){}

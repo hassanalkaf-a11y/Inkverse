@@ -1,0 +1,18 @@
+# After every release: does the public site already serve it? Waits for the version in sw.js and compares the files. It only looks.
+name: live
+on:
+  push:
+    paths: ["sw.js"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: PYTHONPATH=.github/devices PYTHONDONTWRITEBYTECODE=1 python3 -c "from tools import published; published()" || true
