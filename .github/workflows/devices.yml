@@ -5,7 +5,9 @@ on:
   push:
     paths: [".github/workflows/devices.yml", ".github/devices/**"]
   workflow_dispatch:
-    inputs: { target: { description: "auto, new or live", default: "auto" } }
+    inputs:
+      target: { description: "auto, new or live", default: "auto" }
+      only: { description: "one device: mac, iphone, ipad or android (empty = all)", default: "" }
 permissions:
   contents: read
 concurrency:
@@ -15,14 +17,19 @@ env:
   TARGET: ${{ inputs.target || 'auto' }}
 jobs:
   apple:
-    strategy: { fail-fast: false, matrix: { which: [mac, iphone, ipad] } }
+    if: ${{ inputs.only != 'android' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        which: ${{ fromJSON(inputs.only && format('["{0}"]', inputs.only) || '["mac","iphone","ipad"]') }}
     runs-on: macos-latest
     timeout-minutes: 35
-    continue-on-error: true
+    continue-on-error: true          # the Mac machines are few: GitHub drops a job that has waited 15 minutes; start the workflow again then
     steps:
       - uses: actions/checkout@v4
       - run: bash .github/devices/apple.sh ${{ matrix.which }} "$TARGET" 2>&1 || true
   android:
+    if: ${{ !inputs.only || inputs.only == 'android' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     continue-on-error: true

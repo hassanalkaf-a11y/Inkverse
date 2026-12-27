@@ -242,8 +242,8 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
   const relay = () => { const n = size(); if (n === was) return; const first = !was; was = n; pin = null; if (!on()) return; measure(); if (!first) { hold(); measure(); later(); } draw(); };
   const ro = new ResizeObserver(relay); ro.observe(reader); ro.observe(body); tall.addEventListener("change", relay); addEventListener("online", back2);
   const cover = reader.querySelector(".stcover"); if (cover && !cover.complete) cover.addEventListener("load", later, { once: true });      // the usual page's header has its height only now
-  // put the page at y and keep it there: a page that was still gliding may not carry it on
-  const settle = y => { scroll.scrollTop = y; const put = turn = seen = scroll.scrollTop; let n = 0; const stay = () => { if (!alive || held || n++ > 1) return; if (Math.abs(scroll.scrollTop - put) > 2) scroll.scrollTop = put; requestAnimationFrame(stay); }; requestAnimationFrame(stay); note(); };
+  // put the page at y and keep it there for two frames: a page that was still gliding may not carry it on. On a very slow device two frames can be long: after 200 ms the reader's own scrolling is never undone
+  const settle = y => { scroll.scrollTop = y; const put = turn = seen = scroll.scrollTop, t = performance.now(); let n = 0; const stay = () => { if (!alive || held || n++ > 1 || performance.now() - t > 200) return; if (Math.abs(scroll.scrollTop - put) > 2) scroll.scrollTop = put; requestAnimationFrame(stay); }; requestAnimationFrame(stay); note(); };
 
   const view = {
     shown: on,
