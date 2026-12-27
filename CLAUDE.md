@@ -25,7 +25,7 @@ Every push to `main` is the release; friends get it at the same link automatical
   `draft: true` hides the story from everyone except the owner account (alkafabuali@gmail.com), shown with a dashed «مسودة» badge. Remove `draft` to publish. Files are still publicly fetchable on GitHub.
   `only: ["email",…]` shows the story only to those accounts (plus the owner); with `draft: true` they see it as a draft too. Owner sees a «خاصة» badge on non-draft `only` stories.
   `pics: […]` puts still pictures inside the story (see «Pictures inside a story»).
-  `scenes: <n>` turns the story into picture scenes (see «Picture scenes»); raise the number when its pictures or scenes.json change.
+  `scenes: <n>` turns the story into picture scenes (see «Picture scenes»); raise the number when its pictures change (scenes.json is always asked for fresh).
   `fill: true` makes the cover fill its square tile (default shows the whole cover).
   `new: true` shows the gold «جديد» badge until the reader opens it — move it to the newest story.
 - `stories/<id>.txt` — story text. Blank line = paragraph, `# ` = heading, `***` = scene break. Short Latin-only lines render as gold centered clues.
@@ -87,6 +87,7 @@ Every push to `main` is the release; friends get it at the same link automatical
 - Hooks in index.html: `sceneOK` (the gate), `sceneLoad` (script + json, warmed up when the card opens), `sceneStart` / `sceneEnd`, `SC`. `openReaderB` loads the scenes next to the text (max 4 s, else the usual reader) and starts them before the saved place is restored. Everything visual is scoped to `.reader.scenes`.
 - The story text is only wrapped in `<section class="im-scene">`, never changed. Paragraphs outside every scene stay on the plain dark page (owner's rule: only paragraphs that describe a picture get one). For «دعني أشرح»: room P1–3, grocery P4–6, police P35–37, room again P38 (Claude's addition, can go); P7–34 plain until the gun and biscuit pictures exist.
 - The picture stands still while it is read; it glides to the next person only with the reader's own scrolling. No blur, no glass card, no camera or light effects (rejected before). One passive scroll listener, one frame callback, transforms only.
+- **Pull-back (owner's request, Dec 27: «هنا أبغاك تعمل زوم أوت وتظهر المشهد الأخير بالكامل»):** a stop with `"all": true` makes the view step back until the whole picture is on the screen (P37 «وهكذا يا حضرة المحقق», police). Follows the scrolling over half a screen with ~0.1 s of softening; `.im-edge` strips melt the picture's head and foot into the dark; `.im-scene.wide` keeps the whole picture alone for a moment before the room returns. Checkpoint before: `34b7422`.
 - Text size, saved place, progress and the light button work: a story with scenes always opens in its scenes, the light button shows the usual light page (with the still pictures below) for that reading only and never changes the saved theme.
 - If the script, scenes.json or a picture is missing: usual reader / plain dark text.
 - **Gate:** `sceneOK`. After he approves on his iPhone remove `onIPhone()`; publish to everyone only when he says so. Test link without sign-in (iPhone user agent): `?ns=1&story=<id>`.
