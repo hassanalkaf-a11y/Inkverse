@@ -1473,6 +1473,9 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
   try{
     const sp=new URLSearchParams(location.search), sid=sp.get("story");
     if(sid && books().find(b=>b.id===sid)){ const bk=books().find(b=>b.id===sid); window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${bk.title} — Plũme (Plume Stories)`; }catch(e){} }
+    // back from an automatic update (owner): the same story at the same place
+    const up=JSON.parse(sessionStorage.getItem("inkverse:upd")||"null"); sessionStorage.removeItem("inkverse:upd");
+    if(up){ if(up.id && !sid && books().find(b=>b.id===up.id)) setTimeout(()=>{ up.reader?openReader(up.id,{resume:true}):openBook(up.id); },400); setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); }
     if(sid && books().find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
   }catch(e){}
 })();
@@ -1483,8 +1486,16 @@ if("serviceWorker" in navigator){
   let pendingReload=false, reloaded=false;
   const busy=()=>document.getElementById("reader").classList.contains("on")||document.getElementById("scrim").classList.contains("on");
   const doReload=()=>{ if(reloaded) return; reloaded=true; location.reload(); };
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(busy()) pendingReload=true; else doReload(); });
-  setInterval(()=>{ if(pendingReload && !busy()) doReload(); },1500);
+  // Owner only (his request, Dec 27): he checks every release right away, so his app refreshes even with a story open and comes
+  // back to the same story at the same place. It still waits while he is typing (Thoughts, account, search, dashboard).
+  const mine=()=>window.__OWN||isOwner(), on=id=>{ const e=document.getElementById(id); return !!(e&&e.classList.contains("on")); };
+  const typing=()=>on("tw")||on("acct")||on("dash")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+  const update=()=>{ if(mine()?typing():busy()){ pendingReload=true; return; }
+    if(mine()) try{ save(); const rd=on("reader"); sessionStorage.setItem("inkverse:upd",JSON.stringify({reader:rd,id:rd?R.id:on("scrim")?document.getElementById("modal").dataset.id:""})); }catch(e){}
+    doReload(); };
+  navigator.serviceWorker.addEventListener("controllerchange",update);
+  setInterval(()=>{ if(pendingReload) update(); },1500);
+  setInterval(()=>{ if(mine() && document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); },45000);
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); });
 }
