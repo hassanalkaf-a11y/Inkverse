@@ -25,6 +25,8 @@ def tap(d,css,done,say):
         if until(d,done,3) is not None:return say('tap',css,'worked at try',k+1) if k else None
     d.js("document.querySelector(arguments[0]).click();return 1",css);say('tap',css,'needed a click from the script',until(d,done,3))
 CARD="return document.getElementById('scrim').classList.contains('on')&&document.getElementById('modal').dataset.id==='%s'"
+# runs before the page's own scripts: counts the loads of a first visit and notes when a worker takes over or the page leaves
+LOADS="""try{var q=JSON.parse(sessionStorage.__loads||'[]'),t0=Date.now(),me={at:new Date().toISOString().slice(14,23),kind:(performance.getEntriesByType('navigation')[0]||{}).type,ref:document.referrer,ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),notes:[]};q.push(me);var put=function(n){me.notes.push(Date.now()-t0+' '+n);sessionStorage.__loads=JSON.stringify(q)};put('start');if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){put('worker took over')});addEventListener('pagehide',function(){put('left')});addEventListener('load',function(){put('loaded')})}catch(e){}"""
 def walk(d,base,say,shots=True):
     shot=d.shot if shots else (lambda n:None)
     d.goto(base);d.js(WATCH);say('library ready after',until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')"),'s');time.sleep(1.2);say('env',d.js("return [innerWidth,innerHeight,devicePixelRatio,navigator.userAgent.slice(-70),document.documentElement.className]"))

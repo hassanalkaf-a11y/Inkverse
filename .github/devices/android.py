@@ -1,6 +1,6 @@
 import sys,time,json,urllib.request
 from tools import *
-from scenario import walk,WATCH
+from scenario import walk,WATCH,LOADS
 say(sh('adb shell dumpsys package com.android.chrome | grep -m1 versionName'),sh('adb shell wm size'),sh('adb shell wm density'));here=serve();sh('adb reverse tcp:8791 tcp:8791')
 snap=lambda f:sh(f'adb exec-out screencap -p > {f}')
 def attach(tag):
@@ -20,5 +20,10 @@ for t in targets(sys.argv[1] if len(sys.argv)>1 else 'auto'):
     if not d:continue
     try:
         say('entering from Google',d.js("var n=performance.getEntriesByType('navigation')[0];return {from:document.referrer,kind:n&&n.type,paint:performance.getEntriesByType('paint').map(function(p){return [p.name,Math.round(p.startTime)]}),loaded:n&&Math.round(n.loadEventEnd)}"));walk(d,base,say)
+        # the same first visit again with a counter in the page: nothing saved, a link from Google, forty seconds of waiting
+        for k in range(2):
+            d.goto('about:blank');d.c('Network.enable');d.c('Storage.clearDataForOrigin',origin=base.rstrip('/'),storageTypes='all');d.c('Network.clearBrowserCache')
+            if not k:d.c('Page.addScriptToEvaluateOnNewDocument',source=LOADS)
+            d.c('Page.navigate',url=base,referrer='https://www.google.com/',transitionType='link');time.sleep(40);say('first visit, loads',d.js("return JSON.parse(sessionStorage.__loads||'[]')"),d.js("return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')"));d.js("sessionStorage.clear();return 1")
         say('memory MB',d.js("return performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null"),sh("adb shell dumpsys meminfo com.android.chrome | grep -m1 'TOTAL'")[:120])
     except Exception as e:say('stopped at',repr(e)[:400])

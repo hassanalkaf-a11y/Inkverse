@@ -1148,7 +1148,7 @@ function sceneLoad(b){   // script + scenes.json, once, no pictures; null when a
   if(!sceneOK(b)) return Promise.resolve(null);
   if(SC.got[b.id]) return SC.got[b.id];
   const v="?v="+b.scenes, at=f=>`stories/scenes/${b.id}/${f}${v}`;
-  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=7"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
+  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=8"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
   return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js])
     .then(([conf])=>({conf,at})).catch(()=>{ delete SC.got[b.id]; return null; });
 }
@@ -1228,7 +1228,7 @@ $("rClose").onclick=()=>{ const rd=$("reader");
 let rScrollRaf=0;
 $("rStage").addEventListener("scroll",()=>{ if(R.type!=="txt"||rScrollRaf) return; rScrollRaf=requestAnimationFrame(()=>{ rScrollRaf=0;
   if(R.type!=="txt") return; const el=$("rStage"); const f=SC.on&&SC.on.shown()?SC.on.place():el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight);   // one place for both ways to read
-  const s=st(R.id); s.scroll=f; s.progress=Math.round(f*100); $("rProg").style.width=s.progress+"%";
+  const s=st(R.id); s.scroll=f; if(SC.on&&SC.on.shown()) s.v=SC.on.raw(); else delete s.v; s.progress=Math.round(f*100); $("rProg").style.width=s.progress+"%";
   if(document.documentElement.classList.contains("ns")){ s.lr=Date.now(); if(s.reread && s.progress>1 && s.progress<99){ s.shelf="reading"; delete s.reread; } }
   if(s.progress>=99&&s.shelf!=="done"){s.shelf="done";delete s.reread;toast("انتهت القصة ✦")} else if(s.shelf!=="done") s.shelf="reading";
   clearTimeout(R.t); R.t=setTimeout(save,400);
@@ -1273,7 +1273,7 @@ async function openReaderB(id){
     if(!SC.vis){ setTimeout(()=>{ if(tok===RB.tok) sceneLoad(b); },1200); return; }                    // words only: just the small script, so the switch is instant. No pictures
     if(scn) sceneStart(scn,body); else { SC.vis=false; paintMode(); applyRead(); }
     $("rProg").style.width=(s.progress||0)+"%"; };
-  const restore=()=>{ const el=stage; if(SC.on&&SC.on.shown()) SC.on.go(s.scroll||0); else el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); };
+  const restore=()=>{ const el=stage; if(SC.on&&SC.on.shown()) SC.on.go(s.scroll||0,s.scroll?s.v:null); else el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); };
   if(rec){ fill(rec); restore(); }
   else if(!err){ body.innerHTML='<div class="stskel"><i></i><i></i><i></i><i style="width:62%"></i></div>'; rd.classList.add("rbwait"); }
   else { body.innerHTML=`<div class="rload">تعذّر فتح القصة<br><small style="font-family:var(--ui);font-size:13px">${esc(errMsg(err))}</small></div>`; }

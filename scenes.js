@@ -166,7 +166,9 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
   const room = () => { const line = parseFloat(getComputedStyle(all[0]).lineHeight) || 43, full = Math.max(.38, Math.min(.58, .83 - 5.6 * line / H)), gone = full - (H < 520 ? .14 : .09);
     const set = tall.matches ? {} : { "--gone": (gone * 100).toFixed(1) + "%", "--full": (full * 100).toFixed(1) + "%", "--melt": (gone / full * 100).toFixed(1) + "%", "--k": ((1 - full) / .42).toFixed(3), "--rise": (full + .04).toFixed(3) };
     ["--gone", "--full", "--melt", "--k", "--rise"].forEach(n => set[n] ? reader.style.setProperty(n, set[n]) : reader.style.removeProperty(n)); };
-  const measure = () => {
+  // «reduce motion» gives every property of every element a 1 ms transition, so a layout that has just changed still measures as the old one: no transitions while the page is measured
+  const hush = f => { if (!calm.matches || reader.classList.contains("still")) return f(); reader.classList.add("still"); try { return f(); } finally { void reader.offsetWidth; reader.classList.remove("still"); } };
+  const measure = () => hush(() => {
     const w = reader.clientWidth, h = reader.clientHeight; if (!alive || !w || !h || !on()) return;
     if (w !== W || Math.abs(h - H) > 90) { W = w; H = h; reader.style.setProperty("--H", H + "px"); }
     room();
@@ -186,7 +188,7 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     });
     scenes.forEach((s, i) => { if (!s.end) s.leave = scenes[i + 1].enter; });
     wide = edges(); knit();
-  };
+  });
   const load = s => { if (s.asked || performance.now() < (s.again || 0)) return; s.asked = true; const t = performance.now();
     s.imgs = s.layers.map((l, k) => { const i = photo(s.pic, at, s.iw, s.fails ? "webp" : kind); i.alt = k || s.cut ? "" : s.pic.alt || ""; i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; l.prepend(i); return i; });
     const done = i => new Promise((ok, no) => { const dec = () => i.decode ? i.decode().then(ok, () => i.naturalWidth ? ok() : no()) : ok(); if (i.complete && i.naturalWidth) dec(); else { i.onload = dec; i.onerror = no; } });
@@ -246,14 +248,16 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
   const view = {
     shown: on,
     // true = the scenes, false = the usual page, words only. Same words at the same height of the screen, whichever way
-    dark(yes) { if (!alive || yes === on()) return; const y = scroll.scrollTop, both = [back, front]; clearTimeout(fade); away = false;
+    dark(yes) { if (!alive || yes === on()) return; hush(() => { const y = scroll.scrollTop, both = [back, front]; clearTimeout(fade); away = false;
       if (yes) { plain = edges(); clearTimeout(tidy); scenes.forEach(s => s.layers.forEach(l => l.classList.remove("on", "under", "near"))); cur = old = null; W = 0;
         reader.classList.add("scenes", "swap"); both.forEach(l => { l.classList.remove("out"); l.classList.add("live"); }); measure(); settle(swap(1, y)); was = size(); draw(); fade = setTimeout(() => reader.classList.remove("swap"), 900); }
       else { const to = swap(0, y); clearTimeout(soon); reader.classList.remove("scenes", "lit", "away"); reader.classList.add("swap"); both.forEach(l => l.classList.add("out")); settle(to); was = size();
-        fade = setTimeout(() => { both.forEach(l => l.classList.remove("live", "out")); reader.classList.remove("swap"); }, 360); } },
+        fade = setTimeout(() => { both.forEach(l => l.classList.remove("live", "out")); reader.classList.remove("swap"); }, 360); } }); },
     // the place as a part of the usual page (0 .. 1): what is saved and what the progress line shows; go() is the way back. The story is over only at the end of the scenes
     place: () => { const y = scroll.scrollTop; return Math.min(y < wide.max - 40 ? .98 : 1, Math.max(0, cross(0, y) / plain.max)); },
-    go(part) { settle(cross(1, part * plain.max)); draw(); },
+    // raw() = the same place as a part of the scenes: between two scenes a long way has the same place on the usual page, and a refresh should come back to the exact spot
+    raw: () => +(scroll.scrollTop / wide.max).toFixed(5),
+    go(part, raw) { const y = part * plain.max, own = raw * wide.max; settle(raw != null && Math.abs(cross(0, own) - y) < 90 ? own : cross(1, y)); draw(); },
     end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); removeEventListener("online", back2); [rest, soon, fade, tidy].forEach(clearTimeout); cancelAnimationFrame(frameAsk);
       back.remove(); front.remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still"); ["--H", "--cut", "--gone", "--full", "--melt", "--k", "--rise"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
   };

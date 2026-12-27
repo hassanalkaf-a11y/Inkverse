@@ -1,7 +1,7 @@
 import sys,time,json,os
 from playwright.sync_api import sync_playwright
 from tools import *
-from scenario import walk,AT,until
+from scenario import walk,AT,until,LOADS
 os.makedirs('out',exist_ok=True)
 new=os.path.exists('.github/engines/candidate.patch')
 if new:print(sh('git apply --whitespace=nowarn .github/engines/candidate.patch && git status --short | head'));subprocess.Popen(['python3','-m','http.server','8791'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
@@ -16,8 +16,15 @@ class D:
     def reload(s):s.p.reload()
     def shot(s,n):f=f'out/{s.tag}-{n}.png';s.p.screenshot(path=f);out(f'{s.tag}-{n}',f,1000 if s.p.viewport_size['width']>1000 else 420)
 with sync_playwright() as p:
+    # a brand-new visitor who comes from Google: how many times does the page load? Chrome itself (Android and laptop sizes) and Safari's engine
+    for eng,name,o in ((p.chromium,'Chrome, Android size',dict(p.devices['Pixel 7'])),(p.chromium,'Chrome, laptop',{'viewport':{'width':1440,'height':860}}),(p.webkit,'WebKit, iPhone',dict(p.devices['iPhone 15'])),(p.webkit,'WebKit, laptop',{'viewport':{'width':1440,'height':860}})):
+        try:
+            b=eng.launch(**({'channel':'chrome'} if eng is p.chromium else {}));o.pop('default_browser_type',None);c=b.new_context(**o,locale='ar');c.route('**/cloud.umami.is/**',lambda r:r.abort());c.add_init_script(LOADS);pg=c.new_page();pg.goto(BASE,referer='https://www.google.com/');pg.wait_for_timeout(32000)
+            say('first visit',name,b.version,pg.evaluate("JSON.parse(sessionStorage.__loads||'[]')"));b.close()
+        except Exception as e:say('first visit',name,'stopped at',repr(e)[:300])
     b=p.webkit.launch();say('WebKit',b.version)
-    for tag,dev,extra in (('iphone','iPhone 15',{}),('ipad-up','iPad Pro 11',{}),('ipad-side','iPad Pro 11 landscape',{}),('desk',None,{'viewport':{'width':1440,'height':860}})):
+    calm={'reduced_motion':'reduce'}
+    for tag,dev,extra in (('iphone','iPhone 15',{}),('iphone-calm','iPhone 15',calm),('ipad-up','iPad Pro 11',{}),('ipad-side','iPad Pro 11 landscape',{}),('desk',None,{'viewport':{'width':1440,'height':860}}),('desk-calm',None,{'viewport':{'width':1440,'height':860},**calm})):
         o=dict(p.devices[dev]) if dev else {};o.pop('default_browser_type',None);o.update(extra);c=b.new_context(**o,locale='ar');c.route('**/cloud.umami.is/**',lambda r:r.abort());pg=c.new_page();say('=====',tag,o.get('viewport'))
         d=D(pg,'wk-'+tag)
         try:walk(d,BASE,say,shots=tag in('iphone','desk'))
