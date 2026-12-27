@@ -1,0 +1,15 @@
+# What Google gets from the site (and from its two old addresses). It only looks. Runs when these files change, or by hand.
+name: google
+on:
+  push:
+    paths: [".github/workflows/google.yml", ".github/google/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  see:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/google/see.py
