@@ -1103,13 +1103,16 @@ async function loadBook(b){
 // A story opts in with "cinema": <version> in books.json; raise the number when its pictures or scenes.json change.
 // For everyone else nothing is requested and nothing changes. Off switch: CINEMA_ON=false (the reader is then exactly as before).
 const CINEMA_ON=true, CINE={};
-const cineOK=b=>CINEMA_ON && window.__OWN && /iPhone/.test(navigator.userAgent) && b && b.cinema;   // iPhone first (owner's request); remove the iPhone test once he approves it for the other devices
+// owner: known at page load (__OWN) or signed in since then (isOwner). iPhone first (his request), also when Safari asks for the desktop site;
+// remove the iPhone test once he approves the scenes for the other devices
+const cineIPhone=()=>/iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<500);
+const cineOK=b=>CINEMA_ON && b && b.cinema && (window.__OWN||isOwner()) && cineIPhone();
 function cinePrep(b){ if(!cineOK(b)) return null; if(CINE[b.id]) return CINE[b.id].p;
   const c=CINE[b.id]={}, js=window.cinema?null:new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="cinema.js?v=1"; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
   const conf=fetch(`stories/cinema/${b.id}/scenes.json?v=${b.cinema}`,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{ c.conf=j; });
   return c.p=Promise.race([Promise.all([js,conf]),new Promise(r=>setTimeout(r,3500))]).catch(()=>{ delete CINE[b.id]; });   // never blocks the text: a failure means a plain story
 }
-function cineMount(el, b){ const c=cineOK(b)&&CINE[b.id]; if(!c||!c.conf||!window.cinema) return;
+function cineMount(el, b){ if(!cineOK(b)) return; const c=CINE[b.id]; if(!c||!c.conf||!window.cinema) return toast("المشاهد ما انحمّلت، افتح القصة مرة ثانية");   // only the owner can see this
   const at=f=>new URL(f==="grain.png"?"stories/cinema/grain.png":`stories/cinema/${b.id}/${f}?v=${b.cinema}`,location.href).href;
   try{ window.cinema(el,c.conf,{root:$("rStage"),url:at}); }catch(e){ console.warn("cinema",e); } }
 // ---- story typesetting: blank line = new paragraph, "# " = chapter heading, "***" = scene break ----
