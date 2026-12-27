@@ -1,0 +1,125 @@
+diff --git a/index.html b/index.html
+index 81ecc8f..6d49f1c 100644
+--- a/index.html
++++ b/index.html
+@@ -1149,12 +1149,12 @@ const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigat
+ const startsFresh=()=>(window.__OWN||isOwner())&&onIPhone();
+ const readMode=()=>(state["~reader"]||{}).mode==="visual"?"visual":"reading";   // the reader's choice, for every story. It lives in state, so it follows the account to other devices
+ // «film» (Dec 27): close-ups out of each picture with pure black round them (scenes.js, «film»). {story: version of its shots.json}. His iPhone first; for everyone: let filmOK say yes for all
+-const FILM={"maataf-mulattakh":1}, filmOK=b=>!!FILM[b.id]&&(window.__OWN||isOwner())&&onIPhone();
++const FILM={"maataf-mulattakh":1,"daeni-ashrah":1}, filmOK=b=>!!FILM[b.id]&&(window.__OWN||isOwner())&&onIPhone();
+ function sceneLoad(b){   // script + scenes.json, once, no pictures; null when anything is missing
+   if(!sceneOK(b)) return Promise.resolve(null);
+   if(SC.got[b.id]) return SC.got[b.id];
+   const v="?v="+b.scenes, at=f=>`stories/scenes/${b.id}/${f}${v}`;
+-  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=10"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
++  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=11"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
+   const shots=filmOK(b)?fetch(`stories/scenes/${b.id}/shots.json?v=${FILM[b.id]}`).then(r=>r.ok?r.json():null).catch(()=>null):null;
+   return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js,shots])
+     .then(([conf,,film])=>({conf,at,film})).catch(()=>{ delete SC.got[b.id]; return null; });
+diff --git a/scenes.js b/scenes.js
+index 1d46b76..b730759 100644
+--- a/scenes.js
++++ b/scenes.js
+@@ -134,7 +134,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
+ 
+   // a scene's paragraphs go into one section, in their own order, with everything that stands between them
+   const all = [...body.querySelectorAll("p")], end = body.querySelector(".stend");
+-  const scenes = conf.scenes.flatMap(c => {
++  const seenPics = new Set(), scenes = conf.scenes.flatMap(c => {
+     const a = all.findIndex(p => p.textContent.includes(c.from)), b = all.findIndex((p, i) => i >= a && p.textContent.includes(c.to));
+     if (a < 0 || b < 0 || !conf.pics[c.pic]) return [];
+     const own = all.slice(a, b + 1), run = [], part = document.createElement("section"); part.className = "im-scene";
+@@ -148,8 +148,9 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
+     if (film) {
+       const f = film[c.pic] || {}, shots = (f.shots || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue; const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1);
+         if (k.pause) { p.classList.add("im-pause"); p.style.setProperty("--pause", k.pause); } return { ...k, m }; } return null; }).filter(Boolean);
++      if (shots.some(k => k.all)) part.classList.add("wide");
+       const cams = [], layers = [back, front].map(h => { const l = box("im-pic"), m = box("im-cam"); m.append(box("im-edge"), box("im-edge foot")); l.append(m); h.append(l); cams.push(m); return l; });
+-      return [{ x: c.x, y: c.y, marks: [], part, pic: conf.pics[c.pic], layers, cams, shots, wide: { all: true, x: .5, w: .64, ...f.open }, near: f.open === false, soft: false, edges: [], end: true, imgs: [], keys: [], ready: false }];
++      return [{ x: c.x, y: c.y, marks: [], part, pic: conf.pics[c.pic], layers, cams, shots, wide: { all: true, x: .5, w: .64, ...f.open }, near: f.open === false || seenPics.has(c.pic) || !seenPics.add(c.pic), soft: false, edges: [], end: true, imgs: [], keys: [], ready: false }];
+     }
+     // a scene has one view of its picture, and one more for every cut
+     const views = [{ x: c.x, y: c.y, all: c.all, marks: [] }]; marks.forEach(k => { if (k.cut) views.push({ x: k.x, y: k.y, all: k.all, cut: k, marks: [] }); else views[views.length - 1].marks.push(k); });
+@@ -256,7 +257,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
+   /* ---- film: a sequence of close-ups out of one picture (the owner's brief, Dec 27: «Hidden Cinematic Viewport Transitions») ----
+      shots.json: {picture: {open, shots: [{at, x, y, w}]}}. When the sentence that starts with "at" is being read, the camera shows the part of the picture round the point x, y
+      (0 .. 1) that is "w" of its width wide; {at, "all": true} steps back to the whole picture; "when" = height of the sentence on the screen at that moment.
+-     A picture first shows itself whole, then the camera goes in to its first close-up while the dark closes round it ("open": false starts with the close-up).
++     A picture first shows itself whole, then the camera goes in to its first close-up while the dark closes round it ("open": false, or a picture that was there before, starts with the close-up).
+      From one close-up to the next the light goes down, the camera is already on its way, and the new one comes out of the dark while the camera settles; when the two lie close
+      together the camera simply glides over. All of it runs on time, never on the finger: transform and opacity only, handed to the compositor. The page scrolls over pictures that stand still. */
+   const lens = film && (() => {
+@@ -327,7 +328,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
+       aim(s, y) { let k = -1; if (s) { if (s.near) k = 0; s.shots.forEach((v, i) => { if (y >= v.there - (want && want.s === s && want.k >= i ? 30 : 0)) k = Math.max(k, i); }); reader.classList.add("lit"); }
+         const q = s ? { s, k } : null; if (!same(q, want)) { want = q; next(); } },
+       reset() { ++turnNo; stop(); shot = want = null; phase = "dark"; put(null); set(darks, "opacity", 1); set(irises, "transform", S(1)); },
+-      now: () => ({ pic: shot && shot.s.pic.file, k: shot && shot.k, phase }), table: () => scenes.map(s => [s.pic.file, Math.round(s.enter), s.shots.map(v => Math.round(v.there)), Math.round(s.leave)])
++      now: () => ({ pic: shot && shot.s.pic.file, k: shot && shot.k, phase }), table: () => scenes.map(s => [s.pic.file, Math.round(s.enter), s.shots.map(v => Math.round(v.there)), Math.round(s.leave), s.near ? 0 : -1])
+     };
+   })();
+ 
+diff --git a/stories/scenes/daeni-ashrah/shots.json b/stories/scenes/daeni-ashrah/shots.json
+new file mode 100644
+index 0000000..d72ec6d
+--- /dev/null
++++ b/stories/scenes/daeni-ashrah/shots.json
+@@ -0,0 +1,48 @@
++{
++ "room": {"open": {"x": 0.36}, "shots": [
++  {"at": "أجلس في غرفة صغيرة", "x": 0.38, "y": 0.4, "w": 0.36},
++  {"at": "وكم أتمنى لو كانت", "x": 0.465, "y": 0.73, "w": 0.28},
++  {"at": "ما إن دخل المحقق", "x": 0.755, "y": 0.42, "w": 0.33, "when": 0.72},
++  {"at": "اسمع يا حضرة المحقق", "x": 0.37, "y": 0.42, "w": 0.25, "when": 0.6},
++  {"at": "ولو أن تيتو", "x": 0.37, "y": 0.42, "w": 0.27},
++  {"at": "والله يشهد على ذلك", "all": true, "when": 0.62}
++ ]},
++ "store": {"open": {"x": 0.3, "w": 0.56}, "shots": [
++  {"at": "أقسم لك أنني دخلت", "x": 0.375, "y": 0.4, "w": 0.27},
++  {"at": "دخلت المتجر، فرأيت تيتو", "x": 0.15, "y": 0.46, "w": 0.34},
++  {"at": "وكان هناك فتى ذو قبعة", "x": 0.82, "y": 0.45, "w": 0.33, "when": 0.66},
++  {"at": "اتجهت إلى الممر الثاني", "x": 0.455, "y": 0.46, "w": 0.3, "when": 0.58},
++  {"at": "وفجأة فُتح الباب", "x": 0.625, "y": 0.5, "w": 0.31, "when": 0.6},
++  {"at": "أخيرًا، أخذت ثلاثة", "x": 0.375, "y": 0.4, "w": 0.24, "when": 0.66}
++ ]},
++ "gun": {"open": {"x": 0.42}, "shots": [
++  {"at": "اقترب الفتى ذو القبعة", "x": 0.44, "y": 0.44, "w": 0.31},
++  {"at": "كان يحمل مسدسًا، وكان", "x": 0.475, "y": 0.47, "w": 0.22, "when": 0.66},
++  {"at": "صرخ: “ارفعوا أيديكم", "x": 0.14, "y": 0.47, "w": 0.33},
++  {"at": "نظرت حولي لأرى أين", "x": 0.625, "y": 0.48, "w": 0.32},
++  {"at": "لكن الرجل الواقف عند", "x": 0.625, "y": 0.41, "w": 0.22},
++  {"at": "في تلك اللحظة أدركت", "x": 0.405, "y": 0.43, "w": 0.26},
++  {"at": "يقول الناس إن الدائنين", "x": 0.625, "y": 0.46, "w": 0.27},
++  {"at": "كان واضحًا لي أن الفتى", "x": 0.44, "y": 0.44, "w": 0.31},
++  {"at": "فقال الفتى: “يا إلهي", "x": 0.515, "y": 0.43, "w": 0.23}
++ ]},
++ "biscuit": {"open": false, "shots": [
++  {"at": "بدأت أتساءل إن كان", "x": 0.82, "y": 0.125, "w": 0.21},
++  {"at": "ثم سمعت صوتًا خافتًا", "x": 0.165, "y": 0.6, "w": 0.28},
++  {"at": "لم يعد يبدو أن هناك", "x": 0.465, "y": 0.71, "w": 0.24},
++  {"at": "مزقت الغلاف وحشرت", "x": 0.405, "y": 0.43, "w": 0.24},
++  {"at": "صرخ الفتى: “ما الذي", "x": 0.665, "y": 0.45, "w": 0.25, "when": 0.66},
++  {"at": "ثم فكرت أنه يبدو", "x": 0.405, "y": 0.46, "w": 0.3},
++  {"at": "وقذفت نحوه قطعة", "x": 0.54, "y": 0.52, "w": 0.25},
++  {"at": "وحين أمسك بقطعة", "x": 0.595, "y": 0.75, "w": 0.25},
++  {"at": "بينما أخرج تيتو بندقيته", "x": 0.145, "y": 0.47, "w": 0.32, "when": 0.68},
++  {"at": "حاول الفتى الهرب", "x": 0.665, "y": 0.5, "w": 0.34, "when": 0.66}
++ ]},
++ "police": {"open": false, "shots": [
++  {"at": "نهضت والتقطت المسدس", "x": 0.385, "y": 0.62, "w": 0.26},
++  {"at": "كان رجل سام ممددًا", "x": 0.645, "y": 0.54, "w": 0.27, "when": 0.66},
++  {"at": "لم أرَ تيتو في أي", "x": 0.385, "y": 0.37, "w": 0.25},
++  {"at": "وفي تلك اللحظة بالذات", "x": 0.16, "y": 0.4, "w": 0.34, "when": 0.6},
++  {"at": "وهكذا يا حضرة المحقق", "all": true, "when": 0.58}
++ ]}
++}
+diff --git a/sw.js b/sw.js
+index e64321c..43ea3ad 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,4 +1,4 @@
+-const CACHE="inkverse-v239";
++const CACHE="inkverse-v240";
+ const STORE="inkverse-stories"; // story texts, covers and fonts: kept across app updates so stories open offline
+ const SHELL=["./","index.html","thoughts.js","books.json","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+ self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
