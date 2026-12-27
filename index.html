@@ -1087,7 +1087,6 @@ function openBook(id){
   window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${b.title} — Plũme (Plume Stories)`; }catch(e){}
   const s = st(id), m = $("modal");
   const canResume = s.page>1 && s.fileId===b.fileId;
-  if(sceneOK(b)&&!startsFresh()&&readMode()==="visual") sceneLoad(b).then(k=>{ if(k) plumeScenes.warm(k); });   // picture scenes: ready before «اقرأ القصة» is tapped
   m.innerHTML = `<button class="iconbtn close" data-close aria-label="إغلاق">${I.close}</button>
    <div class="mhead">${coverHTML(b)}
     <div class="mbody"><h3 dir="auto">${esc(b.title)}</h3>${b.author?`<div class="by" dir="auto">${esc(b.author)}</div>`:""}
@@ -1145,7 +1144,6 @@ const sceneOK=b=>!!b.scenes;
 const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis = this story is being read with its pictures
 // Dec 27 (owner): every time a story is opened it starts on «Reading», at its first line, also when it was left on «Visualize». Only a page that is refreshed inside a story keeps
 // the place and the mode; «أكمل القراءة» keeps the place. For everyone, on every device («انشرها للكل»)
-const startsFresh=()=>true;
 const readMode=()=>(state["~reader"]||{}).mode==="visual"?"visual":"reading";   // the reader's choice, for every story. It lives in state, so it follows the account to other devices
 // «film» (Dec 27): the picture in an oval above the words, close-ups out of each picture (scenes.js, «film»). {story: version of its shots.json}. For everyone, on every device; a story that is not in the list keeps the text over the picture
 const FILM={"maataf-mulattakh":2,"daeni-ashrah":2}, filmOK=b=>!!FILM[b.id];
@@ -1185,7 +1183,7 @@ function renderStoryBody(el, text){
 const R = {id:null,type:null};
 async function openReader(id,opt){
   opt=opt||{}; R.viaB=false; sceneEnd();
-  if(!opt.same && startsFresh() && readMode()==="visual"){ state["~reader"]={mode:"reading"}; save(); }
+  if(!opt.same && readMode()==="visual"){ state["~reader"]={mode:"reading"}; save(); }
   if(document.documentElement.classList.contains("ns")){ const s0=st(id); s0.lr=Date.now();
     if(!opt.resume){ if((s0.progress||0)>0||(s0.scroll||0)>0){ if(s0.shelf==="done") s0.reread=true; s0.scroll=0; s0.progress=0; } } }
   // Group B runs on phones only (on wide screens the card's glass under the fading reader measured too costly)
@@ -1535,9 +1533,9 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
     // the page was refreshed (or the visitor came back to it) while a story or its card was open: the same story at the same place
     const was=!sid && !up && history.state && history.state.pl && books().find(b=>b.id===history.state.id) ? history.state : null;
     // (under the splash, once the story font is here: in another font the same line stands somewhere else)
-    // more than a minute after leaving it is no refresh but a new visit (the phone had let the page go): then the story starts afresh
-    const here=!startsFresh() || Date.now()-(+sessionStorage.getItem("inkverse:left")||Date.now())<60000;
-    if(was){ await fontIn(1800); was.k==="read" ? openReader(was.id,here?{resume:true,same:true}:{}) : openBook(was.id); }
+    // more than a minute after leaving it is no refresh but a new visit (the phone had let the page go): then the library opens, and the place waits under «أكمل القراءة»
+    const here=Date.now()-(+sessionStorage.getItem("inkverse:left")||Date.now())<60000; sessionStorage.removeItem("inkverse:left");
+    if(was && (here || was.k!=="read")){ await fontIn(1800); was.k==="read" ? openReader(was.id,{resume:true,same:true}) : openBook(was.id); }
   }catch(e){}
   setTimeout(()=>window.__trail&&window.__trail(),460);
 })();
@@ -1568,7 +1566,7 @@ function fontIn(ms){ return Promise.race([new Promise(r=>{ const l=document.getE
     setTimeout(sync); });
   [card,rd].forEach(e=>new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:["class"]}));
   window.__trail=()=>{ live=true; sync(); };
-  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") try{ sessionStorage.setItem("inkverse:left",Date.now()); }catch(e){} });      // when the page was last on the screen
+  document.addEventListener("visibilitychange",()=>{ try{ document.visibilityState==="hidden" ? sessionStorage.setItem("inkverse:left",Date.now()) : sessionStorage.removeItem("inkverse:left"); }catch(e){} });      // since when the page has not been on the screen
 })();
 // back to the library (no card, no reader open): the page title returns to the site title
 try{ const rd=document.getElementById("reader"), sc=document.getElementById("scrim"); if(rd) new MutationObserver(()=>{ if(window.__baseTitle&&!rd.classList.contains("on")&&!(sc&&sc.classList.contains("on"))) document.title=window.__baseTitle; }).observe(rd,{attributes:true,attributeFilter:["class"]}); }catch(e){}
