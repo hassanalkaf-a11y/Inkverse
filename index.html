@@ -197,7 +197,6 @@ textarea:focus{outline:none;border-color:var(--gold)}
 .rtext p{margin:0 0 1.1em;text-align:justify;text-justify:inter-word}
 .rtext p[dir="ltr"]{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.75;font-size:1.08em}
 /* pictures inside a story: still; width/height attributes keep the final size from the start, so the text never jumps */
-.rtext .stpic{display:block;width:calc(100% + 44px);max-width:none;height:auto;margin:2em -22px 2.2em;border-radius:14px;background:#0b0910}
 .rtext h2{font-size:1.25em;color:var(--gold2);text-align:center;margin:2.2em 0 1.2em;font-weight:700}
 .sthead{text-align:center;margin:10px 0 2.4em;padding-bottom:1.6em;border-bottom:1px solid var(--line2)}
 .stcover{display:block;width:78%;max-width:320px;margin:0 auto 1.6em;filter:brightness(.8) saturate(.85);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%);mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%)}
@@ -318,6 +317,24 @@ main.wrap{padding-bottom:120px}
 .reader.dockoff .rdrow,.reader.dockoff .rfpop{transform:translateY(40px) scale(.9);opacity:0;pointer-events:none}
 .reader.dockoff .rhide{transform:rotate(180deg)}
 .reader.dockoff .rfade{opacity:.35}
+/* the switch between the two ways to read, in the reader's bar (only stories with picture scenes): purple glass, silver rim, a violet light that slides */
+.rmode{position:relative;isolation:isolate;flex:none;display:grid;grid-template-columns:1fr 1fr;height:32px;padding:3px;border-radius:999px;background:rgba(30,20,48,.52);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.26)}
+.rmode[hidden]{display:none}
+.rmode::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(232,222,255,.12) 38%,rgba(232,222,255,.08) 62%,rgba(255,255,255,.34));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.rmode i{position:absolute;z-index:-1;top:3px;bottom:3px;right:3px;width:calc(50% - 3px);border-radius:999px;background:linear-gradient(180deg,rgba(172,126,240,.46),rgba(124,80,206,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(225,210,255,.36),0 2px 10px rgba(124,80,206,.28);transition:transform var(--dur-base) var(--ease-emphasized)}
+.rmode[data-mode=visual] i{transform:translateX(-100%)}
+.reader.prep .rmode i{transition:none}
+.rmode button{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:66px;margin:0;padding:0 9px;border:0;border-radius:999px;background:none;color:rgba(220,211,238,.62);font:500 12.5px/1 var(--ui);cursor:pointer;touch-action:manipulation;transition:color .25s}
+.rmode button::before{content:"";position:absolute;inset:-9px 0}   /* 44px for the finger */
+.rmode button[aria-pressed=true]{color:#f3edff}
+.rmode button:focus-visible{outline:2px solid rgba(201,168,240,.8);outline-offset:-2px}
+.rmode svg{width:15px;height:15px;flex:none}
+@media (max-width:339px){.rmode span{display:none}.rmode button{min-width:40px}}
+.reader.light .rmode{background:rgba(255,255,255,.46);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 10px rgba(70,45,110,.10)}
+.reader.light .rmode::after{background:linear-gradient(135deg,rgba(96,66,150,.40),rgba(96,66,150,.14) 38%,rgba(96,66,150,.12) 62%,rgba(96,66,150,.32))}
+.reader.light .rmode i{background:linear-gradient(180deg,rgba(150,108,220,.34),rgba(124,80,206,.24));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 .5px rgba(96,66,150,.30),0 2px 8px rgba(124,80,206,.16)}
+.reader.light .rmode button{color:rgba(58,42,84,.64)}
+.reader.light .rmode button[aria-pressed=true]{color:#38225f}
 /* paper mode */
 .reader.light{background:#f1ebdf}
 .reader.light .rtext{color:#221a30}
@@ -894,6 +911,7 @@ html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{object-position:50% 52%}
   <div class="rbar">
     <button class="rbtn" id="rClose" aria-label="إغلاق"></button>
     <div class="rt" id="rTitle" dir="auto"></div>
+    <div class="rmode" id="rMode" role="group" aria-label="طريقة القراءة" data-mode="reading" hidden><i></i><button type="button" data-m="reading" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg><span>قراءة</span></button><button type="button" data-m="visual" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="3.2"/><circle cx="8.8" cy="9.8" r="1.5"/><path d="M4.2 17.2l4.9-4.3 3.3 2.8 3.4-3.2 4.4 4"/></svg><span>مشاهد</span></button></div>
   </div>
   <div class="rprog"><i id="rProg"></i></div>
   <div class="rstage" id="rStage"></div>
@@ -1064,7 +1082,7 @@ function openBook(id){
   window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${b.title} — Plũme (Plume Stories)`; }catch(e){}
   const s = st(id), m = $("modal");
   const canResume = s.page>1 && s.fileId===b.fileId;
-  if(sceneOK(b)) sceneLoad(b);   // picture scenes: ready before «اقرأ القصة» is tapped
+  if(sceneOK(b)&&readMode()==="visual") sceneLoad(b).then(k=>{ if(k) plumeScenes.warm(k); });   // picture scenes: ready before «اقرأ القصة» is tapped
   m.innerHTML = `<button class="iconbtn close" data-close aria-label="إغلاق">${I.close}</button>
    <div class="mhead">${coverHTML(b)}
     <div class="mbody"><h3 dir="auto">${esc(b.title)}</h3>${b.author?`<div class="by" dir="auto">${esc(b.author)}</div>`:""}
@@ -1106,40 +1124,40 @@ async function loadBook(b){
 // ---- story typesetting: blank line = new paragraph, "# " = chapter heading, "***" = scene break ----
 function renderStory(el, b, text, opt){
   opt=opt||{};
-  if(opt.bodyOnly){ renderStoryBody(el, text); placePics(el, b); return; }
+  if(opt.bodyOnly){ renderStoryBody(el, text); return; }
   const head = document.createElement("div"); head.className="sthead";
   if(b.cover){ const im=document.createElement("img"); im.src=b.cover; im.alt=""; im.className="stcover"+(b.coverInvert?" inv":""); head.appendChild(im); }
   const t = document.createElement("h1"); t.dir="auto"; t.textContent = b.title; head.appendChild(t);
   const m = document.createElement("div"); m.className="stmeta"; m.textContent = [b.author, b.tag||gname(b.genre), b.minutes?`${minsAr(b.minutes)} قراءة`:""].filter(Boolean).join("  ·  "); head.appendChild(m);
   el.appendChild(head);
   if(opt.headOnly) return;
-  renderStoryBody(el, text); placePics(el, b);
+  renderStoryBody(el, text);
 }
-// ---- pictures inside a story ("pics" in books.json): one still picture after the paragraph that ends its scene, no effects ----
-// Owner's preview for now: his account (or ?ns=1) on iPhone only. Remove the iPhone test for his other devices, the owner test to publish.
-const onIPhone=()=>/iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<500);
-function placePics(el, b){
-  if(!b.pics || !(window.__OWN||isOwner()) || !onIPhone()) return;
-  const ps=[...el.querySelectorAll("p")];
-  b.pics.forEach(x=>{ const p=ps.find(p=>p.textContent.includes(x.after)); if(!p) return;   // a sentence that is no longer in the story: no picture
-    const im=new Image(x.w,x.h); im.className="stpic"; im.alt=x.alt||""; im.decoding="async"; im.loading="lazy"; im.sizes="(min-width:700px) 640px, 100vw";
-    im.srcset=[960,x.w].map(w=>`${x.file}-${w}.webp ${w}w`).join(", "); im.src=`${x.file}-${x.w}.webp`; p.after(im); });
-}
-// ---- picture scenes ("scenes": <version> in books.json): the picture is the page and the story moves through it (scenes.js) ----
+// ---- two ways to read a story that has picture scenes ("scenes": <version> in books.json): words only, or the scenes (scenes.js) ----
+// One reader, one text, one place: the switch in the reader's bar (#rMode) only puts the pictures behind the words or takes them away.
 // Owner's preview: his account on iPhone only. Drop the iPhone test for his other devices, the owner test to publish. Nobody else loads anything or sees any change.
+const onIPhone=()=>/iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<500);
 const sceneOK=b=>!!b.scenes && (window.__OWN||isOwner()) && onIPhone();
-const SC={on:null,light:false,got:{},js:null};   // on = the running scenes, light = the plain light page was asked for in this story
-function sceneLoad(b){   // script + scenes.json, once; null when anything is missing (then the story opens in the usual reader)
+const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis = this story is being read with its pictures
+const readMode=()=>(state["~reader"]||{}).mode==="visual"?"visual":"reading";   // the reader's choice, for every story. It lives in state, so it follows the account to other devices
+function sceneLoad(b){   // script + scenes.json, once, no pictures; null when anything is missing
   if(!sceneOK(b)) return Promise.resolve(null);
   if(SC.got[b.id]) return SC.got[b.id];
   const v="?v="+b.scenes, at=f=>`stories/scenes/${b.id}/${f}${v}`;
-  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=2"; x.onload=ok; x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
+  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=3"; x.onload=ok; x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
   return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js])
-    .then(([conf])=>{ const k={conf,at}; plumeScenes.warm(k); return k; }).catch(()=>{ delete SC.got[b.id]; return null; });
+    .then(([conf])=>({conf,at})).catch(()=>{ delete SC.got[b.id]; return null; });
 }
-function sceneStart(k,body){ sceneEnd(); SC.light=false;   // a story with scenes always opens in its scenes; the light button shows the usual light page
-  SC.on=plumeScenes.start({reader:$("reader"),scroll:$("rStage"),body,conf:k.conf,at:k.at,ended:()=>{ SC.on=null; applyRead(); }}); $("rProg").style.width=(st(R.id).progress||0)+"%"; applyRead(); }
-function sceneEnd(){ $("reader").classList.remove("scwait"); if(SC.on) SC.on.end(); }
+function sceneStart(k,body){ if(SC.on) SC.on.end();
+  SC.on=plumeScenes.start({reader:$("reader"),scroll:$("rStage"),body,conf:k.conf,at:k.at,ended:()=>{ SC.on=null; SC.vis=false; applyRead(); }}); SC.vis=true; applyRead(); }
+function sceneEnd(){ $("reader").classList.remove("scwait"); if(SC.on) SC.on.end(); SC.vis=false; }
+function paintMode(){ const b=books().find(x=>x.id===R.id), m=$("rMode"), now=SC.vis?"visual":"reading"; m.hidden=!(b&&sceneOK(b)); m.dataset.mode=now;
+  m.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.m===now))); }
+function pickMode(v){ const b=books().find(x=>x.id===R.id); if(!b||!sceneOK(b)||(v==="visual")===SC.vis) return;
+  state["~reader"]={mode:v}; save(); SC.vis=v==="visual"; paintMode(); $("rProg").style.width=(st(b.id).progress||0)+"%";
+  const art=$("rText"), body=art&&art.querySelector(".stbody"); if(!SC.vis||SC.on||!body||!body.querySelector("p")){ applyRead(); return; }   // text still on its way: openReaderB goes on with this choice
+  sceneLoad(b).then(k=>{ if($("rText")!==art||!SC.vis||SC.on||!$("reader").classList.contains("on")) return;
+    if(k) sceneStart(k,body); else { SC.vis=false; paintMode(); applyRead(); toast("ما قدرت أحمّل المشاهد. تأكد من النت وجرّب مرة ثانية."); } }); }
 function renderStoryBody(el, text){
   String(text).replace(/\r\n?/g,"\n").split(/\n\s*\n/).forEach(block=>{
     const s = block.trim(); if(!s) return;
@@ -1186,11 +1204,13 @@ $("rClose").innerHTML=document.documentElement.classList.contains("ns")
 if(document.documentElement.classList.contains("ns")) $("rClose").setAttribute("aria-label","رجوع");
 
 const fsN = () => Math.min(20,Math.max(7, +store.get("rFsN",12)||12));
-function applyRead(){ const r=$("reader"), lt=SC.on?SC.light:!r.classList.contains("scwait") && store.get("rLight",false); r.classList.toggle("light", lt); if(SC.on) SC.on.dark(!lt); r.classList.toggle("dockoff", store.get("rDockOff",false));
+function applyRead(){ const r=$("reader"); r.classList.toggle("light", !SC.vis&&store.get("rLight",false)); if(SC.on) SC.on.dark(SC.vis); r.classList.toggle("dockoff", store.get("rDockOff",false));
   const n=fsN(), t=$("rText"); if(t) t.style.fontSize=(n*1.75)+"px";
   $("rFrange").value=n; $("rFval").textContent=n; $("rFrange").style.setProperty("--p",((n-7)/13*100)+"%"); }
 const setFs = n => { store.set("rFsN", Math.min(20,Math.max(7,n))); applyRead(); };
-$("rTheme").onclick=()=>{ if(SC.on) SC.light=!SC.light; else store.set("rLight",!store.get("rLight",false)); applyRead(); };
+$("rTheme").onclick=()=>{ if(SC.vis){ store.set("rLight",true); pickMode("reading"); return; }   // the scenes have their own light: the light page is a page to read
+  store.set("rLight",!store.get("rLight",false)); applyRead(); };
+$("rMode").addEventListener("click",e=>{ const x=e.target.closest("button"); if(x) pickMode(x.dataset.m); });
 $("rFont").onclick=e=>{ e.stopPropagation(); const on=!$("rFpop").classList.contains("on"); $("rFpop").classList.toggle("on",on); $("rFont").classList.toggle("on",on); };
 $("rFrange").oninput=e=>setFs(+e.target.value);
 $("rFdec").onclick=()=>setFs(fsN()-1); $("rFinc").onclick=()=>setFs(fsN()+1);
@@ -1203,7 +1223,7 @@ $("rClose").onclick=()=>{ const rd=$("reader");
 // passive + one update per frame: reads scroll position and writes the progress bar at most once per frame
 let rScrollRaf=0;
 $("rStage").addEventListener("scroll",()=>{ if(R.type!=="txt"||rScrollRaf) return; rScrollRaf=requestAnimationFrame(()=>{ rScrollRaf=0;
-  if(R.type!=="txt") return; const el=$("rStage"); const f=el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight);
+  if(R.type!=="txt") return; const el=$("rStage"); const f=SC.on&&SC.on.shown()?SC.on.place():el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight);   // one place for both ways to read
   const s=st(R.id); s.scroll=f; s.progress=Math.round(f*100); $("rProg").style.width=s.progress+"%";
   if(document.documentElement.classList.contains("ns")){ s.lr=Date.now(); if(s.reread && s.progress>1 && s.progress<99){ s.shelf="reading"; delete s.reread; } }
   if(s.progress>=99&&s.shelf!=="done"){s.shelf="done";delete s.reread;toast("انتهت القصة ✦")} else if(s.shelf!=="done") s.shelf="reading";
@@ -1236,16 +1256,20 @@ async function openReaderB(id){
   stage.style.display="flex"; stage.innerHTML=`<article class="rtext" id="rText"></article>`;
   const art=$("rText"); renderStory(art,b,"",{headOnly:true});
   const body=document.createElement("div"); body.className="stbody"; art.appendChild(body);
-  const sc=sceneOK(b) ? Promise.race([sceneLoad(b),new Promise(r=>setTimeout(r,4000,null))]) : null; let scn=null;   // picture scenes (scenes.js); the text never waits longer than this for them
+  SC.vis=sceneOK(b)&&readMode()==="visual"; paintMode();
+  const sc=SC.vis ? Promise.race([sceneLoad(b),new Promise(r=>setTimeout(r,4000,null))]) : null; let scn=null;   // picture scenes (scenes.js); the text never waits longer than this for them
   if(sc) rd.classList.add("scwait");
   applyRead();
   const load=loadBook(b).then(r=>{ if(!r) throw new Error("هذه القصة غير متاحة بعد."); return sc ? sc.then(k=>{ scn=k; return r; }) : r; });
-  if(sc) load.catch(()=>{ if(tok===RB.tok){ rd.classList.remove("scwait"); applyRead(); } });
+  if(sc) load.catch(()=>{ if(tok===RB.tok){ rd.classList.remove("scwait"); SC.vis=false; paintMode(); applyRead(); } });
   let rec=null, err=null;
   await Promise.race([load.then(r=>{rec=r},e=>{err=e}), new Promise(r=>setTimeout(r,250))]);
   if(tok!==RB.tok) return;
-  const fill=(r)=>{ renderStory(body,b,r.text,{bodyOnly:true}); if(!sc) return; rd.classList.remove("scwait"); if(scn) sceneStart(scn,body); else applyRead(); };
-  const restore=()=>{ const el=stage; el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); };
+  const fill=(r)=>{ renderStory(body,b,r.text,{bodyOnly:true}); if(!sceneOK(b)) return; rd.classList.remove("scwait");
+    if(!SC.vis){ setTimeout(()=>{ if(tok===RB.tok) sceneLoad(b); },1200); return; }                    // words only: just the small script, so the switch is instant. No pictures
+    if(scn) sceneStart(scn,body); else { SC.vis=false; paintMode(); applyRead(); }
+    $("rProg").style.width=(s.progress||0)+"%"; };
+  const restore=()=>{ const el=stage; if(SC.on&&SC.on.shown()) SC.on.go(s.scroll||0); else el.scrollTop=(s.scroll||0)*(el.scrollHeight-el.clientHeight); };
   if(rec){ fill(rec); restore(); }
   else if(!err){ body.innerHTML='<div class="stskel"><i></i><i></i><i></i><i style="width:62%"></i></div>'; rd.classList.add("rbwait"); }
   else { body.innerHTML=`<div class="rload">تعذّر فتح القصة<br><small style="font-family:var(--ui);font-size:13px">${esc(errMsg(err))}</small></div>`; }

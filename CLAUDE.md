@@ -24,8 +24,7 @@ Every push to `main` is the release; friends get it at the same link automatical
   `genre` is an English key mapped by `GENRES` in index.html (Horror, Mystery, Thriller, Detective, Science Fiction, …).
   `draft: true` hides the story from everyone except the owner account (alkafabuali@gmail.com), shown with a dashed «مسودة» badge. Remove `draft` to publish. Files are still publicly fetchable on GitHub.
   `only: ["email",…]` shows the story only to those accounts (plus the owner); with `draft: true` they see it as a draft too. Owner sees a «خاصة» badge on non-draft `only` stories.
-  `pics: […]` puts still pictures inside the story (see «Pictures inside a story»).
-  `scenes: <n>` turns the story into picture scenes (see «Picture scenes»); raise the number when its pictures change (scenes.json is always asked for fresh).
+  `scenes: <n>` gives the story picture scenes and the «قراءة / مشاهد» switch (see «Picture scenes»); raise the number when its pictures change (scenes.json is always asked for fresh).
   `fill: true` makes the cover fill its square tile (default shows the whole cover).
   `new: true` shows the gold «جديد» badge until the reader opens it — move it to the newest story.
 - `stories/<id>.txt` — story text. Blank line = paragraph, `# ` = heading, `***` = scene break. Short Latin-only lines render as gold centered clues.
@@ -84,21 +83,20 @@ Every push to `main` is the release; friends get it at the same link automatical
 ## Picture scenes (Dec 27, owner's preview: his account on iPhone only)
 «The image IS the reading scene»: the picture fills the screen, the story's lines rise out of the dark over its lower half and dissolve into it. The owner saw it as a prototype and pictures, then: «ارفعها في حسابي» / «ارفعها للآيفون أول بس». First story: «دعني أشرح» (his 3 Gemini pictures).
 - `scenes.js` = everything (header comment explains the format); `stories/scenes/<id>/scenes.json` = which paragraphs belong to which picture and where the view looks; pictures `<name>-<1344|2016|2688>.webp` (2688 = a clean 2× of his originals, nothing redrawn).
-- Hooks in index.html: `sceneOK` (the gate), `sceneLoad` (script + json, warmed up when the card opens), `sceneStart` / `sceneEnd`, `SC`. `openReaderB` loads the scenes next to the text (max 4 s, else the usual reader) and starts them before the saved place is restored. Everything visual is scoped to `.reader.scenes`.
-- The story text is only wrapped in `<section class="im-scene">`, never changed. Paragraphs outside every scene stay on the plain dark page (owner's rule: only paragraphs that describe a picture get one). For «دعني أشرح»: room P1–3, grocery P4–6, police P35–37, room again P38 (Claude's addition, can go); P7–34 plain until the gun and biscuit pictures exist.
+- **Two ways to read (Dec 27, owner's brief «dual reading experience»):** the switch `#rMode` in the reader's bar, «قراءة» (book icon) / «مشاهد» (picture icon), shown only for stories with `scenes`. One reader, one text, one place.
+  - Reading (the default for a first-time reader): the usual reader, pixel-identical, no pictures and no scene files except the small script + json fetched 1.2 s after opening so the switch is instant. Visual: the scenes.
+  - Choice = `state["~reader"].mode`, for every story; it is saved and synced like a story entry (newest wins), so it follows the account. `readMode()` reads it, `pickMode(v)` changes it, `paintMode()` draws the switch, `SC.vis` = this story is showing its pictures now.
+  - Switching only toggles `.reader.scenes`: text is never rendered or fetched again. Both layouts have the same text column (596px at most, 36px sides), so line breaks are identical and the words at 64% of the height do not move (measured ≤0.6px on 8 screens). `scenes.js` keeps pairs of positions (`knots`) for both layouts; `s.scroll` / `s.progress` are always in units of the usual page (`SC.on.place()` / `SC.on.go()`), so a place saved in one mode opens at the same words in the other. If you change the padding, width or bottom space of `.rtext`, change the `.reader.scenes.txt .rtext` rule with it.
+  - The light button belongs to Reading: pressed in Visual it goes to the light page.
+- Hooks in index.html: `sceneOK` (the gate), `sceneLoad` (script + json; `plumeScenes.warm` starts the first picture while the card is open, Visual only), `sceneStart` / `sceneEnd`, `SC`. In Visual `openReaderB` loads the scenes next to the text (max 4 s, else words only). Everything visual is scoped to `.reader.scenes`.
+- A scene's paragraphs only get a `<section class="im-scene">` around them; the text is never changed. Paragraphs outside every scene stay on the plain dark page (owner's rule: only paragraphs that describe a picture get one). For «دعني أشرح»: room P1–3, grocery P4–6, police P35–37, room again P38 (Claude's addition, can go); P7–34 plain until the gun and biscuit pictures exist.
 - The picture stands still while it is read; it glides to the next person only with the reader's own scrolling. No blur, no glass card, no camera or light effects (rejected before). One passive scroll listener, one frame callback, transforms only.
 - **Pull-back (owner's request, Dec 27: «هنا أبغاك تعمل زوم أوت وتظهر المشهد الأخير بالكامل»):** a stop with `"all": true` makes the view step back until the whole picture is on the screen (P37 «وهكذا يا حضرة المحقق», police). Follows the scrolling over half a screen with ~0.1 s of softening; `.im-edge` strips melt the picture's head and foot into the dark; `.im-scene.wide` keeps the whole picture alone for a moment before the room returns. Checkpoint before: `34b7422`.
-- Text size, saved place, progress and the light button work: a story with scenes always opens in its scenes, the light button shows the usual light page (with the still pictures below) for that reading only and never changes the saved theme.
-- If the script, scenes.json or a picture is missing: usual reader / plain dark text.
+- If the script or scenes.json is missing: words only (a toast when the switch was tapped). If a picture is missing: that scene is plain dark text.
 - **Gate:** `sceneOK`. After he approves on his iPhone remove `onIPhone()`; publish to everyone only when he says so. Test link without sign-in (iPhone user agent): `?ns=1&story=<id>`.
-- His pictures are landscape, so a portrait phone shows about a third of the width at a time; vertical 9:16 versions would fill it better. Checkpoint before: `1df65f2`.
-
-## Pictures inside a story (Dec 27, owner's preview: his account on iPhone only; now only the light page and the fallback of «Picture scenes»)
-One still picture after the paragraph that ends its scene. **No effects of any kind** (owner: «بدون أي إفكت أو أي تأثيرات، خليها صورة ثابتة»). First story: «دعني أشرح», 3 pictures the owner drew with Gemini: interrogation room, grocery, police.
-- `pics` in the story's books.json entry: `{"file":"stories/pics/<id>/<name>","w","h","after":"words from the paragraph it follows","alt"}`; files `<name>-1344.webp` and `<name>-960.webp` (WebP q82 of his originals, never upscaled). `placePics(el,b)` in index.html inserts them after `renderStoryBody`; the text and its layout are not touched, the size is reserved so nothing jumps.
-- **Gate:** owner (`window.__OWN` or `isOwner()`) + iPhone (`onIPhone()`). After he approves on his iPhone remove the iPhone test (his other devices); publish to everyone only when he says so. Test link without sign-in: `?ns=1&story=<id>`.
-- Rejected and removed the same day: «cinematic scenes» (pinned picture, moving camera, light effects, characters appearing with the text): «الإفكت هذا طلعت سيئة جدا». It lives only in git history (`33f0248`); don't bring it back.
-- No pictures yet for the gun (P7–9) and the biscuit/shot (P28–32) paragraphs. Checkpoint before: `f5f8a24`.
+- His pictures are landscape, so a portrait phone shows about a third of the width at a time; vertical 9:16 versions would fill it better. Checkpoint before the scenes: `1df65f2`, before the two modes: `48f0b4e`.
+- No pictures yet for the gun (P7–9) and the biscuit/shot (P28–32) paragraphs.
+- Tried and removed the same day, don't bring back: still pictures between paragraphs (`pics`, `placePics`, last in `48f0b4e`; Reading mode has no pictures at all) and the first «cinematic scenes» (pinned picture on the top half, moving camera, light effects, characters appearing with the text; `33f0248`): «الإفكت هذا طلعت سيئة جدا».
 
 ## Checks before pushing
 - `node -e` parse every inline `<script>` (no build step catches syntax errors).

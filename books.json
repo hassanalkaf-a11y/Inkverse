@@ -9,12 +9,7 @@
   "cover": "stories/daeni-ashrah.jpg",
   "file": "stories/daeni-ashrah.txt",
   "fill": true,
-  "scenes": 1,
-  "pics": [
-   {"file": "stories/pics/daeni-ashrah/room", "w": 1344, "h": 756, "after": "ما إن دخل المحقق", "alt": "غرفة تحقيق: الراوي جالس على الطاولة، والمحقق عند الباب"},
-   {"file": "stories/pics/daeni-ashrah/store", "w": 1344, "h": 756, "after": "لم أعطه اهتمامًا كبيرًا", "alt": "بقالة تيتو: تيتو خلف الصندوق، والراوي عند البسكويت، ورجل ضخم، وفتى بقبعة حمراء"},
-   {"file": "stories/pics/daeni-ashrah/police", "w": 1344, "h": 756, "after": "وهكذا يا حضرة المحقق", "alt": "الشرطة تدخل البقالة، والراوي خلف الصندوق المفتوح وفي يده مسدس"}
-  ]
+  "scenes": 1
  },
  {
   "id": "lujub-alablaq",
