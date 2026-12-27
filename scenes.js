@@ -57,7 +57,7 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
 .im-pic.on .im-edge,.im-pic.under .im-edge{will-change:transform,opacity}
 .reader.scenes .im-scene.wide{padding-bottom:calc(var(--H,100svh)*.62)}      /* a quiet moment with the whole picture before the next scene */
 
-/* «film»: the picture has the upper part of the screen for itself (--stage, set by measure()), the story its own section under a fine line; nothing lies over the picture or behind the words */
+/* «film»: the picture has the upper part of the screen for itself (--stage, set by measure()), the story its own section below; nothing lies over the picture or behind the words */
 .reader.film{--ground:0,0,0;--plum:0,0,0}
 html.ns .reader.scenes.film{--rbg:rgb(0,0,0)}
 .film .im-back{display:none}
@@ -71,12 +71,10 @@ html.ns .reader.scenes.film{--rbg:rgb(0,0,0)}
 .im-cam::before,.im-cam::after{content:"";position:absolute;z-index:1;top:0;bottom:0;left:-1px;width:7%;background:linear-gradient(to right,#000 2px,rgba(0,0,0,0))}
 .im-cam::after{left:auto;right:-1px;background:linear-gradient(to left,#000 2px,rgba(0,0,0,0))}
 .im-cam.whole .im-edge,.im-cam.whole::before,.im-cam.whole::after{opacity:1}
-.im-iris,.im-shade,.im-dark{position:absolute;left:0;top:0;pointer-events:none}
-.im-iris{z-index:3;opacity:0;will-change:transform,opacity}
-.im-shade{z-index:4;width:100%;height:100%;background:linear-gradient(to bottom,rgba(0,0,0,.52),rgba(0,0,0,.18) 9%,rgba(0,0,0,0) 18%),linear-gradient(to top,#000,rgba(0,0,0,.70) 3%,rgba(0,0,0,.30) 7.5%,rgba(0,0,0,.07) 12%,rgba(0,0,0,0) 15%)}
+.im-iris,.im-dark{position:absolute;left:0;top:0;pointer-events:none}
+.im-iris{z-index:3;will-change:transform}
 .im-dark{z-index:5;width:100%;height:100%;background:#000;will-change:opacity}
-.im-rule{display:none;position:absolute;z-index:2;left:0;right:0;top:var(--stage,58%);height:26px;pointer-events:none;background:linear-gradient(to bottom,#000 22%,rgba(0,0,0,0))}      /* lines leave softly under the line, never over the picture */
-.im-rule::before{content:"";position:absolute;top:0;left:50%;width:min(62%,440px);height:1px;transform:translateX(-50%);background:linear-gradient(to right,rgba(212,200,238,0),rgba(212,200,238,.46),rgba(212,200,238,0))}
+.im-rule{display:none;position:absolute;z-index:2;left:0;right:0;top:var(--stage,58%);height:28px;pointer-events:none;background:linear-gradient(to bottom,#000 18%,rgba(0,0,0,0))}      /* lines leave softly below the picture, never over it */
 .reader.scenes.film .im-rule{display:block}
 
 .reader.scenes .rstage{position:absolute;inset:0;z-index:1;padding:0;overflow-x:hidden;overflow-anchor:none;overscroll-behavior:contain;outline:0}   /* the place is kept here (settle, hold), not by the browser as well */
@@ -93,8 +91,8 @@ html.ns .reader.scenes.film{--rbg:rgb(0,0,0)}
 .reader.scenes .im-scene.past{opacity:0}                       /* its lines already dissolved into the picture, so they don't come back when it goes */
 
 /* film: the words run on as on the usual page, one column under the picture */
-.reader.scenes.film .sthead{padding:calc(var(--stage,58svh) + 34px) 0 20px}
-.reader.scenes.film .sthead h1{font-size:clamp(38px,10.6vw,64px)}
+.reader.scenes.film .sthead{padding:calc(var(--stage,70svh) + 12px) 0 14px}
+.reader.scenes.film .sthead h1{font-size:clamp(34px,9.8vw,60px)}
 .reader.scenes.film .im-scene,.reader.scenes.film .im-scene+.im-scene{padding-top:0;padding-bottom:0}
 .reader.scenes.film .im-scene.wide:not(.last){padding-bottom:calc(var(--H,100svh)*.13)}
 .reader.scenes.film .im-scene .im-pause{margin-top:calc(var(--H,100svh)*.15)}
@@ -174,17 +172,17 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
   });
 
   let W = 0, H = 0, cur = null, old = null, frameAsk = 0, gone = .42, alive = true, spot = null, moved = 0, rest = 0, turn = 0, seen = 0, away = false, popped = false;
-  let plain = null, wide = null, knots = [[0, 0]], pin = null, soon = 0, fade = 0, tidy = 0, gone1 = null; const EYE = .64;                          // EYE = the height of the screen where the eyes read
+  let plain = null, wide = null, knots = [[0, 0]], pin = null, soon = 0, fade = 0, tidy = 0, gone1 = null; const EYE = .64, LOW = film ? .81 : EYE;                          // EYE = the height of the screen where the eyes read, LOW = the same in the scenes
   const on = () => reader.classList.contains("scenes"), joined = e => !!e && e.classList.contains("im-scene");
   // top and foot of every paragraph in the layout of this moment, measured from the top of the reader with nothing scrolled
   const edges = () => { const o = reader.getBoundingClientRect().top - scroll.scrollTop, y = []; for (const p of all) { const r = p.getBoundingClientRect(); y.push(r.top - o, r.bottom - o); } return { y, max: Math.max(1, scroll.scrollHeight - scroll.clientHeight) }; };
   // pairs of scroll positions [in the scenes, on the usual page] that have the same words at the height of the eyes; both start at 0 and end together
-  const knit = () => { if (!plain || !wide) return; const E = reader.clientHeight * EYE, p = plain.y, v = wide.y; knots = [[0, 0]];
+  const knit = () => { if (!plain || !wide) return; const E = reader.clientHeight * EYE, V = reader.clientHeight * LOW, p = plain.y, v = wide.y; knots = [[0, 0]];
     const add = (a, b) => { const l = knots[knots.length - 1]; if (a > l[0] && b > l[1] && a < wide.max - 1 && b < plain.max - 1) knots.push([a, b]); };
-    const d = v[0] - p[0]; add(Math.max(20, 20 + d), Math.max(20, 20 - d));                                 // the headers differ in height: right from the first lines the words keep their place
-    p.forEach((y, k) => { const a = v[k] - E, b = y - E; if (a > 20 && b > 20) add(a, b);
+    const d = v[0] - p[0] - V + E; add(Math.max(20, 20 + d), Math.max(20, 20 - d));                                 // the headers differ in height: right from the first lines the words keep their place
+    p.forEach((y, k) => { const a = v[k] - V, b = y - E; if (a > 20 && b > 20) add(a, b);
       // where the scenes leave the picture alone between two paragraphs, the nearer paragraph keeps its place
-      const g = p[k + 1] - y; if (k % 2 && k + 1 < p.length && v[k + 1] - v[k] > g + 4) { add(a + g / 2, b + g / 2); add(v[k + 1] - E - g / 2, b + g / 2 + .01); } }); knots.push([wide.max, plain.max]); };
+      const g = p[k + 1] - y; if (k % 2 && k + 1 < p.length && v[k + 1] - v[k] > g + 4) { add(a + g / 2, b + g / 2); add(v[k + 1] - V - g / 2, b + g / 2 + .01); } }); knots.push([wide.max, plain.max]); };
   const cross = (side, y) => { const o = 1 - side; let a = knots[0]; for (const b of knots) { if (y <= b[side]) return a === b ? b[o] : a[o] + (b[o] - a[o]) * (y - a[side]) / (b[side] - a[side]); a = b; } return a[o]; };
   // for the switch: going straight back, with no scrolling in between, returns to exactly where it came from
   const swap = (side, y) => { const to = pin && Math.abs(pin[side] - y) < 1.5 ? pin[1 - side] : cross(side, y); pin = side ? [to, y] : [y, to]; return to; };
@@ -274,18 +272,18 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
      together the camera simply glides over. All of it runs on time, never on the finger: transform and opacity only, handed to the compositor.
      The window with the picture stands still in the upper part of the screen; the story runs under it in its own section (his brief of the same night: picture above, words below, nothing overlaps). */
   const lens = film && (() => {
-    const sets = [front].map(h => { const iris = document.createElement("canvas"), dark = box("im-dark"); iris.className = "im-iris"; h.append(iris, box("im-shade"), dark); return { iris, dark }; });
-    const irises = sets.map(e => e.iris), darks = sets.map(e => e.dark), T = p => `translate3d(${p[0].toFixed(2)}px,${p[1].toFixed(2)}px,0) scale(${p[2].toFixed(5)})`, S = k => `scale(${k})`;
-    let shot = null, want = null, phase = "dark", run = [], timer = 0, turnNo = 0, w0 = 0, h0 = 0, hs = 0, wp = 0, cy = 0;        // hs = height of the window, wp = width of the picture in it, cy = the height its subject stands at
+    const sets = [front].map(h => { const iris = document.createElement("canvas"), dark = box("im-dark"); iris.className = "im-iris"; h.append(iris, dark); return { iris, dark }; });
+    const irises = sets.map(e => e.iris), darks = sets.map(e => e.dark), T = p => `translate3d(${p[0].toFixed(2)}px,${p[1].toFixed(2)}px,0) scale(${p[2].toFixed(5)})`, S = (k, y = k) => `scale(${k.toFixed(4)},${y.toFixed(4)})`;
+    let shot = null, want = null, phase = "dark", run = [], timer = 0, turnNo = 0, w0 = 0, h0 = 0, hs = 0, wp = 0, rx = 0, ry = 0, cy = 0;        // hs = height of the part above the text; the frame is an oval: rx, ry = its half axes, wp = its width, cy = the height of its middle
     const same = (a, b) => a === b || !!a && !!b && a.s === b.s && a.k === b.k, view = q => q.k < 0 ? q.s.wide : q.s.shots[q.k];
-    // 1 = the soft frame is on. A picture shown whole does without it; so does one that introduces itself, if it fills the screen from side to side
-    const ring = q => view(q).all && (q.k >= 0 || wp > W - 2) ? 0 : 1;
+    // the frame stands upright round a close-up and lies down round a picture seen whole
+    const flat = q => q.k >= 0 && view(q).all ? .60 : 1, frame1 = (q, k = 1) => S(k, k * flat(q));
     const set = (l, k, v) => l.forEach(e => { e.style[k] = v; }), wait = (ms, f) => { clearTimeout(timer); timer = setTimeout(f, ms); };
     const play = (l, frames, o) => l.forEach(e => run.push(e.animate(frames, { fill: "backwards", ...o })));
     const stop = () => { run.forEach(a => a.cancel()); run = []; clearTimeout(timer); };
     // what is on the screen at this moment, also in the middle of a move; everything stops there
-    const freeze = () => { const m = shot && new DOMMatrixReadOnly(getComputedStyle(shot.s.cams[0]).transform), i = getComputedStyle(irises[0]), n = { p: m && [m.m41, m.m42, m.a], dark: +getComputedStyle(darks[0]).opacity, iris: +i.opacity, open: new DOMMatrixReadOnly(i.transform).a };
-      if (shot) set(shot.s.cams, "transform", T(n.p)); set(darks, "opacity", n.dark); set(irises, "opacity", n.iris); set(irises, "transform", S(n.open)); stop(); return n; };
+    const freeze = () => { const m = shot && new DOMMatrixReadOnly(getComputedStyle(shot.s.cams[0]).transform), i = getComputedStyle(irises[0]), n = { p: m && [m.m41, m.m42, m.a], dark: +getComputedStyle(darks[0]).opacity, open: i.transform };
+      if (shot) set(shot.s.cams, "transform", T(n.p)); set(darks, "opacity", n.dark); set(irises, "transform", n.open); stop(); return n; };
     // the way from one place to another: the point it is about goes straight to its new place on the screen while the picture grows evenly round it
     const ease = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, soft = t => t * t * t * (t * (6 * t - 15) + 10);
     const way = (a, b, fx, fy, e, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const p = e(i / n), z = a[2] * (b[2] / a[2]) ** p, x = a[0] + fx * a[2], y = a[1] + fy * a[2]; return { transform: T([x + (b[0] + fx * b[2] - x) * p - fx * z, y + (b[1] + fy * b[2] - y) * p - fy * z, z]) }; });
@@ -298,26 +296,26 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
       if (other) { put(s); await Promise.race([Promise.all(s.imgs.map(i => i.decode ? i.decode().catch(() => {}) : 0)), new Promise(r => setTimeout(r, 260))]); if (no !== turnNo || !alive) return; if (!same(want, goal)) return rise(from); }
       let a = f; if (!calm.matches) { const q = v.all ? 1.035 : .95; a = [W / 2 - (W / 2 - f[0]) * q, cy - (cy - f[1]) * q, f[2] * q];
         if (from && from.s === s && !v.all && !view(from).all) { const o = view(from), dx = (v.x - o.x) * s.iw * f[2], dy = (v.y - o.y) * s.ih * f[2], d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, wp * .15) / d; a = [a[0] + dx * m, a[1] + dy * m, a[2]]; } }
-      phase = "rise"; edge(); set(darks, "opacity", 0); set(irises, "opacity", ring(goal)); set(irises, "transform", S(1));
+      phase = "rise"; edge(); set(darks, "opacity", 0); set(irises, "transform", frame1(goal));
       if (calm.matches) { play(darks, [{ opacity: 1 }, { opacity: 0 }], { duration: 280 }); return wait(300, rested); }
       play(s.cams, [{ transform: T(a) }, { transform: T(f) }], { duration: 2600, easing: "cubic-bezier(.14,.62,.2,1)" });
       play(darks, [{ opacity: 1 }, { opacity: 0 }], { duration: 1150, delay: 40, easing: "cubic-bezier(.32,0,.3,1)" });
-      if (!v.all) play(irises, [{ transform: S(.80) }, { transform: S(1) }], { duration: 1700, easing: "cubic-bezier(.2,.5,.2,1)" });
+      play(irises, [{ transform: frame1(goal, .82) }, { transform: frame1(goal) }], { duration: 1700, easing: "cubic-bezier(.2,.5,.2,1)" });
       wait(v.all ? 1500 : 900, rested); };
     // into the dark: the light closes from the edges and the camera sets off towards the next close-up
     const dim = () => { const n = freeze(), from = shot, s = shot.s; ++turnNo; phase = "dim"; const t = calm.matches ? 160 : 130 + 470 * (1 - n.dark); let to = n.p;
       if (!calm.matches && want && want.s === s && !view(want).all) { const v = view(want), dx = W / 2 - (n.p[0] + v.x * s.iw * n.p[2]), dy = cy - (n.p[1] + v.y * s.ih * n.p[2]), d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, wp * .15) / d; to = [n.p[0] + dx * m, n.p[1] + dy * m, n.p[2]]; }
-      set(s.cams, "transform", T(to)); set(darks, "opacity", 1); set(irises, "transform", S(.86));
+      set(s.cams, "transform", T(to)); set(darks, "opacity", 1); set(irises, "transform", frame1(from, .88));
       play(s.cams, [{ transform: T(n.p) }, { transform: T(to) }], { duration: t, easing: "cubic-bezier(.55,0,.85,.6)" });
       play(darks, [{ opacity: n.dark }, { opacity: 1 }], { duration: t, easing: "cubic-bezier(.42,0,.68,1)" });
-      if (!calm.matches) play(irises, [{ transform: S(n.open) }, { transform: S(.86) }], { duration: t, easing: "cubic-bezier(.4,0,.8,.7)" });
+      if (!calm.matches) play(irises, [{ transform: n.open }, { transform: frame1(from, .88) }], { duration: t, easing: "cubic-bezier(.4,0,.8,.7)" });
       wait(t + 40, () => rise(from)); };
     // in the light: from the whole picture into the close-up (the dark closes round it), back out again, or over to a place close by
     const travel = zoom => { const n = freeze(), s = shot.s, v = view(want), about = v.all ? view(shot) : v, t = zoom ? 2700 : 1900; ++turnNo; const a = about.all ? [.5, .5] : [about.x, about.y]; shot = want; phase = "travel"; edge();
-      set(s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "opacity", ring(shot)); set(irises, "transform", S(1));
+      set(s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "transform", frame1(shot));
       play(s.cams, way(n.p, v.f, a[0] * s.iw, a[1] * s.ih, zoom ? soft : ease), { duration: t, easing: "linear" });
       play(darks, zoom ? [{ opacity: n.dark }, { opacity: 0 }] : [{ opacity: n.dark, easing: "ease-in-out" }, { opacity: .5, offset: .46, easing: "ease-in-out" }, { opacity: 0 }], { duration: zoom ? 500 : t });
-      play(irises, [{ opacity: n.iris, transform: S(zoom && n.iris < .05 ? 1.5 : n.open) }, { opacity: ring(shot), transform: S(zoom && !ring(shot) ? 1.5 : 1) }], { duration: zoom ? t * .86 : t, easing: "cubic-bezier(.45,0,.35,1)" });
+      play(irises, [{ transform: n.open }, { transform: frame1(shot) }], { duration: zoom ? t * .92 : t, easing: "cubic-bezier(.5,0,.3,1)" });
       wait(t * .82, rested); };
     // two close-ups are neighbours when the second one is already partly in the frame of the first
     const beside = (a, b) => { const v = view(a), q = view(b), z = q.f[2]; return Math.hypot((v.x - q.x) * a.s.iw * z, (v.y - q.y) * a.s.ih * z) < wp * .78; };
@@ -327,28 +325,30 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
         if (a !== b) { if (b || want.k === 0 || shot.k > want.k) return travel(true); } else if (phase !== "travel" && beside(shot, want)) return travel(false); }
       dim(); };
     return {
-      // the window: 58 % of an upright screen, 60 % of one on its side, but always at least five and a half lines for the story
-      stage() { const line = parseFloat(getComputedStyle(all[0]).lineHeight) || 43; return Math.round(Math.max(H * .46, Math.min(H * (tall.matches ? .58 : .60), H - 5.5 * line))); },
+      // the part above the text: his drawing (Dec 27, 22:22) puts the oval between 13 and 70 % of the screen; but always at least five and a half lines for the story
+      stage() { const line = parseFloat(getComputedStyle(all[0]).lineHeight) || 43; return Math.round(Math.max(H * .46, Math.min(H * .705, H - 5.5 * line))); },
       // places of the camera on this screen, and the scroll position from which each close-up is the one being read
       fit(o, last) {
-        const clip = (v, a, b) => Math.min(b, Math.max(a, v)); hs = lens.stage(); wp = Math.min(W, hs * 2.39); cy = hs * .53;
-        // on a wide window the same subject gets more air at its sides, and the picture always fills the window
-        const asp = wp / hs, air = tall.matches ? Math.max(1, asp / .81 * .92) : asp / .81 * .74;
+        const clip = (v, a, b) => Math.min(b, Math.max(a, v)); hs = lens.stage();
+        // the oval: below the bar, never as wide as the screen; upright on an upright screen, lying on a wide one
+        const bar = H < 520 ? 4 : (reader.querySelector(".rbar") || {}).offsetHeight || 60, top = bar + H * .035, foot = hs - 6; ry = (foot - top) / 2; cy = (foot + top) / 2; rx = Math.min(W * .455, ry * (tall.matches ? .90 : 1.62)); wp = rx * 2;
+        const asp = rx / ry, air = tall.matches ? Math.max(1, asp / .81) * 1.12 : asp / .81 * .86;
         scenes.forEach(s => { s.cams.forEach(c => { c.style.width = s.iw + "px"; c.style.height = s.ih + "px"; });
-          const pose = v => { const z = wp / Math.min(1, asp * s.ih / s.iw, v.w * air) / s.iw; return [clip(W / 2 - v.x * s.iw * z, (W + wp) / 2 - s.iw * z, (W - wp) / 2), clip(cy - (v.y == null ? .5 : v.y) * s.ih * z, hs - s.ih * z, 0), z]; };
-          const z1 = Math.min(wp / .86 / s.iw, hs / s.ih);      // seen whole; on a phone the last hundredths at the sides, which melt into the black anyway, are given for size
-          s.wide.f = pose(s.wide); s.shots.forEach(v => { v.f = v.all ? [(W - s.iw * z1) / 2, Math.max(0, (hs - s.ih * z1) * .56), z1] : pose(v); }); });
-        // when: the sentence stands in the upper half of the story's section. Never closer together than two lines
-        let at = -1; scenes.forEach((s, n) => { s.enter = n ? Math.max(s.top - H * .84, at + 84) : -1; at = s.enter;
-          s.shots.forEach((v, i) => { v.there = !i && s.near ? s.enter : Math.max(v.m.getBoundingClientRect().top - o - H * ((v.when || (i ? .70 : .76)) + .08), at + (i ? 84 : n ? 56 : 13)); at = v.there; }); });
+          const pose = v => { const z = wp / Math.min(1, asp * s.ih / s.iw, v.w * air) / s.iw; return [clip(W / 2 - v.x * s.iw * z, W / 2 + rx - s.iw * z, W / 2 - rx), clip(cy - (v.y == null ? .5 : v.y) * s.ih * z, cy + ry - s.ih * z, cy - ry), z]; };
+          const z1 = Math.min(wp / s.iw, ry * 2 / s.ih);      // seen whole
+          s.wide.f = pose(s.wide); s.shots.forEach(v => { v.f = v.all ? [(W - s.iw * z1) / 2, cy - s.ih * z1 / 2, z1] : pose(v); }); });
+        // when: the sentence stands in the middle of the story's section. Never closer together than two lines
+        const low = hs / H, spot = w => H * (low + (1 - low) * (.48 + (w - .70) * 2));
+        let at = -1; scenes.forEach((s, n) => { s.enter = n ? Math.max(s.top - H * (low + (1 - low) * .80), at + 84) : -1; at = s.enter;
+          s.shots.forEach((v, i) => { v.there = !i && s.near ? s.enter : Math.max(v.m.getBoundingClientRect().top - o - spot(v.when || (i ? .70 : .76)), at + (i ? 84 : n ? 56 : 13)); at = v.there; }); });
         let end = last - 2; for (const s of [...scenes].reverse()) { for (const v of [...s.shots].reverse()) { v.there = Math.min(v.there, end); end = v.there - 40; } s.enter = Math.min(s.enter, end + (s.near ? 40 : 0)); end = s.enter - 40; }
         scenes.forEach((s, n) => { s.leave = scenes[n + 1] ? scenes[n + 1].enter : Infinity; });
         if (w0 === W && h0 === hs) return; w0 = W; h0 = hs; stop();
-        // the dark round a close-up: a soft frame close to the borders of the window, drawn once, small, and stretched; beyond it pure black
-        const cw = 240, ch = Math.max(40, Math.round(cw * hs / W)), px = new ImageData(cw, ch);
-        for (let j = 0, i = 3; j < ch; j++) for (let k = 0; k < cw; k++, i += 4) { const u = Math.abs((k + .5) / cw - .5) * 4 * W / wp, q = Math.abs((j + .5) / ch - .5) * 4, d = (u ** 5 + q ** 5) ** .2, e = Math.min(1, Math.max(0, (d - .76) / .24)); px.data[i] = Math.round(255 * e * e * (3 - 2 * e)); }
-        irises.forEach(c => { c.width = cw; c.height = ch; c.getContext("2d").putImageData(px, 0, 0); Object.assign(c.style, { width: W * 2 + "px", height: hs * 2 + "px", left: -W / 2 + "px", top: -hs / 2 + "px" }); });
-        if (shot) { const v = view(shot); set(shot.s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "opacity", ring(shot)); set(irises, "transform", S(1)); phase = "rest"; } },
+        // the dark round the oval: drawn once, small, and stretched; its edge melts like the cover's in Reading, beyond it pure black
+        const cw = 260, tall2 = 2.7, ch = Math.round(cw * hs * tall2 / (W * 2)), px = new ImageData(cw, ch);
+        for (let j = 0, i = 3; j < ch; j++) for (let k = 0; k < cw; k++, i += 4) { const d = Math.hypot(((k + .5) / cw - .5) * W * 2 / rx, ((j + .5) / ch - .5) * hs * tall2 / ry), e = Math.min(1, Math.max(0, (d - .66) / .33)); px.data[i] = Math.round(255 * e * e * (3 - 2 * e)); }
+        irises.forEach(c => { c.width = cw; c.height = ch; c.getContext("2d").putImageData(px, 0, 0); Object.assign(c.style, { width: W * 2 + "px", height: hs * tall2 + "px", left: -W / 2 + "px", top: cy - hs * tall2 / 2 + "px" }); });
+        if (shot) { const v = view(shot); set(shot.s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "transform", frame1(shot)); phase = "rest"; } },
       aim(s, y) { let k = -1; if (s) { if (s.near) k = 0; s.shots.forEach((v, i) => { if (y >= v.there - (want && want.s === s && want.k >= i ? 30 : 0)) k = Math.max(k, i); }); reader.classList.add("lit"); }
         const q = s ? { s, k } : null; if (!same(q, want)) { want = q; next(); } },
       reset() { ++turnNo; stop(); shot = want = null; phase = "dark"; put(null); set(darks, "opacity", 1); set(irises, "transform", S(1)); },
@@ -358,7 +358,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
 
   let was = ""; const size = () => [reader.clientWidth, reader.clientHeight, body.offsetHeight].join();
   // the words under the reader's eyes stay there when the text size, the theme, the font or turning the phone changes the layout
-  const eye = () => reader.getBoundingClientRect().top + reader.clientHeight * EYE;
+  const eye = () => reader.getBoundingClientRect().top + reader.clientHeight * (on() ? LOW : EYE);
   const note = () => { const y = eye(), p = all.find(p => p.getBoundingClientRect().bottom > y) || all[all.length - 1], r = p.getBoundingClientRect(); spot = scroll.scrollTop > 40 ? { p, part: (y - r.top) / Math.max(1, r.height) } : null; };
   const hold = () => { if (!spot || performance.now() - moved < 160) return; const r = spot.p.getBoundingClientRect(), d = r.top + spot.part * r.height - eye(); if (Math.abs(d) > 2) scroll.scrollTop += d; };
   const onScroll = () => { if (size() === was) moved = performance.now(); frameAsk = frameAsk || requestAnimationFrame(draw); clearTimeout(rest); rest = setTimeout(note, 180); };
