@@ -9,8 +9,12 @@
      scenes: [{pic, from, to, x, stops: [{at, x}]}]    from / to = words from the first and last paragraph of the scene
              x = the point of the picture (0 left .. 1 right) in the middle of a tall phone screen. The picture stays still while it is read;
              when the sentence that starts with "at" comes up, it glides to the next x with the reader's own scrolling, never by itself.
+             "y" (0 top .. 1 bottom, with any x) tilts the view: that height of the picture stands in the middle of the clear upper part of the screen,
+             for something that lies low in the picture. Without it the view starts at the top of the picture.
              {at, x, "cut": true} changes the view with a dissolve instead of a glide: for a jump to the other end of the picture.
              {at, "all": true} pulls the view back instead until the whole picture is on the screen, its foot where the lines dissolve.
+             a stop may also say "when" (height of its sentence on the screen, 0 top .. 1 bottom, when the view arrives) and "over" (how much
+             scrolling the move takes, in screens) if the usual timing leaves the person of the sentence before too early.
    The controls (text size, light, dock arrow) step back while reading on and return on scrolling back, a tap, or at either end.
    The words are never changed or moved; a scene's paragraphs only get a <section> around them. Paragraphs outside every scene stay on the plain dark page. If a sentence is missing
    or a picture cannot load, that scene is plain text. Everything is scoped to .reader.scenes: without that class the reader is the usual one.
@@ -44,7 +48,8 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
   linear-gradient(to top,rgb(var(--ground)) 20%,rgba(var(--ground),.86) 30%,rgba(var(--plum),.64) 44%,rgba(var(--plum),.28) 56%,rgba(var(--plum),0) 69%)}
 .im-back .im-pic img,.im-back .im-pic::after,.im-back .im-edge{top:calc(var(--cut,0px)*-1)}
 .im-edge{position:absolute;left:0;right:0;top:0;opacity:0;background:linear-gradient(to bottom,rgb(var(--ground)) 3px,rgba(var(--ground),.72) 34%,rgba(var(--ground),0))}   /* a picture seen whole: its head and foot melt into the dark */
-.im-edge.foot{background:linear-gradient(to top,rgb(var(--ground)) 3px,rgba(var(--ground),.62) 36%,rgba(var(--ground),0))}
+.im-edge{transform-origin:50% 0}
+.im-edge.foot{transform-origin:50% 100%;background:linear-gradient(to top,rgb(var(--ground)) 3px,rgba(var(--ground),.62) 36%,rgba(var(--ground),0))}
 .im-pic.on .im-edge,.im-pic.under .im-edge{will-change:transform,opacity}
 .reader.scenes .im-scene.wide{padding-bottom:calc(var(--H,100svh)*.62)}      /* a quiet moment with the whole picture before the next scene */
 
@@ -116,16 +121,17 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     if (part.nextElementSibling === end) { part.classList.add("last"); if (end) part.append(end); }
     // where the sentences that turn the view begin (a range over their first letter; the paragraphs themselves stay untouched)
     const marks = (c.stops || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue;
-      const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); return { m, all: !!k.all, cut: !!k.cut, x: k.all ? .5 : k.x }; } return null; }).filter(Boolean);
+      const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); return { m, all: !!k.all, cut: !!k.cut, x: k.x, y: k.y, when: k.when, over: k.over }; } return null; }).filter(Boolean);
     // a scene has one view of its picture, and one more for every cut
-    const views = [{ x: c.x, marks: [] }]; marks.forEach(k => { if (k.cut) views.push({ x: k.x, cut: k, marks: [] }); else views[views.length - 1].marks.push(k); });
+    const views = [{ x: c.x, y: c.y, all: c.all, marks: [] }]; marks.forEach(k => { if (k.cut) views.push({ x: k.x, y: k.y, all: k.all, cut: k, marks: [] }); else views[views.length - 1].marks.push(k); });
     return views.map((v, i) => {
-      const layers = [back, front].map(h => { const l = box(v.cut ? "im-pic cut" : "im-pic"); h.append(l); return l; }), wide = v.marks.some(k => k.all), edges = [];
-      if (wide) { part.classList.add("wide"); layers.forEach(l => { const a = box("im-edge"), b = box("im-edge foot"); l.append(a, b); edges.push([a, b]); }); }
-      return { ...v, part, pic: conf.pics[c.pic], layers, wide, edges, end: i === views.length - 1, imgs: [], keys: [], ready: false }; });
+      const layers = [back, front].map(h => { const l = box(v.cut ? "im-pic cut" : "im-pic"); h.append(l); return l; }), soft = [v, ...v.marks].some(k => k.all || k.y != null), edges = [];
+      if (v.marks.some(k => k.all)) part.classList.add("wide");
+      if (soft) { layers.forEach(l => { const a = box("im-edge"), b = box("im-edge foot"); l.append(a, b); edges.push([a, b]); }); }
+      return { ...v, part, pic: conf.pics[c.pic], layers, soft, edges, end: i === views.length - 1, imgs: [], keys: [], ready: false }; });
   });
 
-  let W = 0, H = 0, cur = null, old = null, frame = 0, gone = .42, alive = true, spot = null, moved = 0, rest = 0, turn = 0, seen = 0, away = false, popped = false;
+  let W = 0, H = 0, cur = null, old = null, frameAsk = 0, gone = .42, alive = true, spot = null, moved = 0, rest = 0, turn = 0, seen = 0, away = false, popped = false;
   let plain = null, wide = null, knots = [[0, 0]], pin = null, soon = 0, fade = 0; const EYE = .64;                          // EYE = the height of the screen where the eyes read
   const on = () => reader.classList.contains("scenes"), joined = e => !!e && e.classList.contains("im-scene");
   // top and foot of every paragraph in the layout of this moment, measured from the top of the reader with nothing scrolled
@@ -145,23 +151,28 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     const y = scroll.scrollTop; reader.classList.add("still"); reader.classList.remove("scenes"); plain = edges(); reader.classList.add("scenes"); scroll.scrollTop = y; void reader.offsetWidth; reader.classList.remove("still");
     knit(); scroll.dispatchEvent(new Event("scroll")); };
   const later = () => { clearTimeout(soon); soon = setTimeout(peek, 260); };
+  // a frame = the part of the picture on the screen, in widths of the picture: its left edge, its top edge, its width
+  const frame = (s, v) => {
+    if (v.all) return [0, -Math.max(0, H * gone - W * s.ih / s.iw) / W, 1];                               // seen whole: as wide as the screen, its foot where the lines dissolve
+    const spare = s.iw - W, left = Math.min(spare, Math.max(0, tall.matches ? v.x * s.iw - W / 2 : spare * v.x));
+    const top = v.y == null ? (s.ih - s.fh) * .3 : Math.max(0, Math.min(s.ih - H * (gone + .04), v.y * s.ih - H * gone / 2));
+    return [left / s.iw, top / s.iw, W / s.iw]; };
   const measure = () => {
     const w = reader.clientWidth, h = reader.clientHeight; if (!alive || !w || !h || !on()) return;
     if (w !== W || Math.abs(h - H) > 90) { W = w; H = h; reader.style.setProperty("--H", H + "px"); }
     gone = parseFloat(getComputedStyle(reader).getPropertyValue("--gone")) / 100; reader.style.setProperty("--cut", Math.round(H * (gone - .01)) + "px");
-    const o = reader.getBoundingClientRect().top - scroll.scrollTop;                                          // where the text would start with nothing scrolled
+    const o = reader.getBoundingClientRect().top - scroll.scrollTop, last = scroll.scrollHeight - scroll.clientHeight - 2;   // where the text would start with nothing scrolled, and how far it can go
     scenes.forEach(s => {
       const r = s.part.getBoundingClientRect(), next = s.part.nextElementSibling; s.top = r.top - o; s.bottom = r.bottom - o;
       // the picture comes in once the paragraph before has left the middle of the screen, and goes when its own last line has dissolved
       s.enter = s.cut ? s.cut.m.getBoundingClientRect().top - o - H * .72 : s.part.classList.contains("first") ? -1 : s.top - H * (joined(s.part.previousElementSibling) ? .90 : .26);
       s.leave = joined(next) ? s.bottom - H * .90 : next ? s.bottom - H * (gone + .38) : Infinity;
-      Object.assign(s, fit(s.pic, W, H)); const k = s.pic.w / s.pic.h;
+      Object.assign(s, fit(s.pic, W, H));
       s.imgs.forEach(i => { i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; });
-      // the view arrives when its sentence is in the middle of the reading area
-      let was = s.enter, x = s.x, z = 0; s.keys = []; s.eye = null;
-      s.marks.forEach(k => { const there = k.m.getBoundingClientRect().top - o - H * (gone + (k.all ? .08 : .12)), from = Math.max(was, there - H * (k.all ? .50 : .36)); if (there > from) { s.keys.push([from, there, x, k.x, z, +k.all]); was = there; x = k.x; z = +k.all; } });
-      // seen whole: as wide as the screen, its foot where the lines dissolve
-      if (s.wide) { s.aw = W; s.ah = W / k; s.at = Math.max(0, H * gone - s.ah); const hs = [Math.round(s.ah * .20), Math.round(s.ah * .13)]; s.edges.forEach(e => e.forEach((g, i) => { g.style.height = hs[i] + "px"; })); s.hs = hs; }
+      // the view arrives when its sentence is in the middle of the reading area (or at the very end of the story, on a tall screen that never brings it that high)
+      let was = s.enter, f = s.base = frame(s, s); s.keys = []; s.eye = null;
+      s.marks.forEach(k => { const there = Math.min(last, k.m.getBoundingClientRect().top - o - H * (k.when || gone + (k.all ? .08 : .12))), from = Math.max(was, there - H * (k.over || (k.all ? .50 : k.y != null ? .42 : .36))); if (there > from) { const to = frame(s, k); s.keys.push([from, there, f, to]); was = there; f = to; } });
+      s.sill = Math.round(s.ih * .13); s.edges.forEach(([a, b]) => { a.style.height = Math.round(s.ih * .20) + "px"; b.style.height = s.sill + "px"; });
     });
     scenes.forEach((s, i) => { if (!s.end) s.leave = scenes[i + 1].enter; });
     wide = edges(); knit();
@@ -171,20 +182,19 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     const done = i => new Promise((ok, no) => { const dec = () => i.decode ? i.decode().then(ok, () => i.naturalWidth ? ok() : no()) : ok(); if (i.complete && i.naturalWidth) dec(); else { i.onload = dec; i.onerror = no; } });
     Promise.all(s.imgs.map(done)).then(() => { s.ready = true; if (alive) draw(); }).catch(() => { s.asked = false; s.imgs.forEach(i => i.remove()); s.imgs = []; s.fails = (s.fails || 0) + 1; }); };
   const glide = (s, y, now) => { if (!s || !s.imgs.length) return;
-    let c = s.x, z = 0; for (const [a, b, m, n, p, q] of s.keys) { if (y <= a) break; const t = Math.min(1, (y - a) / (b - a)), u = calm.matches ? +(t > .5) : t * t * (3 - 2 * t);
-      if (p === q) { c = m + (n - m) * u; z = p; } else { c = q ? m : n; z = p + (q - p) * u; } }
-    const spare = s.iw - W, x = Math.min(spare, Math.max(0, tall.matches ? c * s.iw - W / 2 : spare * c)), v = (s.ih - s.fh) * .3;
-    if (!s.wide) { s.imgs.forEach(i => { i.style.transform = `translate3d(${-x.toFixed(2)}px,${-v.toFixed(1)}px,0)`; }); return; }
-    // a scene that pulls back: the view follows the scrolling softly (about a tenth of a second behind), so uneven finger steps never show in the zoom
-    const e = s.eye, f = e && now && s === cur && !calm.matches ? 1 - Math.exp(-Math.min(50, now - e.now) / 90) : 1; s.eye = { x: e ? e.x + (x - e.x) * f : x, z: e ? e.z + (z - e.z) * f : z, now };
-    if (Math.abs(s.eye.x - x) > .3 || Math.abs(s.eye.z - z) > .0006) frame = frame || requestAnimationFrame(draw); else { s.eye.x = x; s.eye.z = z; }
-    // like a camera stepping back: the part of the picture in view grows evenly, from the close view to all of it
-    const g = s.eye.z, w = 1 / ((1 - g) / s.iw + g / s.aw), h = w * s.ih / s.iw, left = -(1 - g) * s.eye.x / s.iw * w, top = -((1 - g) * v / s.ih - g * s.at / s.ah) * h;
-    s.imgs.forEach(i => { i.style.transform = `translate3d(${left.toFixed(2)}px,${top.toFixed(2)}px,0) scale(${(w / s.iw).toFixed(5)})`; });
-    s.edges.forEach(([a, b]) => { a.style.opacity = Math.min(1, Math.max(0, top / 10)).toFixed(3); b.style.opacity = Math.min(1, g * 30).toFixed(3); a.style.transform = `translate3d(0,${(top - 1.5).toFixed(2)}px,0)`; b.style.transform = `translate3d(0,${(top + h - s.hs[1] + 1.5).toFixed(2)}px,0)`; }); };
+    let f = s.base; for (const [a, b, m, n] of s.keys) { if (y <= a) break; const t = Math.min(1, (y - a) / (b - a)), u = calm.matches ? +(t > .5) : t * t * (3 - 2 * t); f = m.map((v, i) => v + (n[i] - v) * u); }
+    if (!s.soft) { s.imgs.forEach(i => { i.style.transform = `translate3d(${(-f[0] * s.iw).toFixed(2)}px,${(-f[1] * s.iw).toFixed(1)}px,0)`; }); return; }
+    // a scene that steps back or tilts: the view follows the scrolling softly (about a tenth of a second behind), so uneven finger steps never show
+    const e = s.eye, q = e && now && s === cur && !calm.matches ? 1 - Math.exp(-Math.min(50, now - e.now) / 90) : 1, g = e ? e.f.map((v, i) => v + (f[i] - v) * q) : f, far = g.some((v, i) => Math.abs(v - f[i]) > .0004);
+    s.eye = { f: far ? g : f, now }; if (far) frameAsk = frameAsk || requestAnimationFrame(draw);
+    const [L, T, R] = s.eye.f, w = W / R, z = w / s.iw, top = -T * w, foot = top + s.ih * z;
+    s.imgs.forEach(i => { i.style.transform = `translate3d(${(-L * w).toFixed(2)}px,${top.toFixed(2)}px,0) scale(${z.toFixed(5)})`; });
+    // the picture's own head and foot melt into the dark as soon as they stand inside the screen
+    const low = (tall.matches ? H * .80 : H) - foot; s.edges.forEach(([a, b]) => { a.style.opacity = Math.min(1, Math.max(0, top / 10)).toFixed(3); b.style.opacity = Math.min(1, Math.max(0, (low - 1) / 10)).toFixed(3);
+      a.style.transform = `translate3d(0,${(top - 1.5).toFixed(2)}px,0) scaleY(${z.toFixed(4)})`; b.style.transform = `translate3d(0,${(foot + 1.5 - s.sill).toFixed(2)}px,0) scaleY(${z.toFixed(4)})`; }); };
   const show = s => { if (s === cur) return; old = cur; cur = s; if (s) s.eye = null; reader.classList.toggle("lit", !!s);
     scenes.forEach(e => e.layers.forEach(l => { l.classList.toggle("on", e === s); l.classList.toggle("under", e === old && !!s); })); };
-  const draw = time => { frame = 0; if (!alive || !on() || !H) return; const y = scroll.scrollTop; let now = null;
+  const draw = time => { frameAsk = 0; if (!alive || !on() || !H) return; const y = scroll.scrollTop; let now = null;
     let before = null; for (const s of scenes) { if (y > s.enter - H * 2.5 && y < s.leave + H * 2 && !(s.fails > 2)) load(s);
       if (y >= s.enter && y < s.leave) now = s.ready ? s : before && before.part === s.part && before.ready ? before : now;      // a new view that is still loading: the one before it stays
       if (s.end) s.part.classList.toggle("past", s.ready && y >= s.leave); before = s; }
@@ -199,7 +209,7 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
   const eye = () => reader.getBoundingClientRect().top + reader.clientHeight * EYE;
   const note = () => { const y = eye(), p = all.find(p => p.getBoundingClientRect().bottom > y) || all[all.length - 1], r = p.getBoundingClientRect(); spot = scroll.scrollTop > 40 ? { p, part: (y - r.top) / Math.max(1, r.height) } : null; };
   const hold = () => { if (!spot || performance.now() - moved < 160) return; const r = spot.p.getBoundingClientRect(), d = r.top + spot.part * r.height - eye(); if (Math.abs(d) > 2) scroll.scrollTop += d; };
-  const onScroll = () => { if (size() === was) moved = performance.now(); frame = frame || requestAnimationFrame(draw); clearTimeout(rest); rest = setTimeout(note, 180); };
+  const onScroll = () => { if (size() === was) moved = performance.now(); frameAsk = frameAsk || requestAnimationFrame(draw); clearTimeout(rest); rest = setTimeout(note, 180); };
   let held = false; const onHold = e => { held = e.type === "touchstart"; };
   const onDown = () => { popped = !!reader.querySelector(".rfpop.on"); };                                      // a tap that only closes the text size box leaves the controls alone
   const onTap = () => { if (on() && !popped && performance.now() - moved > 250) step(!away && scroll.scrollTop > H * .3, scroll.scrollTop); };
@@ -223,7 +233,7 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
     // the place as a part of the usual page (0 .. 1): what is saved and what the progress line shows; go() is the way back
     place: () => Math.min(1, Math.max(0, cross(0, scroll.scrollTop) / plain.max)),
     go(part) { settle(cross(1, part * plain.max)); draw(); },
-    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); [rest, soon, fade].forEach(clearTimeout); cancelAnimationFrame(frame);
+    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); [rest, soon, fade].forEach(clearTimeout); cancelAnimationFrame(frameAsk);
       back.remove(); front.remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still"); ["--H", "--cut"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
   };
   // closing the reader ends it and frees the pictures

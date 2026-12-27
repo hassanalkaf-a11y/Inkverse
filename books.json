@@ -74,7 +74,8 @@
   "year": 2026,
   "minutes": 2,
   "cover": "stories/maataf-mulattakh.jpg",
-  "file": "stories/maataf-mulattakh.txt"
+  "file": "stories/maataf-mulattakh.txt",
+  "scenes": 1
  },
  {
   "id": "al-laylah-dhatuha",
