@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://plumestories.pages.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://plumestories.pages.dev/?story=rahn-addayn</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://plumestories.pages.dev/?story=laqta-nadira</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://plumestories.pages.dev/?story=tawqeet-sayyi</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://plumestories.pages.dev/?story=qitat-jareeda</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://plumestories.pages.dev/?story=maataf-mulattakh</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://plumestories.pages.dev/?story=al-laylah-dhatuha</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://plumestories.pages.dev/</loc><lastmod>2026-12-26T01:47:00+02:00</lastmod></url>
+  <url><loc>https://plumestories.pages.dev/?story=rahn-addayn</loc></url>
+  <url><loc>https://plumestories.pages.dev/?story=laqta-nadira</loc></url>
+  <url><loc>https://plumestories.pages.dev/?story=tawqeet-sayyi</loc></url>
+  <url><loc>https://plumestories.pages.dev/?story=qitat-jareeda</loc></url>
+  <url><loc>https://plumestories.pages.dev/?story=maataf-mulattakh</loc></url>
+  <url><loc>https://plumestories.pages.dev/?story=al-laylah-dhatuha</loc></url>
   <url><loc>https://plumestories.pages.dev/?story=daeni-ashrah</loc></url>
 </urlset>

@@ -9,7 +9,7 @@ def get(u):
     except urllib.error.HTTPError as e:r=e
     return r.status if hasattr(r,'status') else r.code,dict((k.lower(),v) for k,v in r.headers.items()),r.read().decode('utf8','replace')
 one=lambda p,t:(lambda m:html.unescape(m.group(1).strip())[:260] if m else None)(re.search(p,t,re.S|re.I))
-for u in('https://plumestories.pages.dev/','https://plumestories.pages.dev/?story=daeni-ashrah','https://plumestories.pages.dev/index.html','https://plumestories.pages.dev/robots.txt','https://plumestories.pages.dev/sitemap.xml','https://plumestories.pages.dev/googlef28ea0c807f1f14b.html','https://plume-stories.github.io/','https://plume-stories.github.io/sitemap.xml','https://plume-stories.github.io/robots.txt','https://hassanalkaf-a11y.github.io/Inkverse/','https://hassanalkaf-a11y.github.io/robots.txt'):
+for u in('https://plumestories.pages.dev/','https://plumestories.pages.dev/googlef28ea0c807f1f14b','https://plumestories.pages.dev/?story=daeni-ashrah','https://plumestories.pages.dev/index.html','https://plumestories.pages.dev/robots.txt','https://plumestories.pages.dev/sitemap.xml','https://plumestories.pages.dev/googlef28ea0c807f1f14b.html','https://plume-stories.github.io/','https://plume-stories.github.io/sitemap.xml','https://plume-stories.github.io/robots.txt','https://hassanalkaf-a11y.github.io/Inkverse/','https://hassanalkaf-a11y.github.io/robots.txt'):
     try:
         s,h,t=get(u);print('>>',u);print('   status',s,{k:h[k] for k in('location','x-robots-tag','cache-control','etag','last-modified','content-type','server','age','cf-cache-status','cf-mitigated') if k in h},'size',len(t))
         if 'html' in h.get('content-type',''):
