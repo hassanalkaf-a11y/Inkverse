@@ -74,7 +74,7 @@ html.ns .reader.scenes.film{--rbg:rgb(0,0,0)}
 .im-iris,.im-dark{position:absolute;left:0;top:0;pointer-events:none}
 .im-iris{z-index:3;will-change:transform}
 .im-dark{z-index:5;width:100%;height:100%;background:#000;will-change:opacity}
-.im-rule{display:none;position:absolute;z-index:2;left:0;right:0;top:var(--stage,58%);height:28px;pointer-events:none;background:linear-gradient(to bottom,#000 18%,rgba(0,0,0,0))}      /* lines leave softly below the picture, never over it */
+.im-rule{display:none;position:absolute;z-index:2;left:0;right:0;top:var(--stage,58%);height:24px;pointer-events:none;background:linear-gradient(to bottom,#000 18%,rgba(0,0,0,0))}      /* lines leave softly below the picture, never over it */
 .reader.scenes.film .im-rule{display:block}
 
 .reader.scenes .rstage{position:absolute;inset:0;z-index:1;padding:0;overflow-x:hidden;overflow-anchor:none;overscroll-behavior:contain;outline:0}   /* the place is kept here (settle, hold), not by the browser as well */
@@ -91,7 +91,7 @@ html.ns .reader.scenes.film{--rbg:rgb(0,0,0)}
 .reader.scenes .im-scene.past{opacity:0}                       /* its lines already dissolved into the picture, so they don't come back when it goes */
 
 /* film: the words run on as on the usual page, one column under the picture */
-.reader.scenes.film .sthead{padding:calc(var(--stage,70svh) + 12px) 0 14px}
+.reader.scenes.film .sthead{padding:calc(var(--stage,70svh) + 30px) 0 10px}      /* the hamza of «أشرح» stands above its line: it stays clear of the fade */
 .reader.scenes.film .sthead h1{font-size:clamp(34px,9.8vw,60px)}
 .reader.scenes.film .im-scene,.reader.scenes.film .im-scene+.im-scene{padding-top:0;padding-bottom:0}
 .reader.scenes.film .im-scene.wide:not(.last){padding-bottom:calc(var(--H,100svh)*.13)}
@@ -393,7 +393,5 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
   return view;
 };
 
-// the first picture starts loading while the story card is still open
-let kept; const warm = ({ conf, at }) => { const c = conf.scenes[0], p = c && conf.pics[c.pic]; if (p) kept = photo(p, at, fit(p, innerWidth, innerHeight).iw); };
-window.plumeScenes = { start, warm, able };
+window.plumeScenes = { start, able };
 })();
