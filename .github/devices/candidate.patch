@@ -1,0 +1,421 @@
+diff --git a/index.html b/index.html
+index 1632ea8..cf47702 100644
+--- a/index.html
++++ b/index.html
+@@ -7,7 +7,7 @@
+ 
+ <meta charset="UTF-8">
+ <script>try{ const s=JSON.parse(localStorage.getItem("inkverse:session")||"null"); window.__swok = 1; /* a page from after the update fix (Dec 27); thoughts.js rescues the ones without it */ window.__NS = true; /* Dec 25: the owner published every preview to everyone (was: owner email or ?ns=1) */ if(window.__NS) document.documentElement.classList.add("ns"); try{ window.__OWN=!!(s&&String(s.email||"").toLowerCase()==="alkafabuali@gmail.com")||/[?&]ns=1/.test(location.search); if(window.__OWN) document.documentElement.classList.add("own"); }catch(e){} }catch(e){ window.__NS=false; } window.T=(en,ar)=>window.__NS?ar:en; /* owner preview: Arabic interface labels */ /* motion tier: phone (<700px, unchanged), tablet (touch, >=700px: iPad), desktop (mouse) */ try{ const T=()=>{ const ph=innerWidth<700, tab=!ph && ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)||navigator.maxTouchPoints>1); document.documentElement.classList.toggle("tab",tab); window.__tier=ph?"phone":tab?"tablet":"desktop"; }; T(); addEventListener("resize",T); }catch(e){ window.__tier=innerWidth<700?"phone":"desktop"; }</script>
+-<script>/* WebP copies of each cover for the library tiles: stories/w/<id>-<width>.webp (same pixels/quality as the JPEG, smaller). Add an entry whenever a story gets a new cover (CLAUDE.md "Adding a story"). */window.COVER_W={"al-laylah-dhatuha":[480,720,800],"daeni-ashrah":[480,506],"laqta-nadira":[480,720,900],"lujub-alablaq":[480,600],"maataf-mulattakh":[480,720,900],"qitat-jareeda":[480,720,900],"rahn-addayn":[480],"tawqeet-sayyi":[480,675]};</script>
++<script>/* WebP copies of each cover for the library tiles: stories/w/<id>-<width>.webp (same pixels/quality as the JPEG, smaller). Add an entry whenever a story gets a new cover (CLAUDE.md "Adding a story"). */window.COVER_W={"al-laylah-dhatuha":[480,720,800],"daeni-ashrah":[480,506],"laqta-nadira":[480,720,900],"lujub-alablaq":[480,600],"maataf-mulattakh":[480,720,900],"qitat-jareeda":[480,720,900],"rahn-addayn":[480],"tawqeet-sayyi":[480,675]};/* size of each full cover, so the story header keeps its place while the cover is still on its way (add it with a new story) */window.COVER_S={"daeni-ashrah":[506,900],"rahn-addayn":[480,720],"laqta-nadira":[900,858],"tawqeet-sayyi":[675,1200],"qitat-jareeda":[900,900],"maataf-mulattakh":[900,900],"al-laylah-dhatuha":[800,800]};</script>
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <title>Plũme | Short Stories</title>
+ <script defer src="https://cloud.umami.is/script.js" data-website-id="c84b775f-79b1-4920-9d93-89564b696856"></script>
+@@ -199,7 +199,7 @@ textarea:focus{outline:none;border-color:var(--gold)}
+ /* pictures inside a story: still; width/height attributes keep the final size from the start, so the text never jumps */
+ .rtext h2{font-size:1.25em;color:var(--gold2);text-align:center;margin:2.2em 0 1.2em;font-weight:700}
+ .sthead{text-align:center;margin:10px 0 2.4em;padding-bottom:1.6em;border-bottom:1px solid var(--line2)}
+-.stcover{display:block;width:78%;max-width:320px;margin:0 auto 1.6em;filter:brightness(.8) saturate(.85);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%);mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%)}
++.stcover{display:block;width:78%;max-width:320px;height:auto;margin:0 auto 1.6em;filter:brightness(.8) saturate(.85);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%);mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 74%)}
+ .stcover.inv{width:72%;max-width:300px;filter:invert(1) sepia(.45) saturate(.9) brightness(.82)}
+ .sthead h1{font-size:1.9em;line-height:1.3;margin:0 0 .3em;color:var(--gold2)}
+ .stmeta{font-family:var(--ui);font-size:13px;color:var(--muted)}
+@@ -519,6 +519,10 @@ html.ns.tab body:has(#reader.enter,#reader.leave) .modal{-webkit-backdrop-filter
+ html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly)) .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+ html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly)) main.wrap,html.ns body:not(.ringon):is(:has(#reader.on),:has(.rbfly))>header{filter:blur(8px)}
+ html.ns body:is(:has(#reader.enter),:has(#reader.leave),:has(.rbfly)) .modal{-webkit-backdrop-filter:none;backdrop-filter:none}
++/* once the story covers the whole screen, everything behind it rests: not drawn at all (it was still composited on every scroll frame, with its
++   blur: about two thirds of the drawing work), but kept ready in its layer, so closing the story starts at once */
++html.ns body:not(.ringon):has(#reader.on)>:is(header,main.wrap,#scrim){will-change:opacity}
++html.ns body:not(.ringon):has(#reader.on:not(.enter,.leave,.prep))>:is(header,main.wrap,#scrim){opacity:0!important}
+ html.ns .reader.leave .rstage,html.ns .reader.leave .rbar,html.ns .reader.leave .rprog,html.ns .reader.leave .rdock,html.ns .reader.leave .rfade{animation:rbFadeOut .2s var(--ease-exit) both}
+ @keyframes rbFade{from{opacity:0}}
+ @keyframes rbFadeOut{to{opacity:0}}
+@@ -1127,7 +1131,7 @@ function renderStory(el, b, text, opt){
+   opt=opt||{};
+   if(opt.bodyOnly){ renderStoryBody(el, text); return; }
+   const head = document.createElement("div"); head.className="sthead";
+-  if(b.cover){ const im=document.createElement("img"); im.src=b.cover; im.alt=""; im.className="stcover"+(b.coverInvert?" inv":""); head.appendChild(im); }
++  if(b.cover){ const im=document.createElement("img"); im.src=b.cover; im.alt=""; im.className="stcover"+(b.coverInvert?" inv":""); const z=(window.COVER_S||{})[b.id]; if(z){ im.width=z[0]; im.height=z[1]; } head.appendChild(im); }
+   const t = document.createElement("h1"); t.dir="auto"; t.textContent = b.title; head.appendChild(t);
+   const m = document.createElement("div"); m.className="stmeta"; m.textContent = [b.author, b.tag||gname(b.genre), b.minutes?`${minsAr(b.minutes)} قراءة`:""].filter(Boolean).join("  ·  "); head.appendChild(m);
+   el.appendChild(head);
+@@ -1136,16 +1140,15 @@ function renderStory(el, b, text, opt){
+ }
+ // ---- two ways to read a story that has picture scenes ("scenes": <version> in books.json): words only, or the scenes (scenes.js) ----
+ // One reader, one text, one place: the switch in the reader's bar (#rMode) only puts the pictures behind the words or takes them away.
+-// Owner's preview: his account on iPhone only. Drop the iPhone test for his other devices, the owner test to publish. Nobody else loads anything or sees any change.
+-const onIPhone=()=>/iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>0 && Math.min(screen.width,screen.height)<500);
+-const sceneOK=b=>!!b.scenes && (window.__OWN||isOwner()) && onIPhone();
++// For everyone, on every device (Dec 27, owner: «انشرها للكل»). A story without "scenes" loads nothing and looks as it always did.
++const sceneOK=b=>!!b.scenes;
+ const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis = this story is being read with its pictures
+ const readMode=()=>(state["~reader"]||{}).mode==="visual"?"visual":"reading";   // the reader's choice, for every story. It lives in state, so it follows the account to other devices
+ function sceneLoad(b){   // script + scenes.json, once, no pictures; null when anything is missing
+   if(!sceneOK(b)) return Promise.resolve(null);
+   if(SC.got[b.id]) return SC.got[b.id];
+   const v="?v="+b.scenes, at=f=>`stories/scenes/${b.id}/${f}${v}`;
+-  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=6"; x.onload=ok; x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
++  if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=7"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
+   return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js])
+     .then(([conf])=>({conf,at})).catch(()=>{ delete SC.got[b.id]; return null; });
+ }
+@@ -1219,7 +1222,7 @@ $("rStage").addEventListener("pointerdown",()=>{ $("rFpop").classList.remove("on
+ $("rHide").onclick=()=>{ $("rFpop").classList.remove("on"); $("rFont").classList.remove("on"); store.set("rDockOff",!store.get("rDockOff",false)); applyRead(); };
+ applyRead();
+ $("rClose").onclick=()=>{ const rd=$("reader");
+-  if(R.viaB && rd.classList.contains("on") && !rd.classList.contains("leave")){ return closeReaderB(); }
++  if(R.viaB && rd.classList.contains("on") && !rd.classList.contains("leave")){ return closeReaderB(R.now); }
+   rd.classList.remove("on"); save(); render(); if($("scrim").classList.contains("on")&&R.id) openBook(R.id); };
+ // passive + one update per frame: reads scroll position and writes the progress bar at most once per frame
+ let rScrollRaf=0;
+@@ -1303,13 +1306,13 @@ function reveal(rd,art,from,fromBg,tok){
+   else { let late=false; const tm=setTimeout(()=>{ late=true; },120);                 // a late flight would trail the text: skip it
+     cov.addEventListener("load",()=>{ clearTimeout(tm); if(!late && tok===RB.tok) go(); },{once:true}); }
+ }
+-function closeReaderB(){
++function closeReaderB(now){   // now = without the dissolve (the browser has already slid the page away itself)
+   const rd=$("reader"), id=R.id, wasPrep=rd.classList.contains("prep"); RB.tok++;
+   // Group C: where the cover is now (only if the story header is on screen and the cover looks the same as in the library)
+   const rc=$("rText")&&$("rText").querySelector(".stcover");
+   let src=null; if(!wasPrep && rc && rc.complete && rc.naturalWidth && !rc.classList.contains("inv")){ const r=rc.getBoundingClientRect(); if(r.bottom>40 && r.top<innerHeight-40) src=r; }
+   save(); render(); if($("scrim").classList.contains("on")&&id) openBook(id);   // the card (or Continue Reading) is refreshed underneath first
+-  if(rbReduced()){ rd.classList.remove("on","enter","prep","rbwait"); return; }
++  if(now||rbReduced()){ rd.classList.remove("on","enter","prep","rbwait"); return; }
+   rd.classList.remove("enter","prep"); rd.classList.add("leave");
+   const fin=()=>{ if(!rd.classList.contains("leave")) return; rd.classList.remove("on","leave","rbwait"); };
+   setTimeout(fin,300);
+@@ -1396,10 +1399,10 @@ function sendNote(id){
+       .then(r=>{ if(!r.ok) fail(); }).catch(fail);
+   }catch(e){ fail(); }
+ }
+-function closeModal(){ const sc=$("scrim"), m=$("modal"); if(window.__baseTitle) document.title=window.__baseTitle;
++function closeModal(now){ const sc=$("scrim"), m=$("modal"); if(window.__baseTitle) document.title=window.__baseTitle;
+   if(sc.classList.contains("closing")) return;                       // already on its way out
+   const oid=m.dataset.id; if(oid) sendNote(oid);
+-  const animate=sc.classList.contains("on") && document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon");
++  const animate=!now && sc.classList.contains("on") && document.documentElement.classList.contains("ns") && !document.body.classList.contains("ringon");
+   if(!animate){ sc.classList.remove("on"); render(); return; }
+   let done=false; const fin=()=>{ if(done) return; done=true; m.removeEventListener("animationend",onEnd);
+     if(!sc.classList.contains("closing")) return;                    // reopened meanwhile
+@@ -1472,7 +1475,7 @@ addEventListener("offline",()=>{ try{ toast(T("Offline ✦ saved stories still o
+ if(window.RING_ON){ const s=document.createElement("script"); s.src="ring.js?v=1"; document.head.appendChild(s); }
+ 
+ // ---- Thoughts: loaded on demand (thoughts.js) ----
+-(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=12"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
++(()=>{ let p=null; const load=()=>p||(p=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="thoughts.js?v=13"; s.onload=ok; s.onerror=()=>{p=null;no();}; document.head.appendChild(s); }));
+   const stub=id=>{ if(!window.__user){ needLogin(); return; } load().then(()=>{ if(window.openThoughts!==stub) window.openThoughts(id); }).catch(()=>toast(T("Check your connection","تأكد من الاتصال"))); };
+   window.openThoughts=stub; window.__loadThoughts=load;
+   const idle=window.requestIdleCallback||(f=>setTimeout(f,2500)); window.addEventListener("load",()=>idle(()=>load().catch(()=>{}),{timeout:4000})); })();
+@@ -1521,8 +1524,38 @@ let rsz, lastW=innerWidth; window.addEventListener("resize",()=>{ if(innerWidth=
+     // back from an automatic update (owner): the same story at the same place
+     const up=JSON.parse(sessionStorage.getItem("inkverse:upd")||"null"); sessionStorage.removeItem("inkverse:upd");
+     if(up){ if(up.id && !sid && books().find(b=>b.id===up.id)) setTimeout(()=>{ up.reader?openReader(up.id,{resume:true}):openBook(up.id); },400); setTimeout(()=>toast("تحدّث التطبيق لآخر نسخة ✦"),3300); }
+-    if(sid && books().find(b=>b.id===sid)) setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400);
++    if(sid && books().find(b=>b.id===sid)){ window.__deep=true; setTimeout(()=>{ openReader(sid); try{ history.replaceState(null,"",location.pathname); }catch(e){} }, 400); }
++    // the page was refreshed (or the visitor came back to it) while a story or its card was open: the same story at the same place
++    const was=!sid && !up && history.state && history.state.pl && books().find(b=>b.id===history.state.id) ? history.state : null;
++    if(was) setTimeout(()=>{ was.k==="read" ? openReader(was.id,{resume:true}) : openBook(was.id); },60);
+   }catch(e){}
++  setTimeout(()=>window.__trail&&window.__trail(),460);
++})();
++// ---- the browser's Back (Android's button, the swipe on iPhone) closes the open story, then its card, instead of leaving the site ----
++// Each open layer is one entry of the history and knows what to open again, for a refresh or Forward. The address stays the same: visits are counted per address.
++(()=>{ if(!history.pushState) return;
++  const card=$("scrim"), rd=$("reader"), on=e=>!!e&&e.classList.contains("on");
++  const open=()=>[on(card)&&!card.classList.contains("closing")&&{k:"card",id:$("modal").dataset.id}, on(rd)&&!rd.classList.contains("leave")&&{k:"read",id:R.id}].filter(Boolean);
++  let depth=(history.state&&history.state.pl)||0, wait=0, live=false;    // depth = the entry we are on; wait = a step back of our own is on its way
++  const put=(f,n,l)=>{ try{ history[f]({pl:n,k:l.k,id:l.id},""); return true; }catch(e){ return false; } };
++  const sync=()=>{ if(!live||wait) return; const L=open();
++    if(L.length>depth){ while(depth<L.length){ if(!put("pushState",depth+1,L[depth])) return; depth++; } }
++    else if(L.length<depth){ const n=depth-L.length; wait=setTimeout(()=>{ wait=0; depth=L.length; },700); history.go(-n); }
++    else if(depth){ const s=history.state||{}, t=L[depth-1]; if(s.k!==t.k||s.id!==t.id) put("replaceState",depth,t); } };
++  addEventListener("popstate",e=>{ const s=e.state||{}, to=s.pl||0;
++    if(wait){ clearTimeout(wait); wait=0; depth=to; setTimeout(sync); return; }                  // our own step has arrived
++    if(!live){ depth=to; return; }
++    if(to<depth){
++      // something lies above the story or the card: Back closes that first, and the entry stays
++      const top=[["tw","#twx"],["acct","#acct .x"],["inst","#instClose"],["dash","#dash .dx"]].find(x=>on(document.getElementById(x[0])));
++      if(top){ const L=open(); if(L[depth-1]&&put("pushState",depth,L[depth-1])){ const x=document.querySelector(top[1]); if(x) x.click(); return; } }
++      depth=to; const L=open(), slid="hasUAVisualTransition" in e ? e.hasUAVisualTransition : /iP(hone|ad)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
++      for(let i=L.length;i>to;i--){ if(L[i-1].k==="read"){ R.now=slid; $("rClose").onclick(); R.now=false; } else closeModal(slid); }
++    } else if(to>depth && s.id && books().some(b=>b.id===s.id)){ depth=to; s.k==="read" ? openReader(s.id,{resume:true}) : openBook(s.id); }
++    else depth=to;
++    setTimeout(sync); });
++  [card,rd].forEach(e=>new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:["class"]}));
++  window.__trail=()=>{ live=true; sync(); };
+ })();
+ // back to the library (no card, no reader open): the page title returns to the site title
+ try{ const rd=document.getElementById("reader"), sc=document.getElementById("scrim"); if(rd) new MutationObserver(()=>{ if(window.__baseTitle&&!rd.classList.contains("on")&&!(sc&&sc.classList.contains("on"))) document.title=window.__baseTitle; }).observe(rd,{attributes:true,attributeFilter:["class"]}); }catch(e){}
+@@ -1538,13 +1571,13 @@ if("serviceWorker" in navigator){
+   const update=()=>{ if(mine()?typing():busy()){ pendingReload=true; return; }
+     if(mine()) try{ save(); const rd=on("reader"); sessionStorage.setItem("inkverse:upd",JSON.stringify({reader:rd,id:rd?R.id:on("scrim")?document.getElementById("modal").dataset.id:""})); }catch(e){}
+     doReload(); };
+-  // first install: the page is already the newest one, nothing to reload (owner only for now; everyone else still reloads once)
++  // first visit: the page is already the newest one, nothing to reload (until Dec 27 every new visitor's page loaded twice, seen as a flash after entering from Google)
+   let had=!!navigator.serviceWorker.controller;
+-  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had && mine()){ had=true; return; } update(); });
+-  // a new worker that stays "waiting" means the old one is stuck (see sw.js): drop it and take the page from the network (owner only for now)
++  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had){ had=true; return; } update(); });
++  // a new worker that stays "waiting" means the old one is stuck (see sw.js): drop it and take the page from the network
+   const unstick=async r=>{ const n=+sessionStorage.getItem("inkverse:fix")||0; if(n>1) return; sessionStorage.setItem("inkverse:fix",n+1);
+     const p=await fetch("./",{cache:"reload"}); if(!p.ok) return; await Promise.race([r.unregister(),new Promise(z=>setTimeout(z,4000))]); update(); };
+-  setInterval(()=>{ if(mine()) navigator.serviceWorker.getRegistration().then(r=>{ if(!r||!r.waiting){ delete unstick.t; return; } unstick.t=unstick.t||Date.now(); if(Date.now()-unstick.t>6000){ delete unstick.t; return unstick(r); } }).catch(()=>{}); },2000);
++  setInterval(()=>{ if(document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(r=>{ if(!r||!r.waiting){ delete unstick.t; return; } unstick.t=unstick.t||Date.now(); if(Date.now()-unstick.t>(mine()?6000:25000)){ delete unstick.t; return unstick(r); } }).catch(()=>{}); },3000);
+   setInterval(()=>{ if(pendingReload) update(); },1500);
+   setInterval(()=>{ if(mine() && document.visibilityState==="visible") navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); },45000);
+   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
+@@ -1812,7 +1845,7 @@ if(window.__NS){ try{
+   const w=document.getElementById("welcome"), K="inkverse:welcomed";
+   const done=()=>{ w.classList.remove("on"); try{ localStorage.setItem(K,"1"); }catch(e){} };
+   window.showWelcome=()=>{ let seen=false; try{ seen=!!localStorage.getItem(K)||!!localStorage.getItem("inkverse:session")||!!localStorage.getItem("inkverse:hadAcct"); }catch(e){}
+-    if(seen||window.__user) return; if(new URLSearchParams(location.search).get("story")) return; w.classList.add("on"); };
++    if(seen||window.__user) return; if(window.__deep||new URLSearchParams(location.search).get("story")) return; w.classList.add("on"); };
+   document.getElementById("wGuest").onclick=done;
+   document.getElementById("wAcct").onclick=()=>{ done(); setTimeout(()=>{ if(window.openAcct) window.openAcct(); },250); };
+ })();
+diff --git a/scenes.js b/scenes.js
+index fbf129c..c6bc1f2 100644
+--- a/scenes.js
++++ b/scenes.js
+@@ -1,11 +1,11 @@
+ /* Plũme picture scenes: the picture is the page and the story moves through it.
+-   Loaded by index.html only for a story that has "scenes": <version> in books.json, and only for whoever may see it (sceneOK).
++   Loaded by index.html only for a story that has "scenes": <version> in books.json (sceneOK).
+ 
+    Order from back to front inside .reader: picture, story text (#rStage), the upper part of the same picture, dark foot, bar and dock.
+    Lines rise out of the dark foot and dissolve into the photograph, so nothing has to be animated to show or hide them.
+ 
+    stories/scenes/<id>/scenes.json
+-     pics:   {name: {file, w, h, sizes, alt}}          files are <file>-<size>.webp in the same folder
++     pics:   {name: {file, w, h, sizes, alt}}          files are <file>-<size>.avif and .webp in the same folder (WebP only where AVIF is unknown)
+      scenes: [{pic, from, to, x, stops: [{at, x}]}]    from / to = words from the first and last paragraph of the scene
+              x = the point of the picture (0 left .. 1 right) in the middle of a tall phone screen. The picture stays still while it is read;
+              when the sentence that starts with "at" comes up, it glides to the next x with the reader's own scrolling, never by itself.
+@@ -23,7 +23,9 @@
+    Two ways to read, one place: dark(true) = the scenes, dark(false) = the usual page with words only. Both have the same column of text, so
+    every line keeps its words. For each paragraph edge the module knows where it stands in both layouts (knots); switching, saving and coming
+    back all go through them, and the saved place and progress are always those of the usual page.
+-   Cost while scrolling: one passive listener, one frame callback, two transforms. No filters. */
++   Cost while scrolling: one passive listener, one frame callback, two transforms. No filters. Only the picture on the screen (and the one it takes
++   over from, while they cross) is in the page at all; the next one is fetched and decoded ahead, far ones are let go.
++   On screens on their side the reading window is measured, not fixed: about five and a half clear lines, whatever the height of the window. */
+ (() => {
+ const style = document.createElement("style"); style.id = "scenescss"; style.textContent = `
+ .reader{--ground:5,3,10;--plum:22,12,38;--gone:42%;--full:52%}   /* text has dissolved above --gone and is completely clear below --full */
+@@ -37,8 +39,9 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
+ .reader.swap .sthead{animation:rbFade .3s linear both}
+ .reader.still,.reader.still *,.reader.still *::before,.reader.still *::after{transition:none!important}
+ .im-back{top:var(--cut,0px)}                    /* the upper part is drawn once only, by .im-front */
+-.im-front{z-index:2;bottom:auto;height:var(--full);-webkit-mask-image:linear-gradient(to bottom,#000 80.8%,transparent);mask-image:linear-gradient(to bottom,#000 80.8%,transparent)}
+-.im-pic{position:absolute;inset:0;background:rgb(var(--ground));opacity:0;visibility:hidden;transition:opacity 1.3s cubic-bezier(.4,0,.2,1),visibility 0s 1.3s}
++.im-front{z-index:2;bottom:auto;height:var(--full);-webkit-mask-image:linear-gradient(to bottom,#000 var(--melt,80.8%),transparent);mask-image:linear-gradient(to bottom,#000 var(--melt,80.8%),transparent)}
++.im-pic{display:none;position:absolute;inset:0;background:rgb(var(--ground));opacity:0;visibility:hidden;transition:opacity 1.3s cubic-bezier(.4,0,.2,1),visibility 0s 1.3s}
++.im-pic.near{display:block}                     /* on the screen, or still crossing with the one that is */
+ .im-pic.on{opacity:1;visibility:visible;z-index:2;transition:opacity 1.3s cubic-bezier(.4,0,.2,1),visibility 0s}
+ .im-pic.cut.on{transition-duration:.9s,0s}
+ .im-pic.under{z-index:1;transition:opacity 0s 1.3s,visibility 0s 1.3s}      /* the old picture stays until the new one has covered it */
+@@ -84,17 +87,13 @@ html.ns .reader.scenes{--rbg:rgb(5,3,10)}
+ .reader.scenes.away .rmode{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+ html.ns .reader.leave .im-back,html.ns .reader.leave .im-front{animation:rbFadeOut .2s var(--ease-exit) both}
+ 
+-/* tablets on their side and laptops: the whole photograph, text a little lower */
++/* tablets on their side and laptops: the whole photograph, text over its foot. --gone, --full, --melt, --k and --rise are set by measure() */
+ @media (orientation:landscape){
+-  .reader{--gone:49%;--full:58%}
+-  .im-front{-webkit-mask-image:linear-gradient(to bottom,#000 84.4%,transparent);mask-image:linear-gradient(to bottom,#000 84.4%,transparent)}
+-  .im-pic::after{background:linear-gradient(to bottom,rgba(var(--ground),.5),rgba(var(--ground),0) 14%),radial-gradient(58% 62% at 50% 100%,rgba(var(--ground),.84) 30%,rgba(var(--ground),0)),linear-gradient(to top,rgba(var(--ground),.90),rgba(var(--plum),.52) 34%,rgba(var(--plum),0) 62%)}
+-  .reader.scenes .sthead{padding:calc(var(--H,100svh)*.62) 0 calc(var(--H,100svh)*.08)}
++  .reader{--gone:49%;--full:58%;--melt:84.4%}
++  .im-pic::after{background:linear-gradient(to bottom,rgba(var(--ground),.5),rgba(var(--ground),0) 14%),radial-gradient(58% calc(62%*var(--k,1)) at 50% 100%,rgba(var(--ground),.84) 30%,rgba(var(--ground),0)),linear-gradient(to top,rgba(var(--ground),.90),rgba(var(--plum),.52) calc(34%*var(--k,1)),rgba(var(--plum),0) calc(62%*var(--k,1)))}
++  .reader.scenes .sthead{padding:calc(var(--H,100svh)*var(--rise,.62)) 0 calc(var(--H,100svh)*.08)}
+ }
+ @media (orientation:landscape) and (max-height:520px){
+-  .reader{--gone:24%;--full:38%}
+-  .im-front{-webkit-mask-image:linear-gradient(to bottom,#000 63%,transparent);mask-image:linear-gradient(to bottom,#000 63%,transparent)}
+-  .reader.scenes .sthead{padding-top:calc(var(--H,100svh)*.42)}
+   .im-pic::after{background:linear-gradient(to top,rgba(var(--ground),.95) 8%,rgba(var(--ground),.80) 40%,rgba(var(--plum),.66) 60%,rgba(var(--plum),0) 92%)}
+ }
+ @media (prefers-reduced-motion:reduce){.im-pic,.im-pic.on{transition-duration:.25s,0s}.im-pic.under{transition-delay:.25s}}`;
+@@ -104,7 +103,10 @@ const calm = matchMedia("(prefers-reduced-motion:reduce)"), tall = matchMedia("(
+ const box = cls => { const e = document.createElement("div"); e.className = cls; return e; };
+ // size of a picture on this screen: 80% of the height on a tall one (its foot is dark anyway), the whole screen on a wide one
+ const fit = (p, W, H) => { const fh = tall.matches ? H * .80 : H, k = p.w / p.h, w = Math.max(W, fh * k) * (tall.matches ? 1 : 1.05); return { iw: w, ih: w / k, fh }; };
+-const photo = (p, at, w) => { const i = new Image(); i.decoding = "async"; i.sizes = Math.round(w) + "px"; i.srcset = p.sizes.map(n => `${at(`${p.file}-${n}.webp`)} ${n}w`).join(", "); i.src = at(`${p.file}-${p.sizes[0]}.webp`); return i; };
++// AVIF is about a quarter lighter at the same quality; asked once with a 2x2 picture. A weak connection gets the light size, so a scene never keeps the reader waiting
++let kind = "webp", slow = (c => !!c && (c.saveData || /2g|3g/.test(c.effectiveType || "")))(navigator.connection);
++const able = Promise.race([new Promise(ok => { const i = new Image(); i.onload = () => { if (i.naturalWidth === 2) kind = "avif"; ok(); }; i.onerror = ok; i.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIwAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAK21kYXQSAAoIGAA2iAhoNCAyFRxHh4Xd0000wsAAAJA1jjx+yg1ICw=="; }), new Promise(ok => setTimeout(ok, 500))]);
++const photo = (p, at, w, as = kind) => { const i = new Image(), f = n => at(`${p.file}-${n}.${as}`), all = slow ? p.sizes.slice(0, 1) : p.sizes; i.decoding = "async"; i.sizes = Math.round(w) + "px"; i.srcset = all.map(n => `${f(n)} ${n}w`).join(", "); i.src = f(all[0]); return i; };
+ 
+ // reader = .reader, scroll = #rStage, body = the element that holds the paragraphs, at(file) = address of a scene file, ended() = called once when it is over
+ const start = ({ reader, scroll, body, conf, at, ended }) => {
+@@ -134,7 +136,7 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
+   });
+ 
+   let W = 0, H = 0, cur = null, old = null, frameAsk = 0, gone = .42, alive = true, spot = null, moved = 0, rest = 0, turn = 0, seen = 0, away = false, popped = false;
+-  let plain = null, wide = null, knots = [[0, 0]], pin = null, soon = 0, fade = 0; const EYE = .64;                          // EYE = the height of the screen where the eyes read
++  let plain = null, wide = null, knots = [[0, 0]], pin = null, soon = 0, fade = 0, tidy = 0; const EYE = .64;                          // EYE = the height of the screen where the eyes read
+   const on = () => reader.classList.contains("scenes"), joined = e => !!e && e.classList.contains("im-scene");
+   // top and foot of every paragraph in the layout of this moment, measured from the top of the reader with nothing scrolled
+   const edges = () => { const o = reader.getBoundingClientRect().top - scroll.scrollTop, y = []; for (const p of all) { const r = p.getBoundingClientRect(); y.push(r.top - o, r.bottom - o); } return { y, max: Math.max(1, scroll.scrollHeight - scroll.clientHeight) }; };
+@@ -157,11 +159,17 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
+   const frame = (s, v) => {
+     if (v.all) return [0, -Math.max(0, H * gone - W * s.ih / s.iw) / W, 1];                               // seen whole: as wide as the screen, its foot where the lines dissolve
+     const spare = s.iw - W, left = Math.min(spare, Math.max(0, tall.matches ? v.x * s.iw - W / 2 : spare * v.x));
+-    const top = v.y == null ? (s.ih - s.fh) * .3 : Math.max(0, Math.min(s.ih - H * (gone + .04), v.y * s.ih - H * gone / 2));
++    const top = v.y == null || !tall.matches && v.y < .6 ? Math.min((s.ih - s.fh) * .3, s.ih * .03) :      // a wide screen shows the whole height anyway: it only bows down for what lies on the ground
++      Math.max(0, Math.min(s.ih - H * (gone + .04), v.y * s.ih - H * gone / 2));
+     return [left / s.iw, top / s.iw, W / s.iw]; };
++  // on its side a screen can be 390 or 1400 high: the clear part for the lines is as high as five and a half of them, the rest belongs to the picture
++  const room = () => { const line = parseFloat(getComputedStyle(all[0]).lineHeight) || 43, full = Math.max(.38, Math.min(.58, .83 - 5.6 * line / H)), gone = full - (H < 520 ? .14 : .09);
++    const set = tall.matches ? {} : { "--gone": (gone * 100).toFixed(1) + "%", "--full": (full * 100).toFixed(1) + "%", "--melt": (gone / full * 100).toFixed(1) + "%", "--k": ((1 - full) / .42).toFixed(3), "--rise": (full + .04).toFixed(3) };
++    ["--gone", "--full", "--melt", "--k", "--rise"].forEach(n => set[n] ? reader.style.setProperty(n, set[n]) : reader.style.removeProperty(n)); };
+   const measure = () => {
+     const w = reader.clientWidth, h = reader.clientHeight; if (!alive || !w || !h || !on()) return;
+     if (w !== W || Math.abs(h - H) > 90) { W = w; H = h; reader.style.setProperty("--H", H + "px"); }
++    room();
+     gone = parseFloat(getComputedStyle(reader).getPropertyValue("--gone")) / 100; reader.style.setProperty("--cut", Math.round(H * (gone - .01)) + "px");
+     const o = reader.getBoundingClientRect().top - scroll.scrollTop, last = scroll.scrollHeight - scroll.clientHeight - 2;   // where the text would start with nothing scrolled, and how far it can go
+     scenes.forEach(s => {
+@@ -179,25 +187,36 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
+     scenes.forEach((s, i) => { if (!s.end) s.leave = scenes[i + 1].enter; });
+     wide = edges(); knit();
+   };
+-  const load = s => { if (s.asked) return; s.asked = true;
+-    s.imgs = s.layers.map((l, k) => { const i = photo(s.pic, at, s.iw); i.alt = k || s.cut ? "" : s.pic.alt || ""; i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; l.prepend(i); return i; });
++  const load = s => { if (s.asked || performance.now() < (s.again || 0)) return; s.asked = true; const t = performance.now();
++    s.imgs = s.layers.map((l, k) => { const i = photo(s.pic, at, s.iw, s.fails ? "webp" : kind); i.alt = k || s.cut ? "" : s.pic.alt || ""; i.style.width = s.iw + "px"; i.style.height = s.ih + "px"; l.prepend(i); return i; });
+     const done = i => new Promise((ok, no) => { const dec = () => i.decode ? i.decode().then(ok, () => i.naturalWidth ? ok() : no()) : ok(); if (i.complete && i.naturalWidth) dec(); else { i.onload = dec; i.onerror = no; } });
+-    Promise.all(s.imgs.map(done)).then(() => { s.ready = true; if (alive) draw(); }).catch(() => { s.asked = false; s.imgs.forEach(i => i.remove()); s.imgs = []; s.fails = (s.fails || 0) + 1; }); };
++    const mine = s.imgs; Promise.all(mine.map(done)).then(() => { if (mine !== s.imgs) return; if (performance.now() - t > 3500) slow = true; s.ready = true; s.fails = 0; if (alive) draw(); })
++      // no answer: the lines go on over the dark, and the picture is asked for again a little later (or as soon as the connection is back)
++      .catch(() => { if (mine !== s.imgs) return; drop(s); s.fails = (s.fails || 0) + 1; const wait = Math.min(20000, 700 * 2 ** s.fails); s.again = performance.now() + wait; setTimeout(() => { if (alive) draw(); }, wait + 20); }); };
++  const drop = s => { s.imgs.forEach(i => { i.onload = i.onerror = null; i.remove(); }); s.imgs = []; s.asked = s.ready = false; };
++  const back2 = () => { scenes.forEach(s => { s.again = 0; }); draw(); };
++  const put = (e, k, v) => { if (e["_" + k] !== v) { e["_" + k] = v; e.style[k] = v; } };                      // a picture that stands still costs nothing
+   const glide = (s, y, now) => { if (!s || !s.imgs.length) return;
+     let f = s.base; for (const [a, b, m, n] of s.keys) { if (y <= a) break; const t = Math.min(1, (y - a) / (b - a)), u = calm.matches ? +(t > .5) : t * t * (3 - 2 * t); f = m.map((v, i) => v + (n[i] - v) * u); }
+-    if (!s.soft) { s.imgs.forEach(i => { i.style.transform = `translate3d(${(-f[0] * s.iw).toFixed(2)}px,${(-f[1] * s.iw).toFixed(1)}px,0)`; }); return; }
++    if (!s.soft) { s.imgs.forEach(i => put(i, "transform", `translate3d(${(-f[0] * s.iw).toFixed(2)}px,${(-f[1] * s.iw).toFixed(1)}px,0)`)); return; }
+     // a scene that steps back or tilts: the view follows the scrolling softly (about a tenth of a second behind), so uneven finger steps never show
+     const e = s.eye, q = e && now && s === cur && !calm.matches ? 1 - Math.exp(-Math.min(50, now - e.now) / 90) : 1, g = e ? e.f.map((v, i) => v + (f[i] - v) * q) : f, far = g.some((v, i) => Math.abs(v - f[i]) > .0004);
+     s.eye = { f: far ? g : f, now }; if (far) frameAsk = frameAsk || requestAnimationFrame(draw);
+     const [L, T, R] = s.eye.f, w = W / R, z = w / s.iw, top = -T * w, foot = top + s.ih * z;
+-    s.imgs.forEach(i => { i.style.transform = `translate3d(${(-L * w).toFixed(2)}px,${top.toFixed(2)}px,0) scale(${z.toFixed(5)})`; });
++    s.imgs.forEach(i => put(i, "transform", `translate3d(${(-L * w).toFixed(2)}px,${top.toFixed(2)}px,0) scale(${z.toFixed(5)})`));
+     // the picture's own head and foot melt into the dark as soon as they stand inside the screen
+-    const low = (tall.matches ? H * .80 : H) - foot; s.edges.forEach(([a, b]) => { a.style.opacity = Math.min(1, Math.max(0, top / 10)).toFixed(3); b.style.opacity = Math.min(1, Math.max(0, (low - 1) / 10)).toFixed(3);
+-      a.style.transform = `translate3d(0,${(top - 1.5).toFixed(2)}px,0) scaleY(${z.toFixed(4)})`; b.style.transform = `translate3d(0,${(foot + 1.5 - s.sill).toFixed(2)}px,0) scaleY(${z.toFixed(4)})`; }); };
++    const low = (tall.matches ? H * .80 : H) - foot; s.edges.forEach(([a, b]) => { put(a, "opacity", Math.min(1, Math.max(0, top / 10)).toFixed(3)); put(b, "opacity", Math.min(1, Math.max(0, (low - 1) / 10)).toFixed(3));
++      put(a, "transform", `translate3d(0,${(top - 1.5).toFixed(2)}px,0) scaleY(${z.toFixed(4)})`); put(b, "transform", `translate3d(0,${(foot + 1.5 - s.sill).toFixed(2)}px,0) scaleY(${z.toFixed(4)})`); }); };
+   const show = s => { if (s === cur) return; old = cur; cur = s; if (s) s.eye = null; reader.classList.toggle("lit", !!s);
+-    scenes.forEach(e => e.layers.forEach(l => { l.classList.toggle("on", e === s); l.classList.toggle("under", e === old && !!s); })); };
++    [s, old].forEach(e => e && e.layers.forEach(l => { if (!l.classList.contains("near")) { l.classList.add("near"); void l.offsetWidth; } }));      // in the page first, so that it can fade in
++    scenes.forEach(e => e.layers.forEach(l => { l.classList.toggle("on", e === s); l.classList.toggle("under", e === old && !!s); }));
++    clearTimeout(tidy); tidy = setTimeout(() => { old = null; scenes.forEach(e => { if (e !== cur) e.layers.forEach(l => l.classList.remove("near", "under")); }); }, 1500); };
+   const draw = time => { frameAsk = 0; if (!alive || !on() || !H) return; const y = scroll.scrollTop; let now = null;
+-    let before = null; for (const s of scenes) { if (y > s.enter - H * 2.5 && y < s.leave + H * 2 && !(s.fails > 2)) load(s);
++    // pictures: the one of this place first; once it is here, the next (and the one just left) if they are near. Far ones are let go
++    let at0 = scenes.findIndex(s => y < s.leave); if (at0 < 0) at0 = scenes.length - 1; const here = scenes[at0];
++    scenes.forEach((s, i) => { if (s === here || Math.abs(i - at0) === 1 && (here.ready || here.fails) && y > s.enter - H * 2.5 && y < s.leave + H * 2) { if (y > s.enter - H * 2.5) load(s); }
++      else if (s.ready && s !== cur && s !== old && (y < s.enter - H * 5 || y > s.leave + H * 4)) drop(s); });
++    let before = null; for (const s of scenes) {
+       if (y >= s.enter && y < s.leave) now = s.ready ? s : before && before.part === s.part && before.ready ? before : now;      // a new view that is still loading: the one before it stays
+       if (s.end) s.part.classList.toggle("past", s.ready && y >= s.leave); before = s; }
+     show(now); glide(cur, y, time); glide(old, y, time);
+@@ -219,7 +238,7 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
+   const ears = [["scroll", onScroll, { passive: true }], ["pointerdown", onDown, { passive: true, capture: true }], ["click", onTap], ["pointermove", onMouse, { passive: true }], ["touchstart", onHold, { passive: true }], ["touchend", onHold, { passive: true }], ["touchcancel", onHold, { passive: true }]];
+   ears.forEach(a => scroll.addEventListener(...a));
+   const relay = () => { const n = size(); if (n === was) return; const first = !was; was = n; pin = null; if (!on()) return; measure(); if (!first) { hold(); measure(); later(); } draw(); };
+-  const ro = new ResizeObserver(relay); ro.observe(reader); ro.observe(body); tall.addEventListener("change", relay);
++  const ro = new ResizeObserver(relay); ro.observe(reader); ro.observe(body); tall.addEventListener("change", relay); addEventListener("online", back2);
+   const cover = reader.querySelector(".stcover"); if (cover && !cover.complete) cover.addEventListener("load", later, { once: true });      // the usual page's header has its height only now
+   // put the page at y and keep it there: a page that was still gliding may not carry it on
+   const settle = y => { scroll.scrollTop = y; const put = turn = seen = scroll.scrollTop; let n = 0; const stay = () => { if (!alive || held || n++ > 1) return; if (Math.abs(scroll.scrollTop - put) > 2) scroll.scrollTop = put; requestAnimationFrame(stay); }; requestAnimationFrame(stay); note(); };
+@@ -228,15 +247,15 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
+     shown: on,
+     // true = the scenes, false = the usual page, words only. Same words at the same height of the screen, whichever way
+     dark(yes) { if (!alive || yes === on()) return; const y = scroll.scrollTop, both = [back, front]; clearTimeout(fade); away = false;
+-      if (yes) { plain = edges(); scenes.forEach(s => s.layers.forEach(l => l.classList.remove("on", "under"))); cur = old = null; W = 0;
++      if (yes) { plain = edges(); clearTimeout(tidy); scenes.forEach(s => s.layers.forEach(l => l.classList.remove("on", "under", "near"))); cur = old = null; W = 0;
+         reader.classList.add("scenes", "swap"); both.forEach(l => { l.classList.remove("out"); l.classList.add("live"); }); measure(); settle(swap(1, y)); was = size(); draw(); fade = setTimeout(() => reader.classList.remove("swap"), 900); }
+       else { const to = swap(0, y); clearTimeout(soon); reader.classList.remove("scenes", "lit", "away"); reader.classList.add("swap"); both.forEach(l => l.classList.add("out")); settle(to); was = size();
+         fade = setTimeout(() => { both.forEach(l => l.classList.remove("live", "out")); reader.classList.remove("swap"); }, 360); } },
+     // the place as a part of the usual page (0 .. 1): what is saved and what the progress line shows; go() is the way back. The story is over only at the end of the scenes
+     place: () => { const y = scroll.scrollTop; return Math.min(y < wide.max - 40 ? .98 : 1, Math.max(0, cross(0, y) / plain.max)); },
+     go(part) { settle(cross(1, part * plain.max)); draw(); },
+-    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); [rest, soon, fade].forEach(clearTimeout); cancelAnimationFrame(frameAsk);
+-      back.remove(); front.remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still"); ["--H", "--cut"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
++    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); removeEventListener("online", back2); [rest, soon, fade, tidy].forEach(clearTimeout); cancelAnimationFrame(frameAsk);
++      back.remove(); front.remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still"); ["--H", "--cut", "--gone", "--full", "--melt", "--k", "--rise"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
+   };
+   // closing the reader ends it and frees the pictures
+   const mo = new MutationObserver(() => { if (!reader.classList.contains("on")) view.end(); }); mo.observe(reader, { attributes: true, attributeFilter: ["class"] });
+@@ -245,5 +264,5 @@ const start = ({ reader, scroll, body, conf, at, ended }) => {
+ 
+ // the first picture starts loading while the story card is still open
+ let kept; const warm = ({ conf, at }) => { const c = conf.scenes[0], p = c && conf.pics[c.pic]; if (p) kept = photo(p, at, fit(p, innerWidth, innerHeight).iw); };
+-window.plumeScenes = { start, warm };
++window.plumeScenes = { start, warm, able };
+ })();
+diff --git a/sw.js b/sw.js
+index aa9ee12..c56b9b5 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,4 +1,4 @@
+-const CACHE="inkverse-v234";
++const CACHE="inkverse-v235";
+ const STORE="inkverse-stories"; // story texts, covers and fonts: kept across app updates so stories open offline
+ const SHELL=["./","index.html","thoughts.js","books.json","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+ self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
+@@ -10,7 +10,9 @@ self.addEventListener("activate",e=>{e.waitUntil(Promise.all([
+   self.registration.navigationPreload?self.registration.navigationPreload.disable().catch(()=>{}):null
+ ]).then(()=>self.clients.claim()))});
+ const keep=u=>u.pathname.includes("/stories/")||/\.(jpg|jpeg|png|webp)$/i.test(u.pathname);
+-const isImg=u=>/\.(jpg|jpeg|png|webp|ico)$/i.test(u.pathname);
++const isImg=u=>/\.(jpg|jpeg|png|webp|avif|ico)$/i.test(u.pathname);
++// the picture scenes (scenes.js, scenes.json and the pictures) carry their version in the address
++const versioned=u=>u.searchParams.has("v")&&(u.pathname.includes("/stories/scenes/")||u.pathname.endsWith("/scenes.js"));
+ const isFont=u=>u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
+ // background work may never hold a worker longer than this, so an update can always take over
+ const calm=p=>Promise.race([p.catch(()=>{}),new Promise(r=>setTimeout(r,20000))]);
+@@ -24,6 +26,16 @@ self.addEventListener("fetch",e=>{
+   }
+   if(u.origin!==location.origin) return;
+   const store=keep(u)?STORE:CACHE;
++  if(versioned(u)){ // from the saved copy at once, so a scene never waits for the network. A picture of a version does not change and is not asked for again;
++    // the script and scenes.json are refreshed quietly. A new version replaces the old copies of the same file
++    const keepIt=r=>{ if(!r.ok||/text\/html/.test(r.headers.get("content-type")||"")) return r; const copy=r.clone();        // a missing file is answered with the page itself: never saved
++      caches.open(STORE).then(async c=>{ for(const k of await c.keys(e.request,{ignoreSearch:true})) if(k.url!==e.request.url) await c.delete(k); await c.put(e.request,copy); }).catch(()=>{});
++      return r; };
++    e.respondWith(caches.match(e.request).then(hit=>{ if(!hit) return fetch(e.request).then(keepIt);
++      if(!isImg(u)) e.waitUntil(calm(fetch(e.request,{cache:"no-cache"}).then(keepIt)));
++      return hit; }));
++    return;
++  }
+   if(isImg(u)){ // covers and icons: show the saved copy at once, refresh it quietly in the background (a replaced cover shows on the next visit)
+     const net=fetch(e.request,{cache:"no-cache"}).then(r=>save(store,e.request,r));
+     e.respondWith(caches.match(e.request).then(hit=>{ if(hit){ e.waitUntil(calm(net)); return hit; } return net; }));
+diff --git a/thoughts.js b/thoughts.js
+index 644564d..49a603e 100644
+--- a/thoughts.js
++++ b/thoughts.js
+@@ -1,14 +1,15 @@
+ /* Rescue for installed apps frozen on a release from Dec 25-27 (Safari kept their old worker busy forever, see sw.js, so no update could
+-   take over). Those pages have no window.__swok, but they still load this file fresh from the site. Owner only for now. */
++   take over). Those pages have no window.__swok, but they still load this file fresh from the site. For everyone since Dec 27 (it freed the owner's app);
++   a friend's page waits until no story or card is open. */
+ (async()=>{ try{
+-  if(window.__swok || !("serviceWorker" in navigator) || !(window.__OWN||isOwner())) return;
++  if(window.__swok || !("serviceWorker" in navigator)) return; const mine=!!window.__OWN||(typeof isOwner==="function"&&isOwner());
+   const n=+sessionStorage.getItem("inkverse:fix")||0; if(n>1) return; sessionStorage.setItem("inkverse:fix",n+1);
+   const r=await navigator.serviceWorker.getRegistration(), p=await fetch("./",{cache:"reload"}); if(!r||!p.ok) return;
+   const html=await p.text(); if(!html.includes("__swok")) return;
+   for(const k of await caches.keys()) if(/^inkverse-v/.test(k)){ const c=await caches.open(k); for(const u of ["./","index.html"]) await c.put(u,new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8"}})); }
+   await Promise.race([r.unregister(),new Promise(z=>setTimeout(z,4000))]);
+   const on=id=>{ const e=document.getElementById(id); return !!(e&&e.classList.contains("on")); };
+-  const go=()=>{ if(on("tw")||on("acct")||on("dash")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) return setTimeout(go,1500);
++  const go=()=>{ if(!mine&&(on("reader")||on("scrim"))||on("tw")||on("acct")||on("dash")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) return setTimeout(go,1500);
+     try{ save(); const rd=on("reader"); sessionStorage.setItem("inkverse:upd",JSON.stringify({reader:rd,id:rd?R.id:on("scrim")?document.getElementById("modal").dataset.id:""})); }catch(e){}
+     location.reload(); };
+   go();

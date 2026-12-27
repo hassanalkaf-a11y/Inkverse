@@ -1,0 +1,23 @@
+import sys,time,json,urllib.request
+from tools import *
+from scenario import walk,WATCH
+say(sh('adb shell dumpsys package com.android.chrome | grep -m1 versionName'),sh('adb shell wm size'),sh('adb shell wm density'));here=serve();sh('adb reverse tcp:8791 tcp:8791')
+snap=lambda f:sh(f'adb exec-out screencap -p > {f}')
+def attach(tag):
+    sh('adb forward tcp:9222 localabstract:chrome_devtools_remote')
+    for k in range(40):
+        try:
+            L=[t for t in json.loads(urllib.request.urlopen('http://127.0.0.1:9222/json/list',timeout=5).read()) if t.get('type')=='page']
+            if L:return CDP(L[0]['webSocketDebuggerUrl'],tag,snap)
+        except Exception as e:time.sleep(1.5)
+    say('Chrome does not answer')
+for t in sys.argv[1].split(','):
+    base=here if t=='new' else LIVE;say('=====','android',t)
+    # a brand-new visitor whose Google app opens the site in Chrome: nothing saved, the referrer says Google
+    sh('adb shell am force-stop com.android.chrome');sh('adb shell pm clear com.android.chrome');sh('adb shell am set-debug-app --persistent com.android.chrome');sh(f'adb shell "am start -a android.intent.action.VIEW -d \'{base}\' --es android.intent.extra.REFERRER_NAME \'https://www.google.com/\' com.android.chrome"')
+    time.sleep(16);snap(f'out/a.png');out(f'android-{t}-0-from-google','out/a.png',420);d=attach('android-'+t)
+    if not d:continue
+    try:
+        say('entering from Google',d.js("var n=performance.getEntriesByType('navigation')[0];return {from:document.referrer,kind:n&&n.type,paint:performance.getEntriesByType('paint').map(function(p){return [p.name,Math.round(p.startTime)]}),loaded:n&&Math.round(n.loadEventEnd)}"));walk(d,base,say)
+        say('memory MB',d.js("return performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null"),sh("adb shell dumpsys meminfo com.android.chrome | grep -m1 'TOTAL'")[:120])
+    except Exception as e:say('stopped at',repr(e)[:400])

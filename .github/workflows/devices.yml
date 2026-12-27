@@ -1,33 +1,31 @@
-# Opens the site on real browser engines (Safari on iPhone / iPad simulators and on a Mac, Chrome on an Android emulator).
-# It only looks: nothing here changes the site. Runs when these files change, or by hand.
+# Opens the site on real browsers (Safari on iPhone and iPad simulators and on a Mac, Chrome on an Android phone) and walks through the reader.
+# It only looks: nothing here changes the site. Runs when these files change, or by hand (new = the files of the repo, live = the public site).
 name: devices
 on:
   push:
     paths: [".github/workflows/devices.yml", ".github/devices/**"]
   workflow_dispatch:
+    inputs: { target: { description: "new, live or new,live", default: "live" } }
 permissions:
   contents: read
 concurrency:
   group: devices
   cancel-in-progress: true
+env:
+  TARGET: ${{ inputs.target || 'new' }}
 jobs:
   apple:
+    strategy: { fail-fast: false, matrix: { which: [mac, iphone, ipad] } }
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - run: bash .github/devices/apple.sh 2>&1 || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: apple, path: out, if-no-files-found: ignore, retention-days: 3 }
+      - run: bash .github/devices/apple.sh ${{ matrix.which }} "$TARGET" 2>&1 || true
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - run: bash .github/devices/android.sh 2>&1 || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: android, path: out, if-no-files-found: ignore, retention-days: 3 }
+      - run: bash .github/devices/android.sh "$TARGET" 2>&1 || true
