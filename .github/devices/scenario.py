@@ -87,12 +87,16 @@ def newreader(d,base,say,finger=None):                 # finger(d): one swipe to
         a=d.js(PAGE)['cur'];d.js("document.querySelector('.pgs>.aa').click();return 1");time.sleep(.6)
         try:finger(d);time.sleep(2);say('a real finger: page',a,'to',d.js(PAGE)['cur'])
         except Exception as e:say('finger',repr(e)[:160])
-# the first seconds of a story, frame by frame: the old reader against the new one on the same machine
+# the first seconds of a story, frame by frame: the old reader against the new one, and the new one without this or that, all on the same machine
+VAR=(('old reader','?old=1',''),('new','',''),('no zoom of the cover','','.pgv i{animation:none!important}'),('no zoom, no mask','','.pgv i{animation:none!important}.pgv{-webkit-mask-image:none!important;mask-image:none!important}'),('no glow','','.pgz{display:none!important}'),('only this page drawn','','.pgs[data-card="1"] .pgl:not(.on) .pgi{display:none!important}'),
+ ('no dissolve','','.pgi{animation:none!important}'),('none of it','','.pgv i,.pgi{animation:none!important}.pgv{-webkit-mask-image:none!important;mask-image:none!important}.pgz{display:none!important}.pgs[data-card="1"] .pgl:not(.on) .pgi{display:none!important}'),('new again','',''))
 def opening(d,base,say):
-    for q,n in(('?old=1','old'),('','new'),('?old=1','old'),('','new')):
-        d.goto(base+q);until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')",40);time.sleep(6);d.js("var e=document.querySelector('.ban[data-id=\"%s\"]');e.scrollIntoView({block:'center'});return 1"%K);time.sleep(1);d.js("document.querySelector('.ban[data-id=\"%s\"]').click();return 1"%K);time.sleep(2.5)
-        d.js("window.__f=[];window.__t0=performance.now();var l=0;requestAnimationFrame(function f(t){if(l)__f.push([Math.round(t-__t0),Math.round(t-l)]);l=t;if(t-__t0<7000)requestAnimationFrame(f)});setTimeout(function(){document.querySelector('#modal [data-read]').click()},30);return 1");time.sleep(1.6);d.shot('open-%s-a'%n);time.sleep(6.5)
+    for n,q,css in VAR:
+        d.goto(base+q);until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')",40);time.sleep(5);d.js("var c=document.createElement('style');c.textContent=arguments[0];document.head.appendChild(c);var e=document.querySelector('.ban[data-id=\"%s\"]');e.scrollIntoView({block:'center'});return 1"%K,css);time.sleep(1);d.js("document.querySelector('.ban[data-id=\"%s\"]').click();return 1"%K);time.sleep(2.5)
+        d.js("""window.__f=[];window.__e=[];window.__t0=performance.now();var l=0,r=document.getElementById('reader'),was='';requestAnimationFrame(function f(t){if(l)__f.push([Math.round(t-__t0),Math.round(t-l)]);l=t;var c=r.className;if(c!==was){__e.push([Math.round(performance.now()-__t0),c.replace('reader ','')]);was=c}if(t-__t0<7000)requestAnimationFrame(f)});
+ try{new PerformanceObserver(function(z){z.getEntries().forEach(function(x){__e.push(['task',Math.round(x.startTime-__t0),Math.round(x.duration)])})}).observe({entryTypes:['longtask']})}catch(e){}
+ setTimeout(function(){document.querySelector('#modal [data-read]').click()},30);return 1""");time.sleep(8)
         F=d.js("return window.__f");R=[]
         for a,z in((0,1000),(1000,3000),(3000,7000)):
             v=sorted(x[1] for x in F if a<=x[0]<z);R.append([len(v),v[len(v)//2] if v else None,v[int(len(v)*.95)] if v else None,v[-1] if v else None])
-        say('the opening,',n,'reader: frames, half, 95%, longest ms in 0-1 s, 1-3 s, 3-7 s',R,d.js("return document.getElementById('reader').className"))
+        say('the opening |',n,'| frames, half, 95%, longest ms in 0-1, 1-3, 3-7 s',R,'|',d.js("return window.__e.filter(function(x){return x[0]!=='task'||x[2]>90})"))

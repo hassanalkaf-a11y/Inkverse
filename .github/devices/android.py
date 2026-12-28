@@ -18,13 +18,13 @@ for t in targets(sys.argv[1] if len(sys.argv)>1 else 'auto'):
     sh('adb shell am force-stop com.android.chrome');sh('adb shell pm clear com.android.chrome');sh('adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS');sh('adb shell am set-debug-app --persistent com.android.chrome');sh(f'adb shell "am start -a android.intent.action.VIEW -d \'{base}\' --es android.intent.extra.REFERRER_NAME \'https://www.google.com/\' com.android.chrome"')
     time.sleep(16);snap(f'out/a.png');out(f'android-{t}-0-from-google','out/a.png',420);d=attach('android-'+t)
     if not d:continue
-    try:                                               # the new reader first: a real finger on the phone's screen
-        W,H=[int(x) for x in sh('adb shell wm size').split(':')[-1].strip().split('x')];newreader(d,base,say,lambda _:sh(f'adb shell input swipe {int(W*.25)} {int(H*.5)} {int(W*.8)} {int(H*.5)} 180'))
-    except Exception as e:say('the new reader stopped at',repr(e)[:400])
     if os.environ.get('WHAT')=='opening':
         try:opening(d,base,say)
         except Exception as e:say('the opening stopped at',repr(e)[:400])
         continue
+    try:                                               # the new reader first: a real finger on the phone's screen
+        W,H=[int(x) for x in sh('adb shell wm size').split(':')[-1].strip().split('x')];newreader(d,base,say,lambda _:sh(f'adb shell input swipe {int(W*.25)} {int(H*.5)} {int(W*.8)} {int(H*.5)} 180'))
+    except Exception as e:say('the new reader stopped at',repr(e)[:400])
     try:
         say('entering from Google',d.js("var n=performance.getEntriesByType('navigation')[0];return {from:document.referrer,kind:n&&n.type,paint:performance.getEntriesByType('paint').map(function(p){return [p.name,Math.round(p.startTime)]}),loaded:n&&Math.round(n.loadEventEnd)}"))
         if os.environ.get('WHAT')=='old':walk(d,base,say)
