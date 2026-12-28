@@ -1151,7 +1151,7 @@ const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigat
 // ---- the reader (reader.js + pages.js): everyone, every device, since Dec 28 (v261, the owner: «انشرها للكل»). A story is read in pages that turn sideways.
 // The old reader below stays as the net under it: it opens when reader.js cannot be had, or by hand with ?old=1 ----
 const OLD=/[?&]old=1\b/.test(location.search), newOK=()=>!OLD, isNR=()=>$("reader").classList.contains("nr");
-let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=11"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
+let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=12"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
 const nrWarm=()=>{ if(newOK()) nrLoad().then(n=>n.warm()).catch(()=>{}); };      // the typeface too: when a card is opened, or when all else has been fetched
 if(/[?&]story=/.test(location.search)||history.state&&history.state.pl) nrWarm();    // a link to a story, a refresh: at once
 else { setTimeout(()=>{ if(newOK()) nrLoad().catch(()=>{}); },2600); setTimeout(()=>{ const c=navigator.connection||{}; if(!c.saveData&&!/2g/.test(c.effectiveType||"")) nrWarm(); },6000); }

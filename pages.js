@@ -79,6 +79,8 @@ const css=document.createElement("style"); css.textContent=`
 .pgs.flown .pgl.pgk.on:not(.seen) :is(h2,h3){animation-delay:.5s}
 .pgs.flown .pgl.pgk.on:not(.seen) span:not(.no){animation-delay:1.15s}
 .pgs.flown .pgl.pgk.on:not(.seen) .go{animation-delay:1.55s}
+/* an Android phone: the cover comes, and then stands still. The slow drift means the whole screen drawn anew sixty times a second */
+.pgs.rest .pgl.pgk.on .pgv i{animation:none}
 @keyframes pgDrift{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes pgIn{from{opacity:0}to{opacity:1}}
 @keyframes pgTitle{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:none}}
@@ -86,6 +88,7 @@ const css=document.createElement("style"); css.textContent=`
 /* Plũme's glass */
 .gls{position:relative;isolation:isolate;background:linear-gradient(180deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 34px var(--sh);color:var(--gi);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
 .gls::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--r1),var(--r2) 42%,var(--r2) 60%,var(--r1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.pgc .go .gls{-webkit-backdrop-filter:none;backdrop-filter:none}      /* there is only the even ground behind them: the same look, and nothing to blur in every frame */
 .pgc .go{position:absolute;bottom:calc(var(--gb) + env(safe-area-inset-bottom));display:flex;gap:12px}
 .pgs button.gls{background:linear-gradient(180deg,var(--g1),var(--g2));height:46px;padding:0 26px;border-radius:23px;font-size:15px;font-weight:500;line-height:46px;transition:transform .16s ease}
 .pgs button.gls:active{transform:scale(.95)}
@@ -191,10 +194,12 @@ function paginate(book,ms,G){            // G: {line,gap,room, give: how far a g
     return {c,sc,U,N,lines,marks,height,ends:U.map((_,z)=>end(z))}; });
   // what a page has less than the frame goes between its paragraphs and lines: up to «soft» nobody sees it, «most» is as far as it goes
   const give=(x,a,z,l,g)=>{ const m=x.marks(a,z); return l*(x.lines(a,z)+m-1)+(x.U[z][0]-x.U[a][0]+m)*G.give*g; }, soft=(x,a,z)=>6+give(x,a,z,.8,.55), most=(x,a,z)=>give(x,a,z,2,1.6);
+  // every stretch that fits on a page, measured once: [beginning, height, soft, most …] for each end
+  C.forEach(x=>{ x.fits=[]; for(let z=0;z<x.N;z++){ const l=[]; for(let a=z;a>=0;a--){ const h=x.height(a,z); if(h>G.room+.5&&a<z) break; l.push(a,h,soft(x,a,z),most(x,a,z)); } x.fits.push(l); } });
   // the best breaks of a chapter for a frame of this height
-  const cutUp=(x,F)=>{ const {N,height,ends}=x, best=new Float64Array(N+1).fill(Infinity), prev=new Int32Array(N+1); best[0]=0;
-    for(let z=0;z<N;z++) for(let a=z;a>=0;a--){ const h=height(a,z); if(h>F+.5&&a<z) break; if(best[a]===Infinity) continue;
-      const miss=F-h, sf=soft(x,a,z), mx=most(x,a,z), c=best[a]+(miss<0?60*(miss/G.line)**2:8*(Math.min(miss,mx)/sf)**2+(miss>mx?(z===N-1?35:60)*(miss-mx)/G.line:0))+ends[z]+1.2*(G.room-F)/G.line+1; if(c<best[z+1]){ best[z+1]=c; prev[z+1]=a; } }
+  const cutUp=(x,F)=>{ const {N,fits,ends}=x, best=new Float64Array(N+1).fill(Infinity), prev=new Int32Array(N+1); best[0]=0;
+    for(let z=0;z<N;z++) for(let l=fits[z],k=0;k<l.length;k+=4){ const a=l[k], h=l[k+1]; if(h>F+.5&&a<z) break; if(best[a]===Infinity) continue;
+      const miss=F-h, sf=l[k+2], mx=l[k+3], c=best[a]+(miss<0?60*(miss/G.line)**2:8*(Math.min(miss,mx)/sf)**2+(miss>mx?(z===N-1?35:60)*(miss-mx)/G.line:0))+ends[z]+1.2*(G.room-F)/G.line+1; if(c<best[z+1]){ best[z+1]=c; prev[z+1]=a; } }
     const cut=[]; for(let z=N;z>0;z=prev[z]) cut.unshift([prev[z],z-1]); return {cost:N?best[N]:0,cut}; };
   let F=G.room, won=null; for(let f=G.room;f>=G.room*.72;f-=G.line/4){ const r=C.map(x=>cutUp(x,f)), t=r.reduce((n,x)=>n+x.cost,0); if(!won||t<won.t-1e-6) won={t,r,F:f}; }
   F=0; won.r.forEach((r,k)=>r.cut.forEach(([a,z])=>F=Math.max(F,C[k].height(a,z)))); F=Math.min(F,G.room);        // the fullest page gives the frame
@@ -208,7 +213,7 @@ function paginate(book,ms,G){            // G: {line,gap,room, give: how far a g
 
 /* ---- the reader ---- */
 function open(o){
-  const host=o.host||document.body, root=document.createElement("div"); root.className="pgs"+(o.app?" app":"")+(o.flown?" flown":""); root.setAttribute("role","dialog"); root.setAttribute("aria-label",o.story.title); root.dataset.ui="0"; root.dataset.card="1"; root.dataset.sheet="0";
+  const host=o.host||document.body, root=document.createElement("div"); root.className="pgs"+(o.app?" app":"")+(o.flown?" flown":"")+(/Android/.test(navigator.userAgent)?" rest":""); root.setAttribute("role","dialog"); root.setAttribute("aria-label",o.story.title); root.dataset.ui="0"; root.dataset.card="1"; root.dataset.sheet="0";
   root.innerHTML=`<div class="pgm" aria-hidden="true"></div><div class="pgt" tabindex="0"></div><div class="pgf"><div><b></b><i></i></div><s></s></div><div class="pge l"></div><div class="pge r"></div>${o.onAa?'<button type="button" class="aa" aria-label="شكل القراءة">Aa</button>':""}
 <div class="pgu"><button type="button" class="gls bk" aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
 <div class="gls ls" hidden></div><div class="gls bar"><button type="button" class="cl" aria-label="الفصول"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 6.5h.01M20 12h.01M20 17.5h.01M4 6.5h12M4 12h12M4 17.5h12"/></svg></button><p></p>${o.onAa?"":'<button type="button" class="z" data-z="-1" aria-label="أصغر" style="font-size:19px">أ</button><button type="button" class="z" data-z="1" aria-label="أكبر" style="font-size:31px">أ</button>'}</div></div>`;
@@ -234,7 +239,8 @@ function open(o){
     ruler=width(); const i=stay?where(stay):-1, n0=stay&&stay.k!=="page"?stay.el:null;
     if(n0){ [...T.children].forEach(x=>x!==n0&&x.remove()); n0.insertAdjacentHTML("beforebegin",h.slice(i+1).reverse().join("")); n0.insertAdjacentHTML("afterend",h.slice(0,i).reverse().join("")); } else T.innerHTML=h.reverse().join(""); mid=-1; q(".pgf s").innerHTML=book.ch.map(c=>`<u style="flex-grow:${c.pages.length}"></u>`).join(""); q(".cl").hidden=chapters.length<2; q(".bar").classList.toggle("few",!!o.onAa&&chapters.length<2); took=performance.now()-t0; }
   const el=i=>T.children[S.length-1-i], jump=i=>{ T.scrollLeft=(S.length-1-i)*W; };     // the next page lies to the left
-  let eye=0, mid=-1, ruler=0; const near=i=>{ if(i===mid) return; mid=i; S.forEach((_,k)=>el(k).classList.toggle("nr",Math.abs(k-i)<3)); };
+  let eye=0, mid=-1, ruler=0, far=1; const near=i=>{ if(i===mid) return; mid=i; S.forEach((_,k)=>el(k).classList.toggle("nr",Math.abs(k-i)<=far)); };      // while the story opens only the next page is drawn, then two each way
+  const wide=setTimeout(()=>{ far=2; if(!dead&&mid>=0){ const i=mid; mid=-1; near(i); } },2800);
   // the page a place is on
   function find(at){ let r=0; S.forEach((s,i)=>{ if(s.at&&(s.at[0]<at[0]||s.at[0]===at[0]&&s.at[1]<=at[1])) r=i; }); return r; }
   function arrive(i,quiet){ if(dead) return; const was=cur, s=S[i]; cur=i; S.forEach((_,k)=>{ const x=el(k); if(k!==i&&x.classList.contains("on")){ x.classList.remove("on"); x.classList.add("seen"); } x.toggleAttribute("inert",k!==i); }); el(i).classList.add("on");
@@ -284,7 +290,7 @@ function open(o){
   // other options: another ground is only another colour, all else means new pages with the same words
   function look(l){ const was=L; L={...L,...l}; root.dataset.theme=L.theme; if(S.length&&["size","face","line","para","width"].some(k=>was[k]!==L[k])) again(); }
   let rt=0; const ro=new ResizeObserver(()=>{ if(!S.length||root.clientWidth===W&&root.clientHeight===H) return; clearTimeout(rt); if(Math.abs(root.clientWidth-W)>2){ jump(cur); } rt=setTimeout(()=>{ if(!dead) again(); },90); });
-  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); clearTimeout(eye); clearTimeout(tipT); asks.forEach(clearTimeout); ro.disconnect(); removeEventListener("keydown",key); if(document.fonts&&document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone",came); }      // stops listening; the page itself stays until it is taken away
+  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); clearTimeout(eye); clearTimeout(tipT); clearTimeout(wide); asks.forEach(clearTimeout); ro.disconnect(); removeEventListener("keydown",key); if(document.fonts&&document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone",came); }      // stops listening; the page itself stays until it is taken away
   function close(){ if(o.onBack) return o.onBack(); if(dead) return; dispose(); const end=()=>{ root.remove(); if(o.onClose) o.onClose(); }; if(calm()) return end(); root.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"}).finished.then(end,end); }
   root.dataset.theme=L.theme; build(); const at=o.place?find(o.place):0; jump(at); requestAnimationFrame(()=>{ if(dead) return; if(at) el(at).classList.add("seen"); cur=-1; arrive(at,true); ready=true; ro.observe(root); try{ T.focus({preventScroll:true}); }catch(e){} });
   if(!calm()&&!o.quiet) root.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-out"});

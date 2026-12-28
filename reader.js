@@ -13,7 +13,7 @@
    A place is a character, not a share of the page's height: s.at = [block, character, px from the top edge, the s.scroll it was saved with].
    s.scroll and s.progress go on being written as before: the library, the other devices and the old reader read them. */
 window.plumeReader=(()=>{
-const PAGES="pages.js?v=9";
+const PAGES="pages.js?v=10";
 const $=id=>document.getElementById(id), RD=$("reader"), S=$("rStage"), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const PAPER={paper:"#FAF7F0",sepia:"#ECDEC3",dark:"#120F18"}, FACE=["sch","ami","nas"], FAM={sch:"Scheherazade New",ami:"Amiri",nas:"Noto Naskh Arabic"};
 const css=document.createElement("style"); css.id="nrcss"; css.textContent=`

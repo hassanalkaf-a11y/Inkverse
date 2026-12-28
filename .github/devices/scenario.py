@@ -88,8 +88,7 @@ def newreader(d,base,say,finger=None):                 # finger(d): one swipe to
         try:finger(d);time.sleep(2);say('a real finger: page',a,'to',d.js(PAGE)['cur'])
         except Exception as e:say('finger',repr(e)[:160])
 # the first seconds of a story, frame by frame: the old reader against the new one, and the new one without this or that, all on the same machine
-VAR=(('old reader','?old=1',''),('new','',''),('no zoom of the cover','','.pgv i{animation:none!important}'),('no zoom, no mask','','.pgv i{animation:none!important}.pgv{-webkit-mask-image:none!important;mask-image:none!important}'),('no glow','','.pgz{display:none!important}'),('only this page drawn','','.pgs[data-card="1"] .pgl:not(.on) .pgi{display:none!important}'),
- ('no dissolve','','.pgi{animation:none!important}'),('none of it','','.pgv i,.pgi{animation:none!important}.pgv{-webkit-mask-image:none!important;mask-image:none!important}.pgz{display:none!important}.pgs[data-card="1"] .pgl:not(.on) .pgi{display:none!important}'),('new again','',''))
+VAR=(('(warming up)','',''),('old reader','?old=1',''),('new','',''),('old reader','?old=1',''),('new','',''),('old reader','?old=1',''),('new','',''),('new, nothing moves','','.pgs *{animation:none!important;opacity:1!important}'))
 def opening(d,base,say):
     for n,q,css in VAR:
         d.goto(base+q);until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')",40);time.sleep(5);d.js("var c=document.createElement('style');c.textContent=arguments[0];document.head.appendChild(c);var e=document.querySelector('.ban[data-id=\"%s\"]');e.scrollIntoView({block:'center'});return 1"%K,css);time.sleep(1);d.js("document.querySelector('.ban[data-id=\"%s\"]').click();return 1"%K);time.sleep(2.5)
