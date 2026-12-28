@@ -24,7 +24,13 @@ with sync_playwright() as p:
     opened('maataf-mulattakh');pg.wait_for_timeout(2500);say('===== pages',pg.evaluate(PG));say('every page the same',pg.evaluate(EVEN));shot('p1-open');tap('.pgl.on [data-go]');pg.wait_for_timeout(1600);shot('p2-page');say('first page',pg.evaluate("[plumeReader.pages.info,st(R.id).at,st(R.id).progress]"))
     pg.touchscreen.tap(40,400);pg.wait_for_timeout(1200);pg.touchscreen.tap(40,400);pg.wait_for_timeout(1200);w=pg.evaluate("plumeReader.pages.info");say('two taps on the left',w);shot('p3-page')
     say('half way under a finger',pg.evaluate("async()=>{const T=document.querySelector('.pgt'),W=T.clientWidth,x=T.scrollLeft;T.style.scrollSnapType='none';const o=[];for(const f of [.2,.5,.8]){T.scrollLeft=x-W*f;await new Promise(r=>setTimeout(r,700));o.push([f,[...document.querySelectorAll('.pgl.nr .pgi')].filter(e=>{const q=e.getBoundingClientRect();return q.right>2&&q.left<W-2}).map(e=>[Math.round(e.getBoundingClientRect().left),+(+getComputedStyle(e).opacity).toFixed(2)])])}T.scrollLeft=x;T.style.scrollSnapType='';await new Promise(r=>setTimeout(r,600));return o}"))
-    pg.reload();pg.wait_for_selector('#reader.on .pgs',timeout=20000);pg.wait_for_timeout(3500);z=pg.evaluate("plumeReader.pages.info");say('after a refresh',z,'same page',z['at']==w['at']);pg.touchscreen.tap(195,420);pg.wait_for_timeout(700);shot('p4-controls')
+    pg.reload();pg.wait_for_selector('#reader.on .pgs',timeout=20000);pg.wait_for_timeout(3500);z=pg.evaluate("plumeReader.pages.info");say('after a refresh',z,'same page',z['at']==w['at'])
+    UI="(()=>{const g=document.querySelector('.pgs'),e=document.elementFromPoint(195,420);return [g.dataset.ui,g.dataset.sheet,document.getElementById('reader').dataset.sheet,document.querySelectorAll('.pgs').length,e&&(e.className||e.tagName),window.__clicks]})()"
+    pg.evaluate("window.__clicks=[];for(const n of['touchstart','touchend','click'])addEventListener(n,e=>__clicks.push([n,Math.round(performance.now()),e.target.className||e.target.tagName,document.querySelector('.pgs').dataset.ui]),true);1")
+    for k in range(4):
+        pg.touchscreen.tap(195,420);pg.wait_for_timeout(700);u=pg.evaluate(UI);say('tap in the middle',k+1,u)
+        if u[0]=='1':break
+    shot('p4-controls')
     # the options over the pages: three grounds, letters, typeface, lines, paragraphs, width; the words stay, the pages stay equal
     LK="(()=>{const i=plumeReader.pages.info,r=document.getElementById('reader'),x=document.querySelector('.pgl.on .pgx'),c=getComputedStyle(x);return [i.cur+'/'+i.slides,r.dataset.theme,c.color,c.fontSize+'/'+c.lineHeight,c.fontFamily.slice(0,20),x.textContent.trim().slice(0,16),r.dataset.sheet]})()"
     pg.locator('.pgu .aa').tap();pg.wait_for_timeout(900);shot('p4-options');say('options',pg.evaluate(LK))
