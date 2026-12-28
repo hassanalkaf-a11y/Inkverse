@@ -2,7 +2,7 @@
 name: reader
 on:
   push:
-    paths: [".github/reader/**", ".github/workflows/reader.yml"]
+    paths: [".github/reader/look.py", ".github/workflows/reader.yml"]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,21 @@
+# how the new reader's letters are drawn: Apple's own text drawing (Mac) and Linux
+name: letters
+on:
+  push:
+    paths: [".github/reader/letters.py", ".github/workflows/letters.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  letters:
+    strategy:
+      fail-fast: false
+      matrix: {on: [ubuntu-latest, macos-14, macos-15, macos-26]}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m venv v 2>/dev/null; . v/bin/activate 2>/dev/null; pip install -q playwright pillow 2>&1 | tail -1; python3 -m playwright install $([ "$RUNNER_OS" = Linux ] && echo --with-deps) webkit 2>&1 | tail -1; mkdir -p out
+          PYTHONPATH=.github/devices PYTHONDONTWRITEBYTECODE=1 python3 .github/reader/letters.py 2>&1 || true
