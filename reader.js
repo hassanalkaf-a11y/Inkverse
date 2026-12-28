@@ -7,12 +7,13 @@
      go(s)             to the saved place        moved()  the page was scrolled        end()  the story is being closed
      font()            the story's typeface is here (or has taken too long)
      cover()           the cover on the page, for its flight from the card and back
-   Every story opens in pages.js: chapters like title cards, and pages that turn sideways (the owner's word: no scrolling down). The page of a
+   Every story opens in pages.js: chapters like title cards, and pages that turn sideways (the owner's word: no scrolling down), with the options
+   (#nrs: ground, letters, lines, paragraphs, width) from here. The page of a
    book below, read by scrolling, waits as the backup: when pages.js cannot be had, or for a story with "scroll" in books.json (none so far).
    A place is a character, not a share of the page's height: s.at = [block, character, px from the top edge, the s.scroll it was saved with].
    s.scroll and s.progress go on being written as before: the library, the other devices and the old reader read them. */
 window.plumeReader=(()=>{
-const PAGES="pages.js?v=5";
+const PAGES="pages.js?v=6";
 const $=id=>document.getElementById(id), RD=$("reader"), S=$("rStage"), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const PAPER={paper:"#FAF7F0",sepia:"#ECDEC3",dark:"#120F18"}, FACE=["sch","ami","nas"], FAM={sch:"Scheherazade New",ami:"Amiri",nas:"Noto Naskh Arabic"};
 const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
@@ -20,10 +21,14 @@ const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
 #reader.nr:not(.enter,.leave){background:var(--nb);transition:background-color .35s ease}
 #reader.nr:is(.enter,.leave){background:transparent}
 #reader.nr :is(.rbar,.rprog,.rdock,.rfade){display:none!important}
-/* in pages: a dark room, and none of the controls below (pages.js has its own) */
-#reader.nr[data-way=pages]{--nb:#0B0911;--nq:#9389A6;--nn:rgba(189,165,234,.15);--rbg:radial-gradient(120% 78% at 50% 40%,#15111F 0,#0B0911 62%,#07060B 100%) #0B0911}
+/* in pages: the ground in three colours; of the controls below only the options (pages.js has a bar of its own) */
+#reader.nr[data-way=pages][data-theme=dark]{--nb:#0B0911;--nq:#9389A6;--nn:rgba(189,165,234,.15);--rbg:radial-gradient(120% 78% at 50% 40%,#15111F 0,#0B0911 62%,#07060B 100%) #0B0911}
+#reader.nr[data-way=pages][data-theme=paper]{--rbg:radial-gradient(120% 78% at 50% 40%,#FFFEFC 0,#FBF8F2 62%,#F5F0E6 100%) #FAF7F0}
+#reader.nr[data-way=pages][data-theme=sepia]{--rbg:radial-gradient(120% 78% at 50% 40%,#F1E5CE 0,#ECDEC3 62%,#E4D3B4 100%) #ECDEC3}
 #reader.nr[data-way=pages]:not(.enter,.leave){background:var(--rbg)}
-#reader.nr[data-way=pages] :is(.nsc,.nti,.ngl){display:none}
+#reader.nr[data-way=pages] :is(.nsc,.nti,.ngl:not(#nrs)){display:none}
+#reader.nr[data-way=pages] #nrs{z-index:6}
+#reader.nr .npb{position:absolute;inset:0;z-index:3;pointer-events:none}      /* the old ground, going */
 #reader.nr.leave>.pgs{animation:rbFadeOut .2s var(--ease-exit) both}
 /* three papers, one ink: Plũme's violet */
 #reader.nr,#reader.nr[data-theme=paper]{--nb:#FAF7F0;--ni:#241D2F;--nq:#6B6276;--na:#573B8C;--nn:rgba(87,59,140,.15);--g1:rgba(247,241,255,.66);--g2:rgba(226,214,248,.52);--r1:rgba(255,255,255,.95);--r2:rgba(120,90,180,.26);--sd:rgba(72,46,118,.20);--nu:#43306B;--nv:#6F6088;--no:rgba(118,82,190,.17);--kn:rgba(255,255,255,.78)}
@@ -162,7 +167,7 @@ const seg=(k,names,inner,st)=>`<div class="nsg ${k==="face"?"nfc":""}" role="gro
 const ui=document.createElement("div"); ui.className="nrui"; ui.style.display="contents"; ui.innerHTML=`<div class="nsc nst"></div><div class="nsc nsb"></div><div class="nti" id="nrt"></div>
 <div class="ngl nbk"><button type="button" id="nrb" aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></div>
 <div class="ngl nba" role="toolbar" aria-label="أدوات القراءة"><button type="button" id="nrl" aria-label="الفصول" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 6.5h.01M20 12h.01M20 17.5h.01M4 6.5h12M4 12h12M4 17.5h12"/></svg></button><div class="npr"><b id="nrp">0%</b><s><i id="nri"></i></s></div><button type="button" class="naa" id="nra" aria-label="شكل القراءة"><span>A<small>a</small></span></button></div>
-<div class="ngl nsh" id="nrs" role="dialog" aria-label="شكل القراءة"><div class="nth" role="group" data-k="theme">${[["paper","ورق"],["sepia","سيبيا"],["dark","داكن"]].map(([v,n])=>`<button type="button" data-v="${v}">${n}</button>`).join("")}</div>
+<div class="ngl nsh" id="nrs" role="dialog" aria-label="شكل القراءة"><div class="nth" role="group" data-k="theme">${[["paper","أبيض"],["sepia","بيج"],["dark","أسود"]].map(([v,n])=>`<button type="button" data-v="${v}">${n}</button>`).join("")}</div>
 <div class="nsz"><button type="button" data-z="-1" aria-label="أصغر" style="font-size:19px">أ</button><div aria-hidden="true">${"<i></i>".repeat(7)}</div><button type="button" data-z="1" aria-label="أكبر" style="font-size:32px">أ</button></div>
 ${seg("face",["شهرزاد","أميري","نسخ"],["شهرزاد","أميري","نسخ"],["font-family:'Scheherazade New','Amiri',serif;font-size:22px","font-family:'Amiri',serif;font-size:20px","font-family:'Noto Naskh Arabic','Amiri',serif;font-size:18px"])}
 ${ROWS.map(([k,l,n,ic])=>`<div class="nro"><span>${l}</span>${seg(k,n,ic)}</div>`).join("")}<button type="button" class="nmore">المسافات والعرض</button></div>
@@ -178,14 +183,20 @@ const cur=()=>{ const l=state["~look"]; if(l&&l.theme) return l;
   return {theme:old===false?"dark":"paper",size:n===12?3:F.reduce((b,x,i)=>Math.abs(x-px)<Math.abs(F[b]-px)?i:b,0),face:0,line:1,para:1,width:1}; };
 let late=false;   // the typeface did not arrive in time: this opening goes on in the one that is here
 const metaC=document.querySelector('meta[name="theme-color"]'), meta0=metaC&&metaC.content;
-function look(){ const l=cur(); D.theme=l.theme; D.size=l.size; D.face=late?"ami":FACE[l.face]; D.line=l.line; D.para=l.para; D.width=l.width; D.way=paged?"pages":"scroll";
-  if(metaC&&RD.classList.contains("on")) metaC.content=paged?"#0B0911":PAPER[l.theme];
-  ui.querySelectorAll("[data-k]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(l[g.dataset.k])))));
+// in pages the ground is black until he chooses another (bg): so they were from the first day
+const ground=l=>paged?l.bg||"dark":l.theme;
+function look(){ const l=cur(), th=ground(l);
+  if(paged&&pg&&D.theme!==th&&!rbReduced()){ const g=document.createElement("div"), c=getComputedStyle(RD); g.className="npb"; g.style.backgroundColor=c.backgroundColor; g.style.backgroundImage=c.backgroundImage; RD.insertBefore(g,pg.root); const a=g.animate([{opacity:1},{opacity:0}],{duration:380,easing:"ease-out",fill:"forwards"}); a.finished.then(()=>g.remove(),()=>g.remove()); }
+  D.theme=th; D.size=l.size; D.face=late?"ami":FACE[l.face]; D.line=l.line; D.para=l.para; D.width=l.width; D.way=paged?"pages":"scroll";
+  if(metaC&&RD.classList.contains("on")) metaC.content=paged&&th==="dark"?"#0B0911":PAPER[th];
+  ui.querySelectorAll("[data-k]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(g.dataset.k==="theme"?th:l[g.dataset.k])))));
   ui.querySelectorAll(".nsz i").forEach((x,i)=>x.classList.toggle("on",i===l.size));
-  ui.querySelector('[data-z="-1"]').disabled=l.size<=0; ui.querySelector('[data-z="1"]').disabled=l.size>=6; }
+  ui.querySelector('[data-z="-1"]').disabled=l.size<=0; ui.querySelector('[data-z="1"]').disabled=l.size>=6; if(paged&&pg) pg.look(opts(l)); }
+const opts=l=>({theme:ground(l),size:l.size,face:l.face,line:l.line,para:l.para,width:l.width});
 // a change of the type keeps the line at the top of the page where it is; one change after another keeps the same word there (hold), so the text does not creep
-async function set(k,v){ const l={...cur(),[k]:v}; delete l.t;
+async function set(k,v){ const l={...cur(),[k]:v}; delete l.t; if(k==="theme") l.bg=v;
   if(k==="face"){ try{ await Promise.race([document.fonts.load(`21px "${FAM[FACE[v]]}"`,"قصة"),wait(2500)]); }catch(e){} late=false; }
+  if(paged){ state["~look"]=l; look(); save(); return; }                       // pages.js makes new pages and keeps the words
   const a=k==="theme"?null:hold=hold||mark(); state["~look"]=l; look(); if(a){ still(); seek(a); from=S.scrollTop; last=a; } save(); }
 
 /* ---- in pages (pages.js) ---- */
@@ -195,8 +206,8 @@ function goPages(s){ const f=s.scroll||0; let at=null;
   if(f>0){ if(s.at&&Math.abs((s.at[3]||0)-f)<1e-4) at=[s.at[0],s.at[1]]; else try{ const a=fromOld(story,words,f); if(a&&a[2]<=200) at=[a[0],a[1]]; }catch(e){} }
   const unseen=RD.classList.contains("prep"), sc=$("scrim"), b=story, id=R.id;
   pg=plumePages.open({host:RD,app:true,quiet:unseen,flown:unseen&&!at&&!!b.cover&&!b.coverInvert&&sc.classList.contains("on")&&$("modal").dataset.id===id,
-    story:{title:b.title,tag:b.tag,cover:b.cover,coverInvert:b.coverInvert,coverAt:b.coverAt||AT[b.id]},text:words,place:at,size:cur().size,
-    onPlace:(p,_,i)=>{ if(!i.quiet&&R.id===id) placed(st(id),p,i); }, onSize:n=>{ const l={...cur(),size:n}; delete l.t; state["~look"]=l; save(); }, onBack:()=>$("rClose").onclick()}); }
+    story:{title:b.title,tag:b.tag,cover:b.cover,coverInvert:b.coverInvert,coverAt:b.coverAt||AT[b.id]},text:words,place:at,look:opts(cur()),
+    onPlace:(p,_,i)=>{ if(i.quiet||R.id!==id) return; if(D.sheet) hide(); placed(st(id),p,i); }, onBack:()=>$("rClose").onclick(), onAa:()=>open("aa")}); }
 // a page has turned: the place and how much has been read, as every other reader understands them
 function placed(s,p,i){ if(i.kind==="open") return; const B=pg?pg.book.blocks:[], len=B.reduce((n,b)=>n+(b.t||"").length,0)||1, done=i.kind==="end";
   const share=done?1:(B.reduce((n,b)=>b.i<p[0]?n+(b.t||"").length:n,0)+p[1])/len, T=len/36*43+B.length*23;        // about where that is on the old reader's page (his other devices)
@@ -251,8 +262,10 @@ function moved(){ if(paged) return; top(); if(R.type!=="txt") return; if(perform
 
 /* ---- a tap: the controls come; a tap again, or reading on: they go ---- */
 function show(){ from=S.scrollTop; const p=part(); $("nrp").textContent=Math.round(p*100)+"%"; $("nri").style.transform=`scaleX(${p.toFixed(3)})`; D.ui="1"; hint(false); }
-function hide(){ D.ui="0"; D.sheet=""; $("nrs").classList.remove("on"); $("nrc").classList.remove("on"); }
-function open(w){ from=S.scrollTop; D.sheet=w; $(w==="aa"?"nrs":"nrc").classList.add("on"); if(w==="aa") $("nrs").dataset.more="0"; else chapters(); }
+function hide(){ D.ui="0"; D.sheet=""; $("nrs").classList.remove("on"); $("nrc").classList.remove("on"); if(pg){ pg.root.dataset.sheet="0"; pg.ui(false); } }
+function open(w){ from=S.scrollTop; D.sheet=w; $(w==="aa"?"nrs":"nrc").classList.add("on"); if(w==="aa") $("nrs").dataset.more="0"; else chapters(); if(pg) pg.root.dataset.sheet="1"; }
+// in pages: a tap beside the options puts them away, and does nothing else
+RD.addEventListener("click",e=>{ if(paged&&D.sheet&&!e.target.closest("#nrs,.bk")){ e.stopPropagation(); e.preventDefault(); hide(); } },true);
 let ht=0; const hint=on=>{ clearTimeout(ht); const q=$("nrq"); q.classList.toggle("on",!!on); if(on) ht=setTimeout(()=>q.classList.remove("on"),5200); };
 S.addEventListener("click",e=>{ if(paged||!RD.classList.contains("nr")||R.type!=="txt"||e.target.closest("a,button")) return; const g=getSelection&&getSelection(); if(g&&!g.isCollapsed&&String(g).trim()) return; if(D.ui==="1") hide(); else show(); });
 $("nrb").onclick=()=>$("rClose").onclick(); $("nra").onclick=()=>open("aa"); $("nrl").onclick=()=>open("ch");
@@ -289,7 +302,7 @@ function draw(el,b,text){ words=text; story=b; if(paged){ if(window.plumePages) 
   }
   body=el; $("nrl").hidden=heads().length<2; $("nrt").textContent=b.title;
   if(!store.get("nrHint",false)) setTimeout(()=>{ if(RD.classList.contains("on")&&body===el&&D.ui!=="1"){ store.set("nrHint",true); hint(true); } },1500); }
-function finish(){ if(pg){ const old=pg.root; pg.dispose(); setTimeout(()=>old.remove(),420); pg=null; body=null; if(metaC) metaC.content=meta0; return; }
+function finish(){ if(pg){ hide(); const old=pg.root; pg.dispose(); setTimeout(()=>old.remove(),420); pg=null; body=null; if(metaC) metaC.content=meta0; return; }
   if(dirty) keep(); clearTimeout(timer); hide(); hint(false); if(metaC) metaC.content=meta0; }
 // the phone is turned, the window changes: the same line stays at the top
 let wide=S.clientWidth; new ResizeObserver(()=>{ const w=S.clientWidth; if(!w||w===wide) return; wide=w; if(paged||!RD.classList.contains("nr")||!RD.classList.contains("on")||R.type!=="txt"||!last) return; still(); if(S.scrollTop>0||last[0]>0||last[1]>0) seek(last); from=S.scrollTop; top(); }).observe(S);

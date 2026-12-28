@@ -25,8 +25,16 @@ with sync_playwright() as p:
     pg.touchscreen.tap(40,400);pg.wait_for_timeout(1200);pg.touchscreen.tap(40,400);pg.wait_for_timeout(1200);w=pg.evaluate("plumeReader.pages.info");say('two taps on the left',w);shot('p3-page')
     say('half way under a finger',pg.evaluate("async()=>{const T=document.querySelector('.pgt'),W=T.clientWidth,x=T.scrollLeft;T.style.scrollSnapType='none';const o=[];for(const f of [.2,.5,.8]){T.scrollLeft=x-W*f;await new Promise(r=>setTimeout(r,700));o.push([f,[...document.querySelectorAll('.pgl.nr .pgi')].filter(e=>{const q=e.getBoundingClientRect();return q.right>2&&q.left<W-2}).map(e=>[Math.round(e.getBoundingClientRect().left),+(+getComputedStyle(e).opacity).toFixed(2)])])}T.scrollLeft=x;T.style.scrollSnapType='';await new Promise(r=>setTimeout(r,600));return o}"))
     pg.reload();pg.wait_for_selector('#reader.on .pgs',timeout=20000);pg.wait_for_timeout(3500);z=pg.evaluate("plumeReader.pages.info");say('after a refresh',z,'same page',z['at']==w['at']);pg.touchscreen.tap(195,420);pg.wait_for_timeout(700);shot('p4-controls')
-    for k in range(3):pg.locator('.pgu [data-z="1"]').tap();pg.wait_for_timeout(700)
-    say('largest letters',pg.evaluate(PG));shot('p5-large');pg.locator('.pgu [data-z="-1"]').tap();pg.wait_for_timeout(500);pg.locator('.pgu [data-z="-1"]').tap();pg.wait_for_timeout(500);pg.locator('.pgu [data-z="-1"]').tap();pg.wait_for_timeout(700);say('and back',pg.evaluate("plumeReader.pages.info"))
+    # the options over the pages: three grounds, letters, typeface, lines, paragraphs, width; the words stay, the pages stay equal
+    LK="(()=>{const i=plumeReader.pages.info,r=document.getElementById('reader'),x=document.querySelector('.pgl.on .pgx'),c=getComputedStyle(x);return [i.cur+'/'+i.slides,r.dataset.theme,c.color,c.fontSize+'/'+c.lineHeight,c.fontFamily.slice(0,20),x.textContent.trim().slice(0,16),r.dataset.sheet]})()"
+    pg.locator('.pgu .aa').tap();pg.wait_for_timeout(900);shot('p4-options');say('options',pg.evaluate(LK))
+    for q,n in(('[data-k=theme] [data-v=paper]','p4-white'),('[data-k=theme] [data-v=sepia]','p4-beige'),('[data-k=theme] [data-v=dark]',0),('[data-k=face] [data-v="1"]',0),('[data-k=face] [data-v="2"]',0),('[data-k=face] [data-v="0"]',0),('.nmore',0),('[data-k=line] [data-v="2"]',0),('[data-k=line] [data-v="1"]',0),('[data-k=para] [data-v="0"]',0),('[data-k=para] [data-v="1"]',0),('[data-k=width] [data-v="2"]',0),('[data-k=width] [data-v="1"]',0)):
+        pg.locator('#nrs '+q).first.tap();pg.wait_for_timeout(900);say('  ',q,pg.evaluate(LK),pg.evaluate(EVEN)['last lines end earlier by'])
+        if n:shot(n)
+    for k in range(3):pg.locator('#nrs [data-z="1"]').tap();pg.wait_for_timeout(700)
+    say('largest letters',pg.evaluate(PG));shot('p5-large')
+    for k in range(3):pg.locator('#nrs [data-z="-1"]').tap();pg.wait_for_timeout(600)
+    pg.touchscreen.tap(195,150);pg.wait_for_timeout(700);say('and back',pg.evaluate("plumeReader.pages.info"))
     pg.evaluate("plumeReader.pages.go(plumeReader.pages.info.slides-1)");pg.wait_for_timeout(3200);shot('p6-end');say('the end',pg.evaluate("[st(R.id).progress,st(R.id).shelf]"));pg.evaluate("plumeReader.pages.go(2)");pg.wait_for_timeout(1500)
     for id in('daeni-ashrah','qitat-jareeda','al-laylah-dhatuha'):opened(id);pg.wait_for_timeout(1500);say(id,pg.evaluate(PG));say('   every page the same',pg.evaluate(EVEN));pg.evaluate('plumeReader.pages.go(2)');pg.wait_for_timeout(1500);shot('p8-'+id[:3])
     SCROLL=True
