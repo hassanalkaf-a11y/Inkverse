@@ -71,7 +71,7 @@ def published(minutes=8):
             q=lambda f:urllib.request.urlopen(urllib.request.Request(LIVE+f+'?t='+str(int(time.time())),headers={'User-Agent':'Mozilla/5.0 plume-check'}),timeout=20).read().decode('utf8','replace')
             got=re.search(r'inkverse-v\d+',q('sw.js')).group(0)
             if got==want:
-                h=q('');same={f:q(f)==open(f,encoding='utf8').read() for f in('scenes.js','books.json','sw.js','thoughts.js')};say('the public site serves',got,'| page identical to the repo',h==open('index.html',encoding='utf8').read(),'| files',same,'| scenes for everyone','const sceneOK=b=>!!b.scenes;' in h);return True
+                h=q('');same={f:q(f)==open(f,encoding='utf8').read() for f in('scenes.js','books.json','sw.js','thoughts.js')};say('the public site serves',got,'| page identical to the repo',h==open('index.html',encoding='utf8').read(),'| files',same,'| scenes for everyone','const sceneOK=b=>!!b.scenes' in h);return True
         except Exception as e:got=repr(e)[:120]
         time.sleep(10)
     say('the public site still serves',got,'and not',want);return False
