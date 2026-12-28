@@ -1,6 +1,7 @@
 import sys,time,json,subprocess
 from tools import *
 from scenario import walk
+from camera import camera
 which,todo=sys.argv[1],targets(sys.argv[2] if len(sys.argv)>2 else 'auto');sh('mkdir -p out');sh("sudo sh -c 'echo \"127.0.0.1 cloud.umami.is\" >> /etc/hosts'")      # these visits are not readers: keep them out of the statistics
 print(sh('sudo safaridriver --enable'));here=serve();drv=subprocess.Popen(['safaridriver','-p','4444'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(2);u=None
 if which=='mac':caps={'browserName':'safari'}
@@ -29,6 +30,8 @@ if d and d.s:
         d.tag=which+'-'+t;say('=====',which,t)
         try:walk(d,here if t=='new' else LIVE,say)
         except Exception as e:say('stopped at',repr(e)[:400])
+        try:camera(d,here if t=='new' else LIVE,say,pictures=(.1,.35,.6,.9))
+        except Exception as e:say('camera stopped at',repr(e)[:400])
         if which=='ipad':
             try:                                       # the iPad on its side
                 d.call('POST',d.s+'/orientation',{'orientation':'LANDSCAPE'});time.sleep(3);d.shot('11-side')
