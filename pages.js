@@ -14,7 +14,7 @@ window.plumePages=(()=>{
 const css=document.createElement("style"); css.textContent=`
 .pgs{--bg:#0B0911;--ink:#DDD7E7;--soft:#9389A6;--ac:#C4AEF1;--g1:rgba(74,54,114,.54);--g2:rgba(38,27,60,.60);--r1:rgba(238,230,255,.60);--r2:rgba(200,180,240,.14);
  --fs:21.5px;--ln:39px;--gp:12px;--down:0px;--ta:justify;--side:32px;--top:84px;--foot:98px;--shift:0px;
- position:fixed;inset:0;z-index:60;overflow:hidden;direction:rtl;background:radial-gradient(120% 78% at 50% 40%,#15111F 0,#0B0911 62%,#07060B 100%) #0B0911;color:var(--ink);font-family:"Scheherazade New","Amiri",serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+ position:fixed;inset:0;z-index:60;overflow:hidden;direction:rtl;background:radial-gradient(120% 78% at 50% 40%,#15111F 0,#0B0911 62%,#07060B 100%) #0B0911;color:var(--ink);font-family:"Scheherazade New","Amiri",serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;white-space:normal}
 .pgs *{box-sizing:border-box}
 .pgs button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
 .pgs button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
@@ -39,7 +39,7 @@ const css=document.createElement("style"); css.textContent=`
 .pgx p+p,.pgx p+i,.pgx i+p{margin-top:calc(var(--gp) + var(--dg,0px))}
 .pgx>i{display:block;height:var(--ln);background:radial-gradient(circle at 50% 50%,var(--soft) 0 1.7px,transparent 2.3px) 50% 50%/19px 100% no-repeat,radial-gradient(circle at 50% 50%,var(--soft) 0 1.7px,transparent 2.3px) calc(50% - 19px) 50%/19px 100% no-repeat,radial-gradient(circle at 50% 50%,var(--soft) 0 1.7px,transparent 2.3px) calc(50% + 19px) 50%/19px 100% no-repeat;opacity:.8}
 .pgx p.lat,.pgm p.lat{text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.1em;letter-spacing:.05em;color:var(--ac)}
-.pgx b{font-weight:inherit;color:var(--ac)}
+.pgx b{font:inherit;margin:0;color:var(--ac)}      /* the app calls an iPad's page «tab», the same name as its tabs: «.tab b», «.tab» must not reach in here */
 .pgm{position:absolute;top:0;right:0;width:var(--col);visibility:hidden;pointer-events:none;z-index:-1;contain:layout style}
 /* the titles */
 .pgc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:env(safe-area-inset-top) 34px calc(var(--pb) + env(safe-area-inset-bottom))}
@@ -82,7 +82,7 @@ const css=document.createElement("style"); css.textContent=`
 /* where I am: shows itself after a page has turned, then leaves the reader alone */
 .pgf{position:absolute;right:calc((100% - var(--col))/2 - var(--shift));width:var(--col);bottom:calc(26px + env(safe-area-inset-bottom));pointer-events:none;direction:rtl}
 .pgf div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:15px;line-height:1.5;color:var(--soft);opacity:0;transition:opacity .9s ease}
-.pgf div b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgf div b{font:inherit;margin:0;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgf div i{flex:none;font:400 12.5px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pgf.up div{opacity:1;transition-duration:.35s}
 .pgf s{display:flex;gap:5px;height:1px;margin-top:9px;opacity:.55;text-decoration:none;transition:opacity .9s ease}
@@ -193,7 +193,7 @@ ${o.onSwitch?'<button type="button" class="gls sw">تمرير</button>':""}<div 
   function room(){ W=root.clientWidth; H=root.clientHeight; const side=W>H&&H<560, wide=W>=1000&&!side, pad=W>=700&&!side&&!wide;
     const F=(pad||wide?[18,20,22,24.5,27,30.5,35]:[17,18.5,20,21.5,23.5,26,29])[size], ln=Math.round(F*1.8), gp=Math.round(F*.56), v={"--fs":F+"px","--ln":ln+"px","--gp":gp+"px","--col":Math.round(Math.min(W-2*(W<360?24:side?70:32),F*(wide?26:pad?24.5:side?27:26)))+"px",
       "--top":Math.round(side?44:wide?Math.max(96,H*.15):Math.max(62,H*(pad?.125:.105)))+"px","--foot":Math.round(side?58:wide?Math.max(104,H*.16):Math.max(84,H*(pad?.13:.122)))+"px",
-      "--shift":wide?Math.round(Math.min(150,W*.07))+"px":"0px","--t1":(side?38:wide?66:pad?60:44)+"px","--t2":(side?32:wide?50:pad?46:35)+"px","--t3":(wide||pad?21:17.5)+"px","--pb":Math.round(side?92:H*.12)+"px","--gb":Math.round(side?22:H*.095)+"px","--cv":Math.round(side?H*.34:Math.min(W*.66,H*.36,420))+"px"};
+      "--shift":"0px","--t1":(side?38:wide?66:pad?60:44)+"px","--t2":(side?32:wide?50:pad?46:35)+"px","--t3":(wide||pad?21:17.5)+"px","--pb":Math.round(side?92:H*.12)+"px","--gb":Math.round(side?22:H*.095)+"px","--cv":Math.round(side?H*.34:Math.min(W*.66,H*.36,420))+"px"};
     v["--ta"]=parseFloat(v["--col"])/F>=13.8?"justify":"start";      // straight edges on both sides, but not with letters so large that holes would open between the words
     for(const k in v) root.style.setProperty(k,v[k]); return {line:ln,gap:gp,room:H-parseFloat(v["--top"])-parseFloat(v["--foot"])}; }
   const words=(p,head)=>p.parts.map((x,k)=>{ let t=x.b.t.slice(x.from,x.end).trimEnd(), h=E(t); if(k===0&&head){ const m=/^\S+/.exec(t); if(m) h=`<b>${E(m[0])}</b>${E(t.slice(m[0].length))}`; } return `${x.mark?"<i></i>":""}<p dir="${x.b.dir}"${x.b.lat?' class="lat"':""}>${h}</p>`; }).join("");

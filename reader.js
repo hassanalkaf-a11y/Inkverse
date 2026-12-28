@@ -12,7 +12,7 @@
    A place is a character, not a share of the page's height: s.at = [block, character, px from the top edge, the s.scroll it was saved with].
    s.scroll and s.progress go on being written as before: the library, the other devices and the old reader read them. */
 window.plumeReader=(()=>{
-const PAGES="pages.js?v=2";
+const PAGES="pages.js?v=3";
 const $=id=>document.getElementById(id), RD=$("reader"), S=$("rStage"), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const PAPER={paper:"#FAF7F0",sepia:"#ECDEC3",dark:"#120F18"}, FACE=["sch","ami","nas"], FAM={sch:"Scheherazade New",ami:"Amiri",nas:"Noto Naskh Arabic"};
 const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
@@ -114,6 +114,7 @@ const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
 #reader.nr .nls b{font:400 21px/1.35 "Scheherazade New","Amiri",serif}
 #reader.nr .nls span{flex:none;font-size:13px;color:var(--nv)}
 #reader.nr .nls [aria-current=true]{background:var(--no)}#reader.nr .nls [aria-current=true] b{font-weight:700}
+#reader.nr{white-space:normal}#reader.nr b{margin:0}      /* an iPad's page carries the class of the app's tabs */
 #reader.nr .nhi{left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:13px 20px;border-radius:999px;font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;pointer-events:none}
 /* coming and going: opacity and transform only, and out of the drawing altogether when away */
 #reader.nr :is(.nsc,.nti,.ngl){transition:opacity .26s ease,transform .36s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}

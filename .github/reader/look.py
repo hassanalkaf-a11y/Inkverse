@@ -38,4 +38,16 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('rStage').scrollTop=1e6");pg.wait_for_timeout(900);say('the end',pg.evaluate(WH));shot('7-end')
     for i,(id,th) in enumerate((('qitat-jareeda','sepia'),('rahn-addayn','paper'),('al-laylah-dhatuha','paper'))):
         opened(id);pg.evaluate("t=>{state['~look']={...state['~look'],theme:t};plumeReader.look()}",th);pg.wait_for_timeout(700);say(id,pg.evaluate(FIT));shot(f'8-{i}')
+    # his other devices: Safari on an iPad (both ways round) and on a Mac
+    SCROLL=False
+    for name,w,h,touch in(('iPad',820,1180,True),('iPad side',1180,820,True),('Mac',1440,900,False)):
+        c2=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1,has_touch=touch,is_mobile=touch,locale='ar',user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15')
+        c2.route('**/cloud.umami.is/**',lambda r:r.abort());c2.add_init_script("try{localStorage.setItem('inkverse:welcomed','1');localStorage.setItem('umami.disabled','1')}catch(e){}");pg=c2.new_page();pg.on('pageerror',lambda e:err.append(str(e)[:200]))
+        for id in('maataf-mulattakh','daeni-ashrah'):
+            opened(id);pg.wait_for_timeout(1500);r=pg.evaluate(PG);say('=====',name,id,{k:r[k] for k in('pages','ms','every word once','bad','left edge','dissolve','timeline','plain')});say('   every page the same',pg.evaluate(EVEN))
+        f='out/w-'+name[:4].strip()+str(w)[:2]+'0.png';pg.screenshot(path=f);out('w-'+name.replace(' ','')+'-open',f,600)
+        if touch:pg.touchscreen.tap(w*.12,h*.5);pg.wait_for_timeout(1500);pg.touchscreen.tap(w*.12,h*.5)
+        else:pg.keyboard.press('ArrowLeft');pg.wait_for_timeout(1500);pg.keyboard.press('ArrowLeft')
+        pg.wait_for_timeout(1500);say('   two on',pg.evaluate("plumeReader.pages.info.cur"),'first word',pg.evaluate("[...document.querySelectorAll('.pgx b')].map(e=>getComputedStyle(e).fontSize+' in '+getComputedStyle(e.parentElement).fontSize)"));f='out/x.png';pg.screenshot(path=f);out('w-'+name.replace(' ','')+'-page',f,600)
+        pg.evaluate("document.getElementById('rClose').onclick()");pg.wait_for_timeout(1200);say('   back',pg.evaluate("[document.getElementById('reader').className,document.querySelectorAll('.pgs').length]"));c2.close()
     say('errors',err);b.close()
