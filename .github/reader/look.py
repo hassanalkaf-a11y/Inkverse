@@ -13,6 +13,7 @@ with sync_playwright() as p:
     def shot(n):f=f'out/{n}.png';pg.screenshot(path=f);out(n,f,390)
     go=lambda y:pg.evaluate("y=>document.getElementById('rStage').scrollTop=y",y);tap=lambda q:(pg.locator(q).first.tap(),pg.wait_for_timeout(650))
     def opened(id):
+        if pg.url.startswith('http'):pg.evaluate("document.getElementById('reader').classList.contains('on')&&document.getElementById('rClose').onclick()");pg.wait_for_timeout(900);pg.goto('about:blank')
         pg.goto(LIVE+'?ns=1');pg.wait_for_selector(f'.ban[data-id="{id}"]');pg.wait_for_timeout(5600);pg.locator(f'.ban[data-id="{id}"]').first.click();pg.wait_for_timeout(900);pg.locator('#modal [data-read]').click();pg.wait_for_function("R.type==='txt'");pg.wait_for_timeout(1300)
     opened('maataf-mulattakh');say('===== reader',pg.evaluate("document.getElementById('reader').className"),pg.evaluate(FIT));shot('1-open');say('open',pg.evaluate(WH))
     go(900);pg.wait_for_timeout(700);shot('2-read');say('read',pg.evaluate(WH));pg.touchscreen.tap(195,420);pg.wait_for_timeout(600);shot('3-tap');say('tap',pg.evaluate(WH));tap('#nra');shot('4-aa')

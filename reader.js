@@ -210,7 +210,8 @@ const part=()=>{ if(!end) return 0; const need=S.scrollTop+end.getBoundingClient
 function keep(){ clearTimeout(timer); dirty=false; if(R.type!=="txt"||!body||!body.isConnected) return; const s=st(R.id), p=part(); last=mark();
   s.scroll=+(S.scrollTop/Math.max(1,S.scrollHeight-S.clientHeight)).toFixed(5); if(s.scroll>0&&last) s.at=[last[0],last[1],last[2],s.scroll]; else delete s.at; delete s.v;
   s.progress=Math.round(p*100); s.lr=Date.now(); if(s.reread&&s.progress>1&&s.progress<99){ s.shelf="reading"; delete s.reread; }
-  if(s.progress>=99&&s.shelf!=="done"){ s.shelf="done"; delete s.reread; }     // «تمّت» on the page says it else if(s.shelf!=="done") s.shelf="reading";
+  // finished: no message, «تمّت» on the page says it
+  if(s.progress>=99&&s.shelf!=="done"){ s.shelf="done"; delete s.reread; } else if(s.shelf!=="done") s.shelf="reading";
   save(); }
 // (only the back button and the cover hear of it, and only when it changes: a word on #reader would make the browser look at the whole page again)
 let cov=null, isTop=true, isFar=false;

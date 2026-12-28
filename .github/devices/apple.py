@@ -29,6 +29,9 @@ if d and d.s:
         d.tag=which+'-'+t;say('=====',which,t)
         try:walk(d,here if t=='new' else LIVE,say)
         except Exception as e:say('stopped at',repr(e)[:400])
+        if which=='iphone':
+            try:newreader(d,here if t=='new' else LIVE,say)
+            except Exception as e:say('the new reader stopped at',repr(e)[:400])
         if which=='ipad':
             try:                                       # the iPad on its side
                 d.call('POST',d.s+'/orientation',{'orientation':'LANDSCAPE'});time.sleep(3);d.shot('11-side')

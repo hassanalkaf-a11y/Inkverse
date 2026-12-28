@@ -55,3 +55,14 @@ def walk(d,base,say,shots=True):
     for i,(q,f) in enumerate((('وقفتُ على الرصيف',.55),('ثم رأيتُ صبيًّا',.6),('فأنزلتُ الكاميرا',.5),('احتضنه الرجل',.52),('طفلةٌ تبكي',.52),('لكن الفرصة',.6))):
         d.js(AT,q,f);until(d,"return window.__at===1",15);time.sleep(4);say('«وهْج..» at «%s»'%q,d.js(FILM));shot('12-%d'%(i+1))
     say('errors',d.js("return window.__err"))
+# the new reader (reader.js): the owner's preview on an iPhone, no account
+PLACE="""var S=document.getElementById('rStage'),m=plumeReader.mark(),k=document.querySelector('.stbody').children[m[0]],q=document.getElementById('reader').dataset,s=st(R.id);return {at:m,words:k.textContent.slice(m[1],m[1]+22),y:Math.round(S.scrollTop),ui:q.ui,sheet:q.sheet,pct:s.progress,saved:s.at||null,shelf:s.shelf}"""
+def newreader(d,base,say):
+    ready="return !!(window.plumeReader&&window.plumeReader.mark&&document.querySelector('#reader.nr.on .stbody p')&&!document.getElementById('splash'))"
+    d.goto(base+'?ns=1&story='+K);d.js(WATCH);say('new reader open',until(d,ready,30));time.sleep(3.5)
+    say('page',d.js("""var b=document.querySelector('.stbody'),S=document.getElementById('rStage'),g=document.createRange(),p=[].slice.call(b.querySelectorAll('p')).find(function(x){return x.textContent[0]==='«'}),t=document.createTreeWalker(p,4).nextNode();g.setStart(t,0);g.setEnd(t,1);return {size:[innerWidth,innerHeight],sideways:S.scrollWidth-S.clientWidth,quote:Math.round(g.getClientRects()[0].right-p.getBoundingClientRect().right),pretty:CSS.supports('text-wrap','pretty'),font:document.fonts.check('21px "Scheherazade New"','قصة'),theme:document.querySelector('meta[name=theme-color]').content,errors:window.__err}"""));d.shot('20-open')
+    d.js(RUN,1.6);until(d,"return !!window.__run",60);say('new reader, scrolling',d.js("return window.__run"));time.sleep(1);say('the end',d.js(PLACE));d.shot('21-end')
+    d.js("document.getElementById('rStage').scrollTop=900;return 1");time.sleep(1.2);a=d.js(PLACE);say('read',a);d.shot('22-read');d.click('#rText .stbody p:nth-of-type(6)');time.sleep(.9);say('tap',d.js(PLACE));d.shot('23-tap');d.click('#nra');time.sleep(.9);d.shot('24-aa')
+    for q in('[data-z="1"]','[data-z="1"]','[data-k=face] [data-v="1"]','[data-k=face] [data-v="0"]','.nmore','[data-k=line] [data-v="2"]','[data-k=theme] [data-v=dark]'):
+        d.click('#nrs '+q);time.sleep(.7);w=d.js(PLACE);say('  ',q,w['at'],w['words'])
+    d.shot('25-dark');d.js("document.getElementById('rStage').scrollTop=1500;return 1");time.sleep(1.3);w=d.js(PLACE);say('reads on',w);d.reload();say('open again',until(d,ready,30));time.sleep(3);z=d.js(PLACE);say('after a refresh',z,'same line',w['at']==z['at']);d.shot('26-again');say('errors',d.js("return window.__err||[]"))
