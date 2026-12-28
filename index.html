@@ -821,7 +821,9 @@ html.ns{overflow-x:clip}
   html.ns .bans .ban.bx .bg{border-top:0;padding-top:0;margin-top:4px}
 }
 @media (min-width:1100px){ html.ns .bans{gap:22px} html.ns .bans .ban.bx{height:calc((100cqi - 44px)/3*1.02)} }
-/* per-cover framing: «حظٌّ عاثر» — the cube sits low in a tall black cover, so centre the crop on it (y≈52%) */
+/* per-cover framing (where a narrow crop looks: "coverAt" in books.json): «معطف ملطخ» — the pale coat runs to the foot of the picture, so its round frame in the reader ends exactly at the picture's edge (no straight cut) */
+.stcover[src*="maataf-mulattakh"],.reader.light .stcover[src*="maataf-mulattakh"]{-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+/* «حظٌّ عاثر» — the cube sits low in a tall black cover, so centre the crop on it (y≈52%) */
 html.ns .bans .ban.bx[data-id="tawqeet-sayyi"] .bimg{object-position:50% 52%}
 @media (min-width:700px){ /* wide tiles would cut the cube: show the cover smaller on its own black, cube centred and whole */
   html.ns .bans .ban.bx[data-id="tawqeet-sayyi"]{background:#000}
@@ -986,6 +988,8 @@ const files = {
   async get(id){if(this.mem.has(id))return this.mem.get(id);if(!this.db)return null;try{const r=await this.tx("readonly",s=>s.get(id));if(r)this.mem.set(id,r);return r}catch(e){return null}}
 };
 
+// a cover that was replaced carries a number in books.json ("stories/<id>.jpg?v=2"): all its sizes are asked for with the same number, so the new one shows at once everywhere
+const cverOf=b=>(/\?v=\w+$/.exec(b.cover||"")||[""])[0];
 function coverHTML(b){
   const tint = TINTS[hash(b.title)%TINTS.length];
   const s = state[b.id]||{};
@@ -993,7 +997,7 @@ function coverHTML(b){
  
   const badge = s.shelf==="reading" ? `<span class="badge">${s.progress||0}%</span><div class="pb"><i style="width:${s.progress||0}%"></i></div>`
               : s.shelf==="done" ? `<span class="badge">${I.check}</span>` : "";
-  if(img) return `<div class="cover img" style="background:#111 url('${encodeURI(img)}') center/cover no-repeat">${s.fav?`<span class="fav"></span>`:""}${badge}</div>`;
+  if(img) return `<div class="cover img" style="background:#111 url('${encodeURI(img)}') ${b.coverAt||"center"}/cover no-repeat">${s.fav?`<span class="fav"></span>`:""}${badge}</div>`;
   return `<div class="cover" style="background:radial-gradient(ellipse at 70% 15%,rgba(255,255,255,.05),transparent 55%),linear-gradient(165deg,${tint},#030303)">
     ${s.fav?`<span class="fav"></span>`:""}${badge}${b.fileId?`<span class="pdfdot"></span>`:""}
     <div class="orn">${ORN_SVG[b.genre]||ORN_SVG._}</div>
@@ -1045,12 +1049,12 @@ function render(){
   const banHTML=(b,h,big,bx)=>{ const st0=state[b.id]||{}; const img=b.cover||""; const bxSq=!bx;
     const tag=b.draft?`<span class="draftb">مسودة</span>`:b.only&&isOwner()?`<span class="draftb">خاصة</span>`:(!big&&b.new&&!st0.opened?`<span class="newb">جديد</span>`:"");
     const lz=bx&&bx.i>1?' loading="lazy"':"";
-    const bb=bx&&img?`<img class="bblur" src="stories/b/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(img)}';this.classList.add('bbf')" alt="" aria-hidden="true" loading="lazy" decoding="async">`:"";
-    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}${bx?` bx bm-${bx.m}`:""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${bb}${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover&&bxSq?`srcset="stories/sq/${esc(b.id)}-360.jpg 360w, stories/sq/${esc(b.id)}-720.jpg 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}${bx&&window.COVER_W[b.id]?`srcset="${window.COVER_W[b.id].map(w=>`stories/w/${esc(b.id)}-${w}.webp ${w}w`).join(", ")}" sizes="${bxWide(bx)?"(max-width:699px) calc((100vw - 32px) * .74), (max-width:1099px) 64vw, 780px":"(max-width:699px) calc((100vw - 32px) * .74), (max-width:1099px) 32vw, 390px"}" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}${lz}decoding="async" src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div>${window.__NS&&!big&&b.genre?`<div class="bg">${esc(gname(b.genre))}</div>`:""}</div></div>`; };
+    const bb=bx&&img?`<img class="bblur" src="stories/b/${encodeURIComponent(b.id)}.jpg${cverOf(b)}" onerror="this.onerror=null;this.src='${encodeURI(img)}';this.classList.add('bbf')" alt="" aria-hidden="true" loading="lazy" decoding="async">`:"";
+    return `<div class="ban card${b.draft?" isdraft":""}${big?" big":""}${b.fill?" fill":""}${bx?` bx bm-${bx.m}`:""}" data-id="${esc(b.id)}"${h?` style="height:${h}px"`:""}>${bb}${img?`<img class="bimg${b.coverInvert?" inv":""}" ${!big&&b.cover&&bxSq?`srcset="stories/sq/${esc(b.id)}-360.jpg${cverOf(b)} 360w, stories/sq/${esc(b.id)}-720.jpg${cverOf(b)} 720w" sizes="(min-width:700px) 46vw, 47vw" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}${bx&&window.COVER_W[b.id]?`srcset="${window.COVER_W[b.id].map(w=>`stories/w/${esc(b.id)}-${w}.webp${cverOf(b)} ${w}w`).join(", ")}" sizes="${bxWide(bx)?"(max-width:699px) calc((100vw - 32px) * .74), (max-width:1099px) 64vw, 780px":"(max-width:699px) calc((100vw - 32px) * .74), (max-width:1099px) 32vw, 390px"}" onerror="this.onerror=null;this.removeAttribute('srcset')" `:""}${lz}decoding="async" src="${encodeURI(img)}" alt="" onload="this.classList.add('ld')">`:""}<div class="bshade"></div>${tag}${st0.shelf==="done"?`<span class="bdone">${I.check}</span>`:""}${st0.fav?`<span class="bfav">♥</span>`:""}${big?`<div class="bnew">NEW</div>`:""}<div class="btx"><div class="bt" dir="auto">${esc(b.title)}</div>${window.__NS&&!big&&b.genre?`<div class="bg">${esc(gname(b.genre))}</div>`:""}</div></div>`; };
   const setH=(el,h)=>{ if(el.__h!==h){ el.innerHTML=h; el.__h=h; } };
   setH($("feat"), fb ? banHTML(fb,230,true) : "");
   try{ const rl0 = (window.RING_ON && LOADED && !view.q) ? filtered().filter(b=>b.cover) : [], rl = [...rl0.filter(b=>b.new&&!b.draft), ...rl0.filter(b=>!(b.new&&!b.draft))];
-    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri${b.new&&!b.draft&&!(state[b.id]||{}).opened?" rnew":""}" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="stories/t/${encodeURIComponent(b.id)}.jpg" onerror="this.onerror=null;this.src='${encodeURI(b.cover)}'" alt="" draggable="false" decoding="async"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4><p class="rgnew">✦ جديدة</p></div>` : "";
+    const rh = rl.length>2 ? `<div class="rst"><div class="rg">${rl.map(b=>`<div class="ri${b.new&&!b.draft&&!(state[b.id]||{}).opened?" rnew":""}" data-id="${esc(b.id)}" data-t="${esc(b.title)}"><div class="rf"><img src="stories/t/${encodeURIComponent(b.id)}.jpg${cverOf(b)}" onerror="this.onerror=null;this.src='${encodeURI(b.cover)}'" alt="" draggable="false" decoding="async"></div></div>`).join("")}</div></div><div class="rgl"></div><div class="rgcap"><h4 dir="auto"></h4><p class="rgnew">✦ جديدة</p></div>` : "";
     document.body.classList.toggle("ringon", !!rh);
     if($("ring").__h!==rh){ $("ring").innerHTML=rh; $("ring").__h=rh; window.ringInit&&window.ringInit(); } }catch(e){}
   const list = filtered().filter(b=>!fb || b.id!==fb.id), grid = $("grid");
@@ -1260,7 +1264,7 @@ async function openReaderB(id){
   s.opened=true; store.set("lastRead",id); save();
   // where the cover starts: the open card's cover, if there is one
   const cc=$("scrim").classList.contains("on") && $("modal").dataset.id===id ? $("modal").querySelector(".mhead .cover") : null;
-  const from=cc?cc.getBoundingClientRect():null, fromBg=cc?getComputedStyle(cc).backgroundImage:"";
+  const from=cc?cc.getBoundingClientRect():null, fromBg=cc?[getComputedStyle(cc).backgroundImage,getComputedStyle(cc).backgroundPosition]:["",""];
   rd.classList.remove("leave","enter","rbwait"); rd.classList.add("on","txt","prep");          // laid out but invisible; swallows taps
   stage.style.display="flex"; stage.innerHTML=`<article class="rtext" id="rText"></article>`;
   const art=$("rText"); renderStory(art,b,"",{headOnly:true});
@@ -1300,7 +1304,7 @@ function reveal(rd,art,from,fromBg,tok){
   if(!from || !cov || st0>40 || cov.classList.contains("inv")) return;   // inverted covers look different in the reader: plain fade, no hand-off
   const go=()=>{ const to=cov.getBoundingClientRect(); if(!to.width || to.top>innerHeight) return;
     const k=document.createElement("div"); k.className="rbfly";
-    Object.assign(k.style,{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",backgroundImage:fromBg});
+    Object.assign(k.style,{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",backgroundImage:fromBg[0],backgroundPosition:fromBg[1]});
     document.body.appendChild(k); cov.classList.add("rbland");
     const sx=Math.min(to.width/from.width,to.height/from.height), dx=(to.left+to.width/2)-(from.left+from.width/2), dy=(to.top+to.height/2)-(from.top+from.height/2);  // lands inside the cover's box, never over the title
     // movement follows the emphasized curve; the fade runs on its own straight timeline (held, then out after 400ms)
@@ -1329,7 +1333,7 @@ function closeReaderB(now){   // now = without the dissolve (the browser has alr
   if(!dst) return; const to=dst.getBoundingClientRect(); if(!to.width || to.bottom<0 || to.top>innerHeight) return;
   // transform-only clone sitting at the destination, started from the reader cover's box (inverse of the Group B hand-off)
   const k=document.createElement("div"); k.className="rbfly";
-  Object.assign(k.style,{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",backgroundImage:getComputedStyle(dst).backgroundImage,borderRadius:getComputedStyle(dst).borderRadius});
+  Object.assign(k.style,{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",backgroundImage:getComputedStyle(dst).backgroundImage,backgroundPosition:getComputedStyle(dst).backgroundPosition,borderRadius:getComputedStyle(dst).borderRadius});
   const s0=Math.min(src.width/to.width,src.height/to.height), dx=(src.left+src.width/2)-(to.left+to.width/2), dy=(src.top+src.height/2)-(to.top+to.height/2);
   document.body.appendChild(k); dst.style.visibility="hidden";
   k.animate([{transform:`translate3d(${dx}px,${dy}px,0) scale(${s0})`},{transform:"translate3d(0,0,0) scale(1)"}],{duration:440,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});

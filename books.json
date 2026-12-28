@@ -73,7 +73,8 @@
   "tag": "قصة قصيرة",
   "year": 2026,
   "minutes": 2,
-  "cover": "stories/maataf-mulattakh.jpg",
+  "cover": "stories/maataf-mulattakh.jpg?v=2",
+  "coverAt": "64% 50%",
   "file": "stories/maataf-mulattakh.txt",
   "scenes": 2
  },
