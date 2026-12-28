@@ -45,6 +45,7 @@ const css=document.createElement("style"); css.textContent=`
 .pgc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:env(safe-area-inset-top) 34px calc(var(--pb) + env(safe-area-inset-bottom))}
 .pgc h2,.pgc h3{margin:0;font-weight:400;color:#EFEAF7}
 .pgc h2{font-size:var(--t1);line-height:1.35;font-weight:700}
+.pgc h2+span{margin-top:calc(var(--t1)*.2)}      /* clear of the tails and dots under the title («دعني», «أشرح») */
 .pgc h3{font-size:var(--t2);line-height:1.4}
 .pgc span{display:block;font-size:var(--t3);line-height:1.6;color:var(--soft)}
 .pgc span.no{margin-bottom:10px;color:var(--ac)}
@@ -198,16 +199,17 @@ ${o.onSwitch?'<button type="button" class="gls sw">تمرير</button>':""}<div 
     for(const k in v) root.style.setProperty(k,v[k]); return {line:ln,gap:gp,room:H-parseFloat(v["--top"])-parseFloat(v["--foot"])}; }
   const words=(p,head)=>p.parts.map((x,k)=>{ let t=x.b.t.slice(x.from,x.end).trimEnd(), h=E(t); if(k===0&&head){ const m=/^\S+/.exec(t); if(m) h=`<b>${E(m[0])}</b>${E(t.slice(m[0].length))}`; } return `${x.mark?"<i></i>":""}<p dir="${x.b.dir}"${x.b.lat?' class="lat"':""}>${h}</p>`; }).join("");
   const card=(k,inner,go)=>`<section class="pgl pgk" data-k="${k}"><div class="pgi"><div class="pgz"></div><div class="pgw"><div class="pgc">${inner}<div class="go">${go}</div></div></div></div></section>`;
-  function build(){ const t0=performance.now(), G=room(), st=o.story; S=[]; const h=[];
+  function build(stay){ const t0=performance.now(), G=room(), st=o.story; S=[]; const h=[];
     const fr=paginate(book,ms,G).frame; root.style.setProperty("--down",Math.round((G.room-fr)*.45)+"px"); total=book.ch.reduce((n,c)=>n+c.pages.length,0);
     const go='<button type="button" class="gls" data-go>تابع</button>';
     h.push(card("open",`${st.cover?`<div class="pgv"${st.coverAt?` style="--at:${E(st.coverAt)}"`:""}><i><img src="${E(st.cover)}" alt="" class="${o.app?"stcover":""}${st.coverInvert?" inv":""}"></i></div>`:""}<h2>${E(st.title)}</h2>${book.sub?`<span>${E(book.sub.t)}</span>`:st.tag?`<span>${E(st.tag)}</span>`:""}`,go)); S.push({k:"open"});
     let n=0; book.ch.forEach((c,ci)=>{ if(c.title!==null){ h.push(card("intro",`${c.no?`<span class="no">${E(c.no)}</span>`:""}<h3>${E(c.title)}</h3>`,go)); S.push({k:"intro",c:ci,at:[c.at,0]}); }
       c.pages.forEach((p,i)=>{ n++; h.push(`<section class="pgl" aria-label="صفحة ${n} من ${total}"><div class="pgi"><div class="pgw"><article class="pgx"${p.dl||p.dg?` style="--dl:${p.dl}px;--dg:${p.dg.toFixed(2)}px"`:""}>${words(p,p.first)}</article></div></div></section>`); S.push({k:"page",c:ci,i,n,p,at:p.at}); }); });
     h.push(card("end",`<h3>تمّت</h3>`,'<button type="button" class="gls" data-again>من البداية</button><button type="button" class="gls" data-close>رجوع</button>')); S.push({k:"end"});
-    T.innerHTML=h.reverse().join(""); mid=-1; q(".pgf s").innerHTML=book.ch.map(c=>`<u style="flex-grow:${c.pages.length}"></u>`).join(""); q(".cl").hidden=chapters.length<2; took=performance.now()-t0; }
+    ruler=width(); const i=stay?where(stay):-1, n0=stay&&stay.k!=="page"?stay.el:null;
+    if(n0){ [...T.children].forEach(x=>x!==n0&&x.remove()); n0.insertAdjacentHTML("beforebegin",h.slice(i+1).reverse().join("")); n0.insertAdjacentHTML("afterend",h.slice(0,i).reverse().join("")); } else T.innerHTML=h.reverse().join(""); mid=-1; q(".pgf s").innerHTML=book.ch.map(c=>`<u style="flex-grow:${c.pages.length}"></u>`).join(""); q(".cl").hidden=chapters.length<2; took=performance.now()-t0; }
   const el=i=>T.children[S.length-1-i], jump=i=>{ T.scrollLeft=(S.length-1-i)*W; };     // the next page lies to the left
-  let eye=0, mid=-1; const near=i=>{ if(i===mid) return; mid=i; S.forEach((_,k)=>el(k).classList.toggle("nr",Math.abs(k-i)<3)); };
+  let eye=0, mid=-1, ruler=0; const near=i=>{ if(i===mid) return; mid=i; S.forEach((_,k)=>el(k).classList.toggle("nr",Math.abs(k-i)<3)); };
   // the page a place is on
   function find(at){ let r=0; S.forEach((s,i)=>{ if(s.at&&(s.at[0]<at[0]||s.at[0]===at[0]&&s.at[1]<=at[1])) r=i; }); return r; }
   function arrive(i,quiet){ if(dead) return; const was=cur, s=S[i]; cur=i; S.forEach((_,k)=>{ const x=el(k); if(k!==i&&x.classList.contains("on")){ x.classList.remove("on"); x.classList.add("seen"); } x.toggleAttribute("inert",k!==i); }); el(i).classList.add("on");
@@ -245,10 +247,14 @@ ${o.onSwitch?'<button type="button" class="gls sw">تمرير</button>':""}<div 
     if((k==="Enter"||k===" ")&&document.activeElement&&document.activeElement.closest(".pgu")) return; if(f){ e.preventDefault(); next(); } else if(b){ e.preventDefault(); prev(); } else if(k==="Home") go(0); else if(k==="End") go(S.length-1); else if(k==="Escape"){ if(root.dataset.ui==="1") ui(false); else close(); } }; addEventListener("keydown",key);
   function list(){ const l=q(".ls"); if(!l.hidden){ l.hidden=true; return; } l.innerHTML=S.map((s,i)=>s.k==="intro"?`<button type="button" data-c="${i}" aria-current="${S[cur].c===s.c}">${book.ch[s.c].no?`<small>${E(book.ch[s.c].no)}</small>`:""}${E(book.ch[s.c].title)}</button>`:"").join(""); l.hidden=false; }
   // other letters, another screen, the phone turned: new pages, the same words
-  function again(){ const s=S[cur], keep=s.k==="page"?mine||s.at:null, k=s.k, c=s.c; if(run) run.skip(); build(); const i=k==="page"?find(keep):k==="intro"?S.findIndex(x=>x.k==="intro"&&x.c===c):k==="end"?S.length-1:0; jump(i); cur=-1; el(i).classList.add("seen"); arrive(i,true); }
+  const where=x=>x.k==="page"?find(x.at):x.k==="intro"?S.findIndex(y=>y.k==="intro"&&y.c===x.c):x.k==="end"?S.length-1:0;
+  function again(){ if(run) run.skip(); const s=S[cur], stay={k:s.k,c:s.c,at:s.k==="page"?mine||s.at:null,el:el(cur)}; build(stay); const i=where(stay); jump(i); cur=-1; if(s.k==="page") el(i).classList.add("seen"); arrive(i,true); }
+  // the typeface came later than the pages (the first time on a device): new pages in its letters, or they would not be equal
+  const width=()=>{ ms.innerHTML='<p style="display:inline-block;white-space:nowrap">كانت هذه قضيته الأولى، فكان أول الواصلين</p>'; const w=ms.firstChild.getBoundingClientRect().width; ms.textContent=""; return w; };
+  const came=()=>{ if(!dead&&S.length&&Math.abs(width()-ruler)>.5) again(); }; if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",came);
   function resize(n){ if(n<0||n>6||n===size) return; size=n; again(); ui(true); if(o.onSize) o.onSize(n); }
   let rt=0; const ro=new ResizeObserver(()=>{ if(!S.length||root.clientWidth===W&&root.clientHeight===H) return; clearTimeout(rt); if(Math.abs(root.clientWidth-W)>2){ jump(cur); } rt=setTimeout(()=>{ if(!dead) again(); },90); });
-  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); clearTimeout(eye); ro.disconnect(); removeEventListener("keydown",key); }      // stops listening; the page itself stays until it is taken away
+  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); clearTimeout(eye); ro.disconnect(); removeEventListener("keydown",key); if(document.fonts&&document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone",came); }      // stops listening; the page itself stays until it is taken away
   function close(){ if(o.onBack) return o.onBack(); if(dead) return; dispose(); const end=()=>{ root.remove(); if(o.onClose) o.onClose(); }; if(calm()) return end(); root.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"}).finished.then(end,end); }
   build(); const at=o.place?find(o.place):0; jump(at); requestAnimationFrame(()=>{ if(dead) return; if(at) el(at).classList.add("seen"); cur=-1; arrive(at,true); ready=true; ro.observe(root); try{ T.focus({preventScroll:true}); }catch(e){} });
   if(!calm()&&!o.quiet) root.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-out"});
