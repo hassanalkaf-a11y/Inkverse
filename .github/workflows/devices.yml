@@ -8,6 +8,7 @@ on:
     inputs:
       target: { description: "auto, new or live", default: "auto" }
       only: { description: "one device: mac, iphone, ipad or android (empty = all)", default: "" }
+      what: { description: "reader = only the new reader (empty = everything)", default: "" }
 permissions:
   contents: read
 concurrency:
@@ -15,6 +16,7 @@ concurrency:
   cancel-in-progress: true
 env:
   TARGET: ${{ inputs.target || 'auto' }}
+  WHAT: ${{ inputs.what || '' }}
 jobs:
   apple:
     if: ${{ inputs.only != 'android' }}

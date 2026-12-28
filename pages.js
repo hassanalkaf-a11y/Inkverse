@@ -207,7 +207,7 @@ ${o.onSwitch?'<button type="button" class="gls sw">تمرير</button>':""}<div 
     h.push(card("end",`<h3>تمّت</h3>`,'<button type="button" class="gls" data-again>من البداية</button><button type="button" class="gls" data-close>رجوع</button>')); S.push({k:"end"});
     T.innerHTML=h.reverse().join(""); mid=-1; q(".pgf s").innerHTML=book.ch.map(c=>`<u style="flex-grow:${c.pages.length}"></u>`).join(""); q(".cl").hidden=chapters.length<2; took=performance.now()-t0; }
   const el=i=>T.children[S.length-1-i], jump=i=>{ T.scrollLeft=(S.length-1-i)*W; };     // the next page lies to the left
-  let mid=-1; const near=i=>{ if(i===mid) return; mid=i; S.forEach((_,k)=>el(k).classList.toggle("nr",Math.abs(k-i)<3)); };
+  let eye=0, mid=-1; const near=i=>{ if(i===mid) return; mid=i; S.forEach((_,k)=>el(k).classList.toggle("nr",Math.abs(k-i)<3)); };
   // the page a place is on
   function find(at){ let r=0; S.forEach((s,i)=>{ if(s.at&&(s.at[0]<at[0]||s.at[0]===at[0]&&s.at[1]<=at[1])) r=i; }); return r; }
   function arrive(i,quiet){ if(dead) return; const was=cur, s=S[i]; cur=i; S.forEach((_,k)=>{ const x=el(k); if(k!==i&&x.classList.contains("on")){ x.classList.remove("on"); x.classList.add("seen"); } x.toggleAttribute("inert",k!==i); }); el(i).classList.add("on");
@@ -215,7 +215,8 @@ ${o.onSwitch?'<button type="button" class="gls sw">تمرير</button>':""}<div 
     if(s.k==="page"){ q(".pgf b").textContent=c.title===null?o.story.title:c.title; q(".pgf i").textContent=s.n+" / "+total; }
     [...q(".pgf s").children].forEach((u,k)=>{ const done=s.k==="end"||s.c!==undefined&&k<s.c?1:s.k==="page"&&k===s.c?(s.i+1)/book.ch[k].pages.length:0; u.style.setProperty("--p",done); });
     q(".bar p").textContent=s.k==="page"?`صفحة ${s.n} من ${total}`:""; clearTimeout(timer); foot.classList.add("up"); timer=setTimeout(()=>foot.classList.remove("up"),quiet?2600:1700);
-    if(!run&&!root.classList.contains("plain")&&Math.abs(T.scrollLeft-(S.length-1-i)*W)<2&&+getComputedStyle(el(i).firstElementChild).opacity<.9) root.classList.add("plain");      // a browser that reckons the dissolve wrongly does without it
+    // a browser that reckons the dissolve wrongly does without it: a page at rest has to be there. Looked at twice, a page that was not drawn before needs a moment
+    clearTimeout(eye); let n=0; const look=()=>{ if(dead||run||cur!==i||!W||Math.abs(T.scrollLeft-(S.length-1-i)*W)>=2||root.classList.contains("plain")||+getComputedStyle(el(i).firstElementChild).opacity>=.9) return; if(n++) root.classList.add("plain"); else eye=setTimeout(look,60); }; eye=setTimeout(look,40);
     if(!quiet||!mine||s.k!=="page") mine=s.at||null;                                                                                        // turning the phone or changing the letters does not move the reader
     const before=book.ch.slice(0,s.c).reduce((n,x)=>n+x.pages.length,0);
     if(o.onPlace) o.onPlace(s.k==="open"?null:s.k==="end"?[1e9,0]:mine,s.k==="end"?1:s.n?s.n/total:0,{kind:s.k,read:s.k==="end"?1:s.k==="page"?(s.n-.5)/total:s.k==="intro"?before/total:0,quiet:!!quiet}); if(was!==i) ui(false); }
@@ -247,7 +248,7 @@ ${o.onSwitch?'<button type="button" class="gls sw">تمرير</button>':""}<div 
   function again(){ const s=S[cur], keep=s.k==="page"?mine||s.at:null, k=s.k, c=s.c; if(run) run.skip(); build(); const i=k==="page"?find(keep):k==="intro"?S.findIndex(x=>x.k==="intro"&&x.c===c):k==="end"?S.length-1:0; jump(i); cur=-1; el(i).classList.add("seen"); arrive(i,true); }
   function resize(n){ if(n<0||n>6||n===size) return; size=n; again(); ui(true); if(o.onSize) o.onSize(n); }
   let rt=0; const ro=new ResizeObserver(()=>{ if(!S.length||root.clientWidth===W&&root.clientHeight===H) return; clearTimeout(rt); if(Math.abs(root.clientWidth-W)>2){ jump(cur); } rt=setTimeout(()=>{ if(!dead) again(); },90); });
-  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); ro.disconnect(); removeEventListener("keydown",key); }      // stops listening; the page itself stays until it is taken away
+  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); clearTimeout(eye); ro.disconnect(); removeEventListener("keydown",key); }      // stops listening; the page itself stays until it is taken away
   function close(){ if(o.onBack) return o.onBack(); if(dead) return; dispose(); const end=()=>{ root.remove(); if(o.onClose) o.onClose(); }; if(calm()) return end(); root.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"}).finished.then(end,end); }
   build(); const at=o.place?find(o.place):0; jump(at); requestAnimationFrame(()=>{ if(dead) return; if(at) el(at).classList.add("seen"); cur=-1; arrive(at,true); ready=true; ro.observe(root); try{ T.focus({preventScroll:true}); }catch(e){} });
   if(!calm()&&!o.quiet) root.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-out"});

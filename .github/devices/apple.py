@@ -1,4 +1,4 @@
-import sys,time,json,subprocess
+import os,sys,time,json,subprocess
 from tools import *
 from scenario import walk,newreader
 which,todo=sys.argv[1],targets(sys.argv[2] if len(sys.argv)>2 else 'auto');sh('mkdir -p out');sh("sudo sh -c 'echo \"127.0.0.1 cloud.umami.is\" >> /etc/hosts'")      # these visits are not readers: keep them out of the statistics
@@ -27,11 +27,14 @@ if d and d.s:
     for t in todo:
         if t=='live':published()
         d.tag=which+'-'+t;say('=====',which,t)
+        def finger(d):                                 # one swipe to the right over the middle of the screen
+            w,h=d.js('return [innerWidth,innerHeight]');P=lambda x,ms:{'type':'pointerMove','duration':ms,'x':round(w*x),'y':round(h*.5),'origin':'viewport'}
+            d.call('POST',d.s+'/actions',{'actions':[{'type':'pointer','id':'f1','parameters':{'pointerType':'touch'},'actions':[P(.25,0),{'type':'pointerDown','button':0},P(.8,180),{'type':'pointerUp','button':0}]}]})
+        try:newreader(d,here if t=='new' else LIVE,say,None if which=='mac' else finger)
+        except Exception as e:say('the new reader stopped at',repr(e)[:400])
+        if os.environ.get('WHAT')=='reader':continue
         try:walk(d,here if t=='new' else LIVE,say)
         except Exception as e:say('stopped at',repr(e)[:400])
-        if which=='iphone':
-            try:newreader(d,here if t=='new' else LIVE,say)
-            except Exception as e:say('the new reader stopped at',repr(e)[:400])
         if which=='ipad':
             try:                                       # the iPad on its side
                 d.call('POST',d.s+'/orientation',{'orientation':'LANDSCAPE'});time.sleep(3);d.shot('11-side')
