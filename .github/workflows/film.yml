@@ -13,14 +13,9 @@ jobs:
   webkit:
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - {story: laqta-nadira, who: friend}
-          - {story: maataf-mulattakh, who: friend}
-          - {story: daeni-ashrah, who: friend}
-          - {story: maataf-mulattakh, who: timed}
-    name: ${{ matrix.who }} ${{ matrix.story }}
-    env: {STORY: "${{ matrix.story }}", WHO: "${{ matrix.who }}"}
+      matrix: {story: [laqta-nadira, maataf-mulattakh, daeni-ashrah]}
+    name: ${{ matrix.story }}
+    env: {STORY: "${{ matrix.story }}"}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

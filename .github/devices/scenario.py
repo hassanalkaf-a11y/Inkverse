@@ -50,4 +50,8 @@ def walk(d,base,say,shots=True):
     try:s=d.js(STATE);say('Back: story closed',not s['story'],'still on the site',d.js('return location.href'))
     except Exception as e:say('Back left the page',repr(e)[:120])
     d.goto(base+'?story='+N);d.js(WATCH);until(d,"return !!document.querySelector('#reader.on #rText p')&&!document.getElementById('splash')",25);time.sleep(2.4);s=d.js(STATE);say('link to the other story: on Reading',not s['visual'],s);d.js("pickMode('visual');return 1");until(d,"return !!document.querySelector('.im-front .im-pic.on img')");time.sleep(5);say('film',d.js(FILM));shot('10-link')
-    d.js("pickMode('reading');return 1");time.sleep(.8);d.js(RUN,1.6);until(d,"return !!window.__run",60);say('scrolling, words only',d.js("return window.__run"));say('errors',d.js("return window.__err"))
+    d.js("pickMode('reading');return 1");time.sleep(.8);d.js(RUN,1.6);until(d,"return !!window.__run",60);say('scrolling, words only',d.js("return window.__run"));say('errors so far',d.js("return window.__err"))
+    d.goto(base+'?story=laqta-nadira');d.js(WATCH);until(d,"return !!document.querySelector('#reader.on #rText p')&&!document.getElementById('splash')",25);time.sleep(2.4);d.js("pickMode('visual');return 1");until(d,"return !!document.querySelector('.im-front .im-pic.on img')");time.sleep(3)
+    for i,(q,f) in enumerate((('وقفتُ على الرصيف',.55),('ثم رأيتُ صبيًّا',.6),('فأنزلتُ الكاميرا',.5),('احتضنه الرجل',.52),('طفلةٌ تبكي',.52),('لكن الفرصة',.6))):
+        d.js(AT,q,f);until(d,"return window.__at===1",15);time.sleep(4);say('«وهْج..» at «%s»'%q,d.js(FILM));shot('12-%d'%(i+1))
+    say('errors',d.js("return window.__err"))

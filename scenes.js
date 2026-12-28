@@ -138,8 +138,7 @@ const able = Promise.race([new Promise(ok => { const i = new Image(); i.onload =
 const photo = (p, at, w, as = kind) => { const i = new Image(), f = n => at(`${p.file}-${n}.${as}`), all = slow ? p.sizes.slice(0, 1) : p.sizes; i.decoding = "async"; i.sizes = Math.round(w) + "px"; i.srcset = all.map(n => `${f(n)} ${n}w`).join(", "); i.src = f(all[0]); return i; };
 
 // reader = .reader, scroll = #rStage, body = the element that holds the paragraphs, at(file) = address of a scene file, ended() = called once when it is over
-// camera = the reading camera (camera.js): it takes the place of the timed one below and uses its places and frames
-const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
+const start = ({ reader, scroll, body, conf, at, ended, film }) => {
   const back = box("im-back"), front = box("im-front");
   reader.prepend(back); scroll.after(front); reader.classList.toggle("film", !!film); if (film) front.after(box("im-rule"));
 
@@ -240,7 +239,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
     const mine = s.imgs; Promise.all(mine.map(done)).then(() => { if (mine !== s.imgs) return; if (performance.now() - t > 3500) slow = true; s.ready = true; s.fails = 0; if (alive) draw(); })
       // no answer: the lines go on over the dark, and the picture is asked for again a little later (or as soon as the connection is back)
       .catch(() => { if (mine !== s.imgs) return; drop(s); s.fails = (s.fails || 0) + 1; const wait = Math.min(20000, 700 * 2 ** s.fails); s.again = performance.now() + wait; setTimeout(() => { if (alive) draw(); }, wait + 20); }); };
-  const drop = s => { s.imgs.forEach(i => { i.onload = i.onerror = null; i.remove(); if (camera && !s.ready) { i.removeAttribute("srcset"); i.removeAttribute("src"); } }); s.imgs = []; s.asked = s.ready = false; };
+  const drop = s => { s.imgs.forEach(i => { i.onload = i.onerror = null; i.remove(); }); s.imgs = []; s.asked = s.ready = false; };
   const back2 = () => { scenes.forEach(s => { s.again = 0; }); draw(); };
   const put = (e, k, v) => { if (e["_" + k] !== v) { e["_" + k] = v; e.style[k] = v; } };                      // a picture that stands still costs nothing
   const glide = (s, y, now) => { if (!s || !s.imgs.length) return;
@@ -259,7 +258,6 @@ const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
     scenes.forEach(e => e.layers.forEach(l => { l.classList.toggle("on", e === s); l.classList.toggle("under", e === old && !!s); if (e !== s && e !== old && e !== gone1) l.classList.remove("near"); })); gone1 = old;      // three at the most, however fast the finger
     clearTimeout(tidy); tidy = setTimeout(() => { old = gone1 = null; scenes.forEach(e => { if (e !== cur) e.layers.forEach(l => l.classList.remove("near", "under")); }); }, 1500); };
   const draw = time => { frameAsk = 0; if (!alive || !on() || !H) return; const y = scroll.scrollTop; let now = null;
-    if (led) led.read(y, time || performance.now()); else {
     // pictures: the one of this place first; once it is here, the next (and the one just left) if they are near. Far ones are let go
     let at0 = scenes.findIndex(s => y < s.leave); if (at0 < 0) at0 = scenes.length - 1; const here = scenes[at0];
     scenes.forEach((s, i) => { if (s === here || (Math.abs(i - at0) === 1 && (here.ready || here.fails) || film && i === at0 + 2 && scenes[i - 1].ready && y > s.enter - H * 1.1) && y > s.enter - H * 2.5 && y < s.leave + H * 2) { if (y > s.enter - H * 2.5) load(s); }
@@ -267,7 +265,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
     let before = null; for (const s of scenes) {
       if (y >= s.enter && y < s.leave) now = s.ready ? s : before && before.part === s.part && before.ready ? before : now;      // a new view that is still loading: the one before it stays
       if (s.end && !film) s.part.classList.toggle("past", s.ready && y >= s.leave); before = s; }
-    if (film) lens.aim(now, y); else { show(now); glide(cur, y, time); glide(old, y, time); } }
+    if (film) lens.aim(now, y); else { show(now); glide(cur, y, time); glide(old, y, time); }
     // controls: gone after 40px of reading on, back after 24px of scrolling back, always there at both ends and while the text size is open
     const max = scroll.scrollHeight - scroll.clientHeight; if (Math.abs(y - seen) > H * .8) turn = y; seen = y; turn = away ? Math.max(turn, y) : Math.min(turn, y);
     if (!away && y > turn + 40 && y > H * (film ? .04 : .3) && y < max - 40 && !reader.querySelector(".rfpop.on")) step(true, y); else if (away && (y < turn - 24 || y > max - 24 || y < 40)) step(false, y); };
@@ -282,7 +280,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
      From one close-up to the next the light goes down, the camera is already on its way, and the new one comes out of the dark while the camera settles; when the two lie close
      together the camera simply glides over. All of it runs on time, never on the finger: transform and opacity only, handed to the compositor.
      The window with the picture stands still in the upper part of the screen; the story runs under it in its own section (his brief of the same night: picture above, words below, nothing overlaps). */
-  const timed = film && (() => {
+  const lens = film && (() => {
     const sets = [front].map(h => { const iris = document.createElement("canvas"), dark = box("im-dark"); iris.className = "im-iris"; h.append(iris, dark); return { iris, dark }; });
     const irises = sets.map(e => e.iris), darks = sets.map(e => e.dark), T = p => `translate3d(${p[0].toFixed(2)}px,${p[1].toFixed(2)}px,0) scale(${p[2].toFixed(5)})`, S = (k, y = k) => `scale(${k.toFixed(4)},${y.toFixed(4)})`;
     let shot = null, want = null, phase = "dark", run = [], timer = 0, turnNo = 0, w0 = 0, h0 = 0, hs = 0, wp = 0, rx = 0, ry = 0, cy = 0;        // hs = height of the part above the text; the frame is an oval: rx, ry = its half axes, wp = its width, cy = the height of its middle
@@ -362,11 +360,9 @@ const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
       aim(s, y) { let k = -1; if (s) { if (s.near) k = 0; s.shots.forEach((v, i) => { if (y >= v.there - (want && want.s === s && want.k >= i ? 30 : 0)) k = Math.max(k, i); }); reader.classList.add("lit"); }
         const q = s ? { s, k } : null; if (!same(q, want)) { want = q; next(); } },
       reset() { ++turnNo; stop(); shot = want = null; phase = "dark"; put(null); set(darks, "opacity", 1); set(irises, "transform", S(1)); },
-      now: () => ({ pic: shot && shot.s.pic.file, k: shot && shot.k, phase }), table: () => scenes.map(s => [s.pic.file, Math.round(s.enter), s.shots.map(v => Math.round(v.there)), Math.round(s.leave), s.near ? 0 : -1]),
-      geo: () => ({ W, hs, wp, rx, ry, cy, iris: irises[0], dark: darks[0] })
+      now: () => ({ pic: shot && shot.s.pic.file, k: shot && shot.k, phase }), table: () => scenes.map(s => [s.pic.file, Math.round(s.enter), s.shots.map(v => Math.round(v.there)), Math.round(s.leave), s.near ? 0 : -1])
     };
   })();
-  const led = film && camera ? camera({ lens: timed, scenes, load, drop, calm, reader, size: () => [W, H], slow: () => slow }) : null, lens = led || timed;
 
   let was = ""; const size = () => [reader.clientWidth, reader.clientHeight, body.offsetHeight].join();
   // the words under the reader's eyes stay there when the text size, the theme, the font or turning the phone changes the layout
@@ -387,7 +383,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
   const settle = y => { scroll.scrollTop = y; const put = turn = seen = scroll.scrollTop, t = performance.now(); let n = 0; const stay = () => { if (!alive || held || n++ > 1 || performance.now() - t > 200) return; if (Math.abs(scroll.scrollTop - put) > 2) scroll.scrollTop = put; requestAnimationFrame(stay); }; requestAnimationFrame(stay); note(); };
 
   const view = {
-    shown: on, film: x => lens && (x ? lens.table() : lens.now()), led: () => led,
+    shown: on, film: x => lens && (x ? lens.table() : lens.now()),
     // true = the scenes, false = the usual page, words only. Same words at the same height of the screen, whichever way
     dark(yes) { if (!alive || yes === on()) return; hush(() => { const y = scroll.scrollTop, both = [back, front]; clearTimeout(fade); away = false;
       if (yes) { plain = edges(); clearTimeout(tidy); scenes.forEach(s => s.layers.forEach(l => l.classList.remove("on", "under", "near"))); cur = old = null; W = 0;
@@ -399,7 +395,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
     // raw() = the same place as a part of the scenes: between two scenes a long way has the same place on the usual page, and a refresh should come back to the exact spot
     raw: () => +(scroll.scrollTop / wide.max).toFixed(5),
     go(part, raw) { const y = part * plain.max, own = raw * wide.max; settle(raw != null && Math.abs(cross(0, own) - y) < 90 ? own : cross(1, y)); draw(); },
-    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); removeEventListener("online", back2); [rest, soon, fade, tidy].forEach(clearTimeout); cancelAnimationFrame(frameAsk); if (film) lens.reset(); if (led) led.leave();
+    end() { if (!alive) return; alive = false; mo.disconnect(); ro.disconnect(); ears.forEach(a => scroll.removeEventListener(...a)); tall.removeEventListener("change", relay); removeEventListener("online", back2); [rest, soon, fade, tidy].forEach(clearTimeout); cancelAnimationFrame(frameAsk); if (film) lens.reset();
       back.remove(); front.remove(); if (film) reader.querySelector(".im-rule").remove(); reader.classList.remove("scenes", "lit", "away", "swap", "still", "film"); ["--H", "--cut", "--stage", "--gone", "--full", "--melt", "--k", "--rise"].forEach(v => reader.style.removeProperty(v)); if (ended) ended(); }
   };
   // closing the reader ends it and frees the pictures
