@@ -1144,23 +1144,24 @@ function renderStory(el, b, text, opt){
 // ---- two ways to read a story that has picture scenes ("scenes": <version> in books.json): words only, or the scenes (scenes.js) ----
 // One reader, one text, one place: the switch in the reader's bar (#rMode) only puts the pictures behind the words or takes them away.
 // For everyone, on every device (Dec 27, owner: «انشرها للكل»). A story without "scenes" loads nothing and looks as it always did.
-// "scenesOwn" instead of "scenes": a preview for the owner, on his iPhone only (also when the iPhone asks for the desktop page). Older saved copies of this page don't know the word and show nothing
+// "film" = the same for a story that needs the film (every story since Dec 28): saved copies of this page from before it don't know the word and show nothing, instead of a layout the story was not made for
+// "scenesOwn" instead of it: a preview for the owner, on his iPhone only (also when the iPhone asks for the desktop page)
 const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<500);
-const sceneOK=b=>!!b.scenes||!!b.scenesOwn&&(window.__OWN||isOwner())&&onIPhone();
+const sceneOK=b=>!!(b.scenes||b.film)||!!b.scenesOwn&&(window.__OWN||isOwner())&&onIPhone();
 const SC={on:null,vis:false,got:{},js:null,cam:null,cjs:null};   // on = the running scenes, vis = this story is being read with its pictures
 // Dec 27 (owner): every time a story is opened it starts on «Reading», at its first line, also when it was left on «Visualize». Only a page that is refreshed inside a story keeps
 // the place and the mode; «أكمل القراءة» keeps the place. For everyone, on every device («انشرها للكل»)
 const readMode=()=>(state["~reader"]||{}).mode==="visual"?"visual":"reading";   // the reader's choice, for every story. It lives in state, so it follows the account to other devices
 // «film» (Dec 27): the picture in an oval above the words, close-ups out of each picture (scenes.js, «film»). {story: version of its shots.json}. For everyone, on every device; a story that is not in the list keeps the text over the picture
 const FILM={"maataf-mulattakh":2,"daeni-ashrah":2,"laqta-nadira":2}, filmOK=b=>!!FILM[b.id];
-// the reading camera (camera.js, his briefs of Dec 28): the camera of «film» moved by the reader's hand instead of a clock. An experiment: only the owner, on his iPhone; nobody else asks for the file
-const camOK=()=>SC.cam!=null?SC.cam:!!(window.__OWN||isOwner())&&onIPhone();
+// the reading camera (camera.js, his briefs of Dec 28): the camera of «film» moved by the reader's hand instead of a clock. For everyone, on every device («انشرها للكل»); SC.cam=false = the timed one
+const camOK=()=>SC.cam!==false;
 function sceneLoad(b){   // script + scenes.json, once, no pictures; null when anything is missing
   if(!sceneOK(b)) return Promise.resolve(null);
   if(SC.got[b.id]) return SC.got[b.id];
-  const v="?v="+(b.scenes||b.scenesOwn), at=f=>`stories/scenes/${b.id}/${f}${v}`;
+  const v="?v="+(b.scenes||b.film||b.scenesOwn), at=f=>`stories/scenes/${b.id}/${f}${v}`;
   if(!SC.js) SC.js=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="scenes.js?v=18"; x.onload=()=>plumeScenes.able.then(ok); x.onerror=()=>{ SC.js=null; x.remove(); no(new Error("scenes")); }; document.head.appendChild(x); });
-  if(camOK()&&filmOK(b)&&!SC.cjs) SC.cjs=new Promise(ok=>{ const x=document.createElement("script"); x.src="camera.js?v=1"; x.onload=ok; x.onerror=()=>{ SC.cjs=null; x.remove(); ok(); }; document.head.appendChild(x); });   // if it does not come: the camera of everybody
+  if(camOK()&&filmOK(b)&&!SC.cjs) SC.cjs=new Promise(ok=>{ const x=document.createElement("script"); x.src="camera.js?v=1"; x.onload=ok; x.onerror=()=>{ SC.cjs=null; x.remove(); ok(); }; document.head.appendChild(x); });   // if it does not come: the timed camera of scenes.js
   const shots=filmOK(b)?fetch(`stories/scenes/${b.id}/shots.json?v=${FILM[b.id]}`).then(r=>{ if(!r.ok) throw new Error("shots"); return r.json(); }):null;
   return SC.got[b.id]=Promise.all([fetch(at("scenes.json")).then(r=>{ if(!r.ok) throw new Error("scenes"); return r.json(); }),SC.js,shots,SC.cjs])
     .then(([conf,,film])=>({conf,at,film})).catch(()=>{ delete SC.got[b.id]; return null; });

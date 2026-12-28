@@ -13,12 +13,12 @@ def shift(a,b,W=390,CY=139,RX=158,RY=97):
 def go(d,m):d.js(GO,m);until(d,'return !!window.__rec',sum(x[1] for x in m)/1000+40);return d.js('return window.__rec')
 def pace(o):
     f=sorted(b[0]-a[0] for a,b in zip(o,o[1:]));return {'frames':len(f),'median ms':round(f[len(f)//2],1),'slowest 5% ms':round(f[int(len(f)*.95)],1),'over 50 ms':sum(x>50 for x in f)}
-def open_story(d,base,k,on=True):
+def open_story(d,base,k,on=None):      # on: None = as everybody gets it, False = the timed camera
     d.goto(base);d.js(WATCH);until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')",30);d.js("try{localStorage.setItem('inkverse:welcomed','1');localStorage.setItem('umami.disabled','1')}catch(e){}var w=document.getElementById('welcome');if(w)w.classList.remove('on');SC.cam=arguments[0];return 1",on)
     d.js("openBook(arguments[0]);return 1",k);time.sleep(1.2);d.js("document.querySelector('#modal [data-read]').click();return 1");until(d,"return !!document.querySelector('#reader.on #rText p')");time.sleep(2);d.js("pickMode('visual');return 1");r=until(d,"return !!document.querySelector('.im-front .im-pic.on img')");time.sleep(1.6);return r
-def camera(d,base,say,stories=('maataf-mulattakh','daeni-ashrah'),pictures=()):
+def camera(d,base,say,stories=('laqta-nadira','maataf-mulattakh','daeni-ashrah'),pictures=()):
     for k in stories:
-        say('=== new camera:',k,'first picture after',open_story(d,base,k),'s, camera',d.js("return !!(SC.on&&SC.on.led&&SC.on.led())"));mx=d.js("var s=document.getElementById('rStage');return s.scrollHeight-s.clientHeight")
+        say('=== reading camera:',k,'first picture after',open_story(d,base,k),'s, camera',d.js("return !!(SC.on&&SC.on.led&&SC.on.led())"));mx=d.js("var s=document.getElementById('rStage');return s.scrollHeight-s.clientHeight")
         if not d.js("return !!(SC.on&&SC.on.led&&SC.on.led())"):continue
         dk=lambda f:f[2]=='people' and f[3]==5
         o=go(d,[[mx*.30,mx*.30/.11,0]]);say('slow finger (110 px a second)',pace(o),'least light',min([f[4] for f in o if f[0]>400 and not dk(f)]))

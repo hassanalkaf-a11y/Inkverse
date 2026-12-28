@@ -138,7 +138,7 @@ const able = Promise.race([new Promise(ok => { const i = new Image(); i.onload =
 const photo = (p, at, w, as = kind) => { const i = new Image(), f = n => at(`${p.file}-${n}.${as}`), all = slow ? p.sizes.slice(0, 1) : p.sizes; i.decoding = "async"; i.sizes = Math.round(w) + "px"; i.srcset = all.map(n => `${f(n)} ${n}w`).join(", "); i.src = f(all[0]); return i; };
 
 // reader = .reader, scroll = #rStage, body = the element that holds the paragraphs, at(file) = address of a scene file, ended() = called once when it is over
-// camera = the reading camera (camera.js, an experiment for the owner): it takes the place of the timed one below and uses its places and frames
+// camera = the reading camera (camera.js): it takes the place of the timed one below and uses its places and frames
 const start = ({ reader, scroll, body, conf, at, ended, film, camera }) => {
   const back = box("im-back"), front = box("im-front");
   reader.prepend(back); scroll.after(front); reader.classList.toggle("film", !!film); if (film) front.after(box("im-rule"));

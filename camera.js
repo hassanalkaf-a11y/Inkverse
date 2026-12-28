@@ -1,5 +1,5 @@
 /* Plũme reading camera (the owner's briefs, Dec 28): in Visualize the camera belongs to the reader's hand, not to a clock.
-   An experiment: index.html loads this file only for the owner, on his iPhone (camOK), and scenes.js then uses it instead of its own timed camera. Everybody else never asks for it.
+   For everyone since Dec 28. index.html loads this file beside scenes.js (camOK), which then uses it instead of its own timed camera; if the file does not come, the timed one is still there.
 
    Three layers, each with one job:
      A  reading    where the reader is in the story and how fast he moves. The only source of truth

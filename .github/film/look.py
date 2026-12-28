@@ -6,7 +6,7 @@ if len(sys.argv)<2:print(sh('git apply --whitespace=nowarn .github/film/candidat
 else:published();BASE=LIVE
 import os
 K=os.environ.get('STORY','daeni-ashrah')
-if os.environ.get('WHO')=='owner':      # the reading camera, which only the owner's iPhone has
+if os.environ.get('WHO')!='timed':      # the reading camera, as every friend has it
     from camera import camera
     class Page:
         def __init__(s,g):s.g=g
@@ -16,7 +16,7 @@ if os.environ.get('WHO')=='owner':      # the reading camera, which only the own
     with sync_playwright() as p:
         for rm in ('no-preference','reduce'):
             b=p.webkit.launch();say('=====','WebKit',b.version,'motion',rm);o=dict(p.devices['iPhone 15']);o.pop('default_browser_type',None);o['viewport']={'width':390,'height':797};o['device_scale_factor']=1;c=b.new_context(**o,locale='ar',reduced_motion=rm);c.route('**/cloud.umami.is/**',lambda r:r.abort());g=c.new_page()
-            camera(Page(g),BASE+'?ns=1',say,(K,),[x/23 for x in range(24)] if rm=='no-preference' else ());b.close()
+            camera(Page(g),BASE,say,(K,),[x/23 for x in range(24)] if rm=='no-preference' else ());b.close()
     sys.exit()
 EXP="""()=>{const S=document.getElementById('rStage'),y=S.scrollTop,t=SC.on.film(1),n=SC.on.film();let s=null;for(const x of t)if(y>=x[1]&&(x[3]==null||y<x[3]))s=x;let k=s?s[4]:null;if(s)s[2].forEach((v,i)=>{if(y>=v)k=Math.max(k,i)});
  const f=document.querySelector('.im-front'),near=[...f.querySelectorAll('.im-pic.near')];return {y:Math.round(y),want:s&&s[0]+' '+k,is:n.pic+' '+n.k,phase:n.phase,dark:+(+getComputedStyle(f.querySelector('.im-dark')).opacity).toFixed(2),iris:+(+getComputedStyle(f.querySelector('.im-iris')).opacity).toFixed(2),near:near.length}}"""
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     for K in [K]:
         b=p.webkit.launch();say('WebKit',b.version);o=dict(p.devices['iPhone 15']);o.pop('default_browser_type',None);o['viewport']={'width':393,'height':852};o['device_scale_factor']=1;c=b.new_context(**o,locale='ar');c.route('**/cloud.umami.is/**',lambda r:r.abort());c.add_init_script("try{localStorage.setItem('inkverse:welcomed','1');localStorage.setItem('umami.disabled','1')}catch(e){}");pg=c.new_page();err=[];pg.on('pageerror',lambda e:err.append(str(e)[:300]));pg.on('console',lambda m:err.append('console '+m.text[:200]) if m.type=='error' else None)
         def shot(n):f=f'out/{n}.png';pg.screenshot(path=f);out(n,f,300)
-        pg.goto(BASE);pg.wait_for_selector(f'.ban[data-id="{K}"]');pg.wait_for_timeout(4500);pg.locator(f'.ban[data-id="{K}"]').first.click();pg.wait_for_timeout(900);pg.locator('#modal [data-read]').click();pg.wait_for_selector('#reader.on #rText p');pg.wait_for_timeout(1800);say('opens on',pg.evaluate("SC.vis?'Visualize':'Reading'"));pg.locator('#rMode [data-m=visual]').click();pg.wait_for_timeout(5000);say('=====',K,'film on',pg.evaluate("document.getElementById('reader').className"));shot(K[:2]+'-00-title')
+        pg.goto(BASE);pg.wait_for_function("typeof SC==='object'");pg.evaluate('SC.cam=false');pg.wait_for_selector(f'.ban[data-id="{K}"]');pg.wait_for_timeout(4500);pg.locator(f'.ban[data-id="{K}"]').first.click();pg.wait_for_timeout(900);pg.locator('#modal [data-read]').click();pg.wait_for_selector('#reader.on #rText p');pg.wait_for_timeout(1800);say('opens on',pg.evaluate("SC.vis?'Visualize':'Reading'"));pg.locator('#rMode [data-m=visual]').click();pg.wait_for_timeout(5000);say('=====',K,'film on',pg.evaluate("document.getElementById('reader').className"));shot(K[:2]+'-00-title')
         T=pg.evaluate("SC.on.film(1)");say('table',T);say('pace',pg.evaluate(PACE,K) if K=='laqta-nadira' else '-');dark={f'{a} {i}' for a,q in json.load(open(f'stories/scenes/{K}/shots.json',encoding='utf8')).items() for i,v in enumerate(q['shots']) if v.get('dark')};n=1;bad=0;go=lambda y:pg.evaluate("y=>document.getElementById('rStage').scrollTop=y",y)
         for pic,a,t,l,first in T:
             for y in ([a+4] if first<0 and a>0 else [])+[v+8 for v in t]:

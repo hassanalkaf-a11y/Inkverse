@@ -15,11 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {story: laqta-nadira, who: owner}
-          - {story: maataf-mulattakh, who: owner}
-          - {story: daeni-ashrah, who: owner}
+          - {story: laqta-nadira, who: friend}
           - {story: maataf-mulattakh, who: friend}
           - {story: daeni-ashrah, who: friend}
+          - {story: maataf-mulattakh, who: timed}
     name: ${{ matrix.who }} ${{ matrix.story }}
     env: {STORY: "${{ matrix.story }}", WHO: "${{ matrix.who }}"}
     runs-on: ubuntu-latest
