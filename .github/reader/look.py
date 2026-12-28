@@ -64,4 +64,11 @@ with sync_playwright() as p:
         else:pg.keyboard.press('ArrowLeft');pg.wait_for_timeout(1500);pg.keyboard.press('ArrowLeft')
         pg.wait_for_timeout(1500);say('   two on',pg.evaluate("plumeReader.pages.info.cur"),'first word',pg.evaluate("[...document.querySelectorAll('.pgx b')].map(e=>getComputedStyle(e).fontSize+' in '+getComputedStyle(e.parentElement).fontSize)"));f='out/x.png';pg.screenshot(path=f);out('w-'+name.replace(' ','')+'-page',f,600)
         pg.evaluate("document.getElementById('rClose').onclick()");pg.wait_for_timeout(1200);say('   back',pg.evaluate("[document.getElementById('reader').className,document.querySelectorAll('.pgs').length]"));c2.close()
+    # the typeface comes seconds after the pages were made (the first time on a device): are they made again?
+    c3=b.new_context(**o,locale='ar');c3.route('**/cloud.umami.is/**',lambda r:r.abort());gate=[]
+    c3.route('**/fonts.gstatic.com/**scheherazade**',lambda r:gate.append(r));c3.add_init_script("try{localStorage.setItem('inkverse:welcomed','1');localStorage.setItem('umami.disabled','1')}catch(e){}");pg=c3.new_page()
+    opened('daeni-ashrah');pg.wait_for_timeout(1500);pg.evaluate("window.__fe=[];['loading','loadingdone','loadingerror'].forEach(n=>document.fonts.addEventListener(n,()=>__fe.push(n+' '+Math.round(performance.now()))));1")
+    say('===== late typeface: before',len(gate),pg.evaluate(EVEN)['last lines end earlier by'],pg.evaluate("plumeReader.pages.info.total"));t=pg.evaluate("Math.round(performance.now())")
+    for r in gate:r.continue_()
+    for ms in(700,3000,5000):pg.wait_for_timeout(ms);say('   after',ms,pg.evaluate(EVEN)['last lines end earlier by'],pg.evaluate("[plumeReader.pages.info.total,__fe,[...document.fonts].filter(f=>/Scheher/.test(f.family)&&f.status==='loaded').length]"),'given at',t)
     say('errors',err);b.close()

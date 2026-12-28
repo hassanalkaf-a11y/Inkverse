@@ -272,11 +272,12 @@ function open(o){
   // the typeface came later than the pages (the first time on a device): new pages in its letters, or they would not be equal
   const width=()=>{ ms.innerHTML='<p style="display:inline-block;white-space:nowrap">كانت هذه قضيته الأولى، فكان أول الواصلين</p>'; const w=ms.firstChild.getBoundingClientRect().width; ms.textContent=""; return w; };
   const came=()=>{ if(!dead&&S.length&&Math.abs(width()-ruler)>.5) again(); }; if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",came);
+  const asks=[300,900,2000,4000,8000].map(ms=>setTimeout(came,ms));      // Safari does not say when a typeface has come: it is looked at a few times
   function resize(n){ if(n<0||n>6||n===L.size) return; L={...L,size:n}; again(); ui(true); if(o.onSize) o.onSize(n); }
   // other options: another ground is only another colour, all else means new pages with the same words
   function look(l){ const was=L; L={...L,...l}; root.dataset.theme=L.theme; if(S.length&&["size","face","line","para","width"].some(k=>was[k]!==L[k])) again(); }
   let rt=0; const ro=new ResizeObserver(()=>{ if(!S.length||root.clientWidth===W&&root.clientHeight===H) return; clearTimeout(rt); if(Math.abs(root.clientWidth-W)>2){ jump(cur); } rt=setTimeout(()=>{ if(!dead) again(); },90); });
-  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); clearTimeout(eye); ro.disconnect(); removeEventListener("keydown",key); if(document.fonts&&document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone",came); }      // stops listening; the page itself stays until it is taken away
+  function dispose(){ if(dead) return; dead=true; clearTimeout(timer); clearTimeout(rest); clearTimeout(rt); clearTimeout(eye); asks.forEach(clearTimeout); ro.disconnect(); removeEventListener("keydown",key); if(document.fonts&&document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone",came); }      // stops listening; the page itself stays until it is taken away
   function close(){ if(o.onBack) return o.onBack(); if(dead) return; dispose(); const end=()=>{ root.remove(); if(o.onClose) o.onClose(); }; if(calm()) return end(); root.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"}).finished.then(end,end); }
   root.dataset.theme=L.theme; build(); const at=o.place?find(o.place):0; jump(at); requestAnimationFrame(()=>{ if(dead) return; if(at) el(at).classList.add("seen"); cur=-1; arrive(at,true); ready=true; ro.observe(root); try{ T.focus({preventScroll:true}); }catch(e){} });
   if(!calm()&&!o.quiet) root.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-out"});

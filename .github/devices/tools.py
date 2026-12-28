@@ -29,7 +29,11 @@ class Driver:                                          # WebDriver (Safari)
     def back(s):s.call('POST',s.s+'/back')
     def reload(s):s.call('POST',s.s+'/refresh')
     def shot(s,n):
-        f=f'out/{s.tag}-{n}.png';r=sh(f'screencapture -x -t png "{f}"') if s.tag.startswith('mac') else sh(f'xcrun simctl io {s.udid} screenshot "{f}"')      # what the screen really shows
+        f=f'out/{s.tag}-{n}.png'
+        if s.tag.startswith('mac'):
+            try:open(f,'wb').write(base64.b64decode(s.call('GET',s.s+'/screenshot')));r=''
+            except Exception as e:r=repr(e)
+        else:r= sh(f'xcrun simctl io {s.udid} screenshot "{f}"')      # what the screen really shows
         if not os.path.exists(f):say('no picture',r[:200]);return
         out(f'{s.tag}-{n}',f,1000 if s.tag.startswith('mac') else 420 if 'iphone' in s.tag else 700)
     def quit(s):
