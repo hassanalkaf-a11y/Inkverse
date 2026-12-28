@@ -115,7 +115,15 @@ const css=document.createElement("style"); css.textContent=`
 .pgu .ls button{display:block;width:100%;min-height:52px;padding:8px 16px;border-radius:18px;text-align:start;font:400 20px/1.5 "Scheherazade New","Amiri",serif}
 .pgu .ls button small{display:block;font-size:14.5px;color:var(--gs)}
 .pgu .ls button[aria-current=true]{background:var(--on)}
-.pgu .bar .aa{width:58px;font:600 21px/1 Georgia,"Times New Roman",serif;direction:ltr}.pgu .bar .aa small{font-size:15px}
+/* the reading options: two letters in the corner, nothing round them, there on every page (the owner's wish) */
+.pgs button.aa{position:absolute;z-index:4;top:calc(10px + env(safe-area-inset-top));left:6px;width:60px;height:52px;display:grid;place-items:center;direction:ltr;font:600 26px/1 "Cormorant Garamond",Georgia,serif;color:var(--soft);transition:color .25s ease,transform .16s ease;animation:pgIn .9s .45s ease-out both}
+.pgs button.aa:active{transform:scale(.9);color:var(--ac)}
+.pgs[data-sheet="1"] button.aa{color:var(--ac)}
+.pgs[data-sheet="1"] .pgf{opacity:0}
+@media (hover:hover) and (pointer:fine){.pgs button.aa:hover{color:var(--ac)}}
+@media (min-width:700px) and (min-height:560px){.pgs button.aa{top:calc(16px + env(safe-area-inset-top));left:20px;font-size:31px}}
+/* without a list of chapters and without letters in it the bar only says where I am, so it is no wider than that */
+.pgu .bar.few{left:0;right:0;margin-inline:auto;width:max-content;padding:0 26px;height:48px;border-radius:24px}
 /* the options (reader.js) stand where the bar was */
 .pgu .bar,.pgu .ls{transition:opacity .2s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s}
 .pgs[data-sheet="1"] .pgu :is(.bar,.ls){opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none;transition:opacity .16s ease,transform .24s ease,visibility 0s linear .24s}
@@ -196,9 +204,9 @@ function paginate(book,ms,G){            // G: {line,gap,room, give: how far a g
 /* ---- the reader ---- */
 function open(o){
   const host=o.host||document.body, root=document.createElement("div"); root.className="pgs"+(o.app?" app":"")+(o.flown?" flown":""); root.setAttribute("role","dialog"); root.setAttribute("aria-label",o.story.title); root.dataset.ui="0"; root.dataset.card="1"; root.dataset.sheet="0";
-  root.innerHTML=`<div class="pgm" aria-hidden="true"></div><div class="pgt" tabindex="0"></div><div class="pgf"><div><b></b><i></i></div><s></s></div><div class="pge l"></div><div class="pge r"></div>
+  root.innerHTML=`<div class="pgm" aria-hidden="true"></div><div class="pgt" tabindex="0"></div><div class="pgf"><div><b></b><i></i></div><s></s></div><div class="pge l"></div><div class="pge r"></div>${o.onAa?'<button type="button" class="aa" aria-label="شكل القراءة">Aa</button>':""}
 <div class="pgu"><button type="button" class="gls bk" aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
-<div class="gls ls" hidden></div><div class="gls bar"><button type="button" class="cl" aria-label="الفصول"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 6.5h.01M20 12h.01M20 17.5h.01M4 6.5h12M4 12h12M4 17.5h12"/></svg></button><p></p>${o.onAa?'<button type="button" class="aa" aria-label="شكل القراءة"><span>A<small>a</small></span></button>':'<button type="button" class="z" data-z="-1" aria-label="أصغر" style="font-size:19px">أ</button><button type="button" class="z" data-z="1" aria-label="أكبر" style="font-size:31px">أ</button>'}</div></div>`;
+<div class="gls ls" hidden></div><div class="gls bar"><button type="button" class="cl" aria-label="الفصول"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 6.5h.01M20 12h.01M20 17.5h.01M4 6.5h12M4 12h12M4 17.5h12"/></svg></button><p></p>${o.onAa?"":'<button type="button" class="z" data-z="-1" aria-label="أصغر" style="font-size:19px">أ</button><button type="button" class="z" data-z="1" aria-label="أكبر" style="font-size:31px">أ</button>'}</div></div>`;
   const q=s=>root.querySelector(s), T=q(".pgt"), ms=q(".pgm"), foot=q(".pgf"), book=read(o.text); host.appendChild(root);
   let L={theme:"dark",size:o.size??3,face:0,line:1,para:1,width:1,...o.look}, S=[], cur=0, mine=o.place||null, W=0, H=0, total=0, dead=false, timer=0, took=0; const chapters=book.ch.filter(c=>c.title!==null);
   // the room for the words on this screen. Bigger screens get larger letters and more air, never longer lines
@@ -219,7 +227,7 @@ function open(o){
       c.pages.forEach((p,i)=>{ n++; h.push(`<section class="pgl" aria-label="صفحة ${n} من ${total}"><div class="pgi"><div class="pgw"><article class="pgx"${p.dl||p.dg?` style="--dl:${p.dl}px;--dg:${p.dg.toFixed(2)}px"`:""}>${words(p,p.first,G.book)}</article></div></div></section>`); S.push({k:"page",c:ci,i,n,p,at:p.at}); }); });
     h.push(card("end",`<h3>تمّت</h3>`,'<button type="button" class="gls" data-again>من البداية</button><button type="button" class="gls" data-close>رجوع</button>')); S.push({k:"end"});
     ruler=width(); const i=stay?where(stay):-1, n0=stay&&stay.k!=="page"?stay.el:null;
-    if(n0){ [...T.children].forEach(x=>x!==n0&&x.remove()); n0.insertAdjacentHTML("beforebegin",h.slice(i+1).reverse().join("")); n0.insertAdjacentHTML("afterend",h.slice(0,i).reverse().join("")); } else T.innerHTML=h.reverse().join(""); mid=-1; q(".pgf s").innerHTML=book.ch.map(c=>`<u style="flex-grow:${c.pages.length}"></u>`).join(""); q(".cl").hidden=chapters.length<2; took=performance.now()-t0; }
+    if(n0){ [...T.children].forEach(x=>x!==n0&&x.remove()); n0.insertAdjacentHTML("beforebegin",h.slice(i+1).reverse().join("")); n0.insertAdjacentHTML("afterend",h.slice(0,i).reverse().join("")); } else T.innerHTML=h.reverse().join(""); mid=-1; q(".pgf s").innerHTML=book.ch.map(c=>`<u style="flex-grow:${c.pages.length}"></u>`).join(""); q(".cl").hidden=chapters.length<2; q(".bar").classList.toggle("few",!!o.onAa&&chapters.length<2); took=performance.now()-t0; }
   const el=i=>T.children[S.length-1-i], jump=i=>{ T.scrollLeft=(S.length-1-i)*W; };     // the next page lies to the left
   let eye=0, mid=-1, ruler=0; const near=i=>{ if(i===mid) return; mid=i; S.forEach((_,k)=>el(k).classList.toggle("nr",Math.abs(k-i)<3)); };
   // the page a place is on

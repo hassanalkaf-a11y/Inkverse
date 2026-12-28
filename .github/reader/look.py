@@ -33,7 +33,7 @@ with sync_playwright() as p:
     shot('p4-controls')
     # the options over the pages: three grounds, letters, typeface, lines, paragraphs, width; the words stay, the pages stay equal
     LK="(()=>{const i=plumeReader.pages.info,r=document.getElementById('reader'),x=document.querySelector('.pgl.on .pgx'),c=getComputedStyle(x);return [i.cur+'/'+i.slides,r.dataset.theme,c.color,c.fontSize+'/'+c.lineHeight,c.fontFamily.slice(0,20),x.textContent.trim().slice(0,16),r.dataset.sheet]})()"
-    pg.locator('.pgu .aa').tap();pg.wait_for_timeout(900);shot('p4-options');say('options',pg.evaluate(LK))
+    pg.locator('.pgs>.aa').tap();pg.wait_for_timeout(900);shot('p4-options');say('options',pg.evaluate(LK))
     for q,n in(('[data-k=theme] [data-v=paper]','p4-white'),('[data-k=theme] [data-v=sepia]','p4-beige'),('[data-k=theme] [data-v=dark]',0),('[data-k=face] [data-v="1"]',0),('[data-k=face] [data-v="2"]',0),('[data-k=face] [data-v="0"]',0),('.nmore',0),('[data-k=line] [data-v="2"]',0),('[data-k=line] [data-v="1"]',0),('[data-k=para] [data-v="0"]',0),('[data-k=para] [data-v="1"]',0),('[data-k=width] [data-v="2"]',0),('[data-k=width] [data-v="1"]',0)):
         pg.locator('#nrs '+q).first.tap();pg.wait_for_timeout(900);say('  ',q,pg.evaluate(LK),pg.evaluate(EVEN)['last lines end earlier by'])
         if n:shot(n)

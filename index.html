@@ -1149,7 +1149,7 @@ function renderStory(el, b, text, opt){
 const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<500);
 // ---- the new reader (reader.js, Dec 28): the owner, on all his devices (his iPhone only until v254); everyone else when he says so. A page of a book: no bar, no pictures in the text ----
 const newOK=()=>!!(window.__OWN||isOwner()), isNR=()=>$("reader").classList.contains("nr");
-let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=8"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
+let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=9"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
 setTimeout(()=>{ if(newOK()) nrLoad().then(n=>n.warm()).catch(()=>{}); },2600);
 const sceneOK=b=>!isNR()&&(!!(b.scenes||b.film)||!!b.scenesOwn&&(window.__OWN||isOwner())&&onIPhone());
 const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis = this story is being read with its pictures

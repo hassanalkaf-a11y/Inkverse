@@ -13,7 +13,7 @@
    A place is a character, not a share of the page's height: s.at = [block, character, px from the top edge, the s.scroll it was saved with].
    s.scroll and s.progress go on being written as before: the library, the other devices and the old reader read them. */
 window.plumeReader=(()=>{
-const PAGES="pages.js?v=6";
+const PAGES="pages.js?v=7";
 const $=id=>document.getElementById(id), RD=$("reader"), S=$("rStage"), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const PAPER={paper:"#FAF7F0",sepia:"#ECDEC3",dark:"#120F18"}, FACE=["sch","ami","nas"], FAM={sch:"Scheherazade New",ami:"Amiri",nas:"Noto Naskh Arabic"};
 const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
@@ -149,6 +149,8 @@ const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
 #reader.nr .sthead h1{grid-row:2;grid-column:1;font-size:66px}#reader.nr .sthead .nab{grid-row:3;grid-column:1}
 }
 @media (min-width:1100px){#reader.nr .nsh{left:34px;margin-left:0;width:372px}}
+/* in pages on a wide screen: under the two letters that open them */
+@media (min-width:1100px) and (min-height:560px){#reader.nr[data-way=pages] #nrs{top:calc(78px + env(safe-area-inset-top));bottom:auto;left:28px}#reader.nr[data-way=pages]:not([data-sheet=aa]) #nrs{transform:translateY(-14px)}}
 @media (min-width:640px) and (max-height:500px){
 #reader.nr{--nw:210px;--nx:0px;--ns:21.5px}
 #reader.nr .sthead{padding:calc(26px + env(safe-area-inset-top)) 0 26px}#reader.nr .sthead h1{font-size:46px}
@@ -264,7 +266,7 @@ function moved(){ if(paged) return; top(); if(R.type!=="txt") return; if(perform
 function show(){ from=S.scrollTop; const p=part(); $("nrp").textContent=Math.round(p*100)+"%"; $("nri").style.transform=`scaleX(${p.toFixed(3)})`; D.ui="1"; hint(false); }
 function hide(){ D.ui="0"; D.sheet=""; $("nrs").classList.remove("on"); $("nrc").classList.remove("on"); if(pg){ pg.root.dataset.sheet="0"; pg.ui(false); } }
 function open(w){ from=S.scrollTop; D.sheet=w; $(w==="aa"?"nrs":"nrc").classList.add("on"); if(w==="aa") $("nrs").dataset.more="0"; else chapters(); if(pg) pg.root.dataset.sheet="1"; }
-// in pages: a tap beside the options puts them away, and does nothing else
+// in pages: a tap beside the options (or on their two letters again) puts them away, and does nothing else
 RD.addEventListener("click",e=>{ if(paged&&D.sheet&&!e.target.closest("#nrs,.bk")){ e.stopPropagation(); e.preventDefault(); hide(); } },true);
 let ht=0; const hint=on=>{ clearTimeout(ht); const q=$("nrq"); q.classList.toggle("on",!!on); if(on) ht=setTimeout(()=>q.classList.remove("on"),5200); };
 S.addEventListener("click",e=>{ if(paged||!RD.classList.contains("nr")||R.type!=="txt"||e.target.closest("a,button")) return; const g=getSelection&&getSelection(); if(g&&!g.isCollapsed&&String(g).trim()) return; if(D.ui==="1") hide(); else show(); });
