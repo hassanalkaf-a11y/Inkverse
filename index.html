@@ -1149,7 +1149,7 @@ function renderStory(el, b, text, opt){
 const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<500);
 // ---- the new reader (reader.js, Dec 28): the owner, on his iPhone only, until he says otherwise. A page of a book: no bar, no pictures in the text ----
 const newOK=()=>(window.__OWN||isOwner())&&onIPhone(), isNR=()=>$("reader").classList.contains("nr");
-let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=2"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
+let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=3"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
 setTimeout(()=>{ if(newOK()) nrLoad().then(n=>n.warm()).catch(()=>{}); },2600);
 const sceneOK=b=>!isNR()&&(!!(b.scenes||b.film)||!!b.scenesOwn&&(window.__OWN||isOwner())&&onIPhone());
 const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis = this story is being read with its pictures
@@ -1284,7 +1284,7 @@ async function openReaderB(id){
   const load=(NR?Promise.all([loadBook(b),NR.font()]).then(x=>x[0]):loadBook(b)).then(r=>{ if(!r) throw new Error("هذه القصة غير متاحة بعد."); return sc ? sc.then(k=>{ scn=k; return r; }) : r; });
   if(sc) load.catch(()=>{ if(tok===RB.tok){ rd.classList.remove("scwait"); SC.vis=false; paintMode(); applyRead(); } });
   let rec=null, err=null;
-  await Promise.race([load.then(r=>{rec=r},e=>{err=e}), new Promise(r=>setTimeout(r,250))]);
+  await Promise.race([load.then(r=>{rec=r},e=>{err=e}), new Promise(r=>setTimeout(r,NR&&NR.paged?1200:250))]);
   if(tok!==RB.tok) return;
   const fill=(r)=>{ if(NR){ NR.body(body,b,r.text); return; } renderStory(body,b,r.text,{bodyOnly:true}); if(!sceneOK(b)) return; rd.classList.remove("scwait");
     if(!SC.vis){ setTimeout(()=>{ if(tok===RB.tok) sceneLoad(b); },1200); return; }                    // words only: just the small script, so the switch is instant. No pictures
@@ -1304,7 +1304,7 @@ async function openReaderB(id){
   requestAnimationFrame(()=>{ if(tok===RB.tok && rec) R.type=rec.type; });
 }
 function reveal(rd,art,from,fromBg,tok){
-  const cov=art.querySelector(".stcover"), st0=$("rStage").scrollTop;
+  const cov=isNR()?window.plumeReader.cover():art.querySelector(".stcover"), st0=$("rStage").scrollTop;
   rd.classList.remove("prep");
   if(rbReduced()){ return; }
   rd.classList.add("enter"); setTimeout(()=>{ if(tok===RB.tok) rd.classList.remove("enter"); },700);
@@ -1326,7 +1326,7 @@ function reveal(rd,art,from,fromBg,tok){
 function closeReaderB(now){   // now = without the dissolve (the browser has already slid the page away itself)
   const rd=$("reader"), id=R.id, wasPrep=rd.classList.contains("prep"); RB.tok++; if(isNR()) window.plumeReader.end();
   // Group C: where the cover is now (only if the story header is on screen and the cover looks the same as in the library)
-  const rc=$("rText")&&$("rText").querySelector(".stcover");
+  const rc=isNR()?window.plumeReader.cover():$("rText")&&$("rText").querySelector(".stcover");
   let src=null; if(!wasPrep && rc && rc.complete && rc.naturalWidth && !rc.classList.contains("inv")){ const r=rc.getBoundingClientRect(); if(r.bottom>40 && r.top<innerHeight-40) src=r; }
   save(); render(); if($("scrim").classList.contains("on")&&id) openBook(id);   // the card (or Continue Reading) is refreshed underneath first
   if(now||rbReduced()){ rd.classList.remove("on","enter","prep","rbwait"); return; }
