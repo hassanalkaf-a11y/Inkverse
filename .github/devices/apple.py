@@ -1,6 +1,6 @@
 import sys,time,json,subprocess
 from tools import *
-from scenario import walk
+from scenario import walk,newreader
 which,todo=sys.argv[1],targets(sys.argv[2] if len(sys.argv)>2 else 'auto');sh('mkdir -p out');sh("sudo sh -c 'echo \"127.0.0.1 cloud.umami.is\" >> /etc/hosts'")      # these visits are not readers: keep them out of the statistics
 print(sh('sudo safaridriver --enable'));here=serve();drv=subprocess.Popen(['safaridriver','-p','4444'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(2);u=None
 if which=='mac':caps={'browserName':'safari'}
