@@ -1087,6 +1087,7 @@ function bentoSlots(n){ return Array.from({length:n},(_,i)=>({m: i%2?"rb":"ra", 
 const TWICON=`<svg class="twico" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V2.5h12V6"/><rect x="2" y="6" width="26" height="7" rx="2"/><path d="M1 8.5h1M28 8.5h1"/><path d="M4 13l-1.5 8.5h25L26 13"/><circle cx="9" cy="17" r=".9" fill="currentColor"/><circle cx="13" cy="17" r=".9" fill="currentColor"/><circle cx="17" cy="17" r=".9" fill="currentColor"/><circle cx="21" cy="17" r=".9" fill="currentColor"/><path d="M11 19.6h8"/></svg>`;
 function openBook(id){
   const b = books().find(x=>x.id===id); if(!b) return;
+  nrWarm();
   // each story link (?story=id) gets its own page title, so search engines can show the story by name
   window.__baseTitle=window.__baseTitle||document.title; try{ document.title=`${b.title} — Plũme (Plume Stories)`; }catch(e){}
   const s = st(id), m = $("modal");
@@ -1147,10 +1148,13 @@ function renderStory(el, b, text, opt){
 // "film" = the same for a story that needs the film (every story since Dec 28): saved copies of this page from before it don't know the word and show nothing, instead of a layout the story was not made for
 // "scenesOwn" instead of it: a preview for the owner, on his iPhone only (also when the iPhone asks for the desktop page)
 const onIPhone=()=>/iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<500);
-// ---- the new reader (reader.js, Dec 28): the owner, on all his devices (his iPhone only until v254); everyone else when he says so. A page of a book: no bar, no pictures in the text ----
-const newOK=()=>!!(window.__OWN||isOwner()), isNR=()=>$("reader").classList.contains("nr");
-let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=10"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
-setTimeout(()=>{ if(newOK()) nrLoad().then(n=>n.warm()).catch(()=>{}); },2600);
+// ---- the reader (reader.js + pages.js): everyone, every device, since Dec 28 (v261, the owner: «انشرها للكل»). A story is read in pages that turn sideways.
+// The old reader below stays as the net under it: it opens when reader.js cannot be had, or by hand with ?old=1 ----
+const OLD=/[?&]old=1\b/.test(location.search), newOK=()=>!OLD, isNR=()=>$("reader").classList.contains("nr");
+let nrJs=null; const nrLoad=()=>nrJs||(nrJs=new Promise((ok,no)=>{ const x=document.createElement("script"); x.src="reader.js?v=11"; x.onload=()=>ok(window.plumeReader); x.onerror=()=>{ nrJs=null; x.remove(); no(new Error("reader")); }; document.head.appendChild(x); }));
+const nrWarm=()=>{ if(newOK()) nrLoad().then(n=>n.warm()).catch(()=>{}); };      // the typeface too: when a card is opened, or when all else has been fetched
+if(/[?&]story=/.test(location.search)||history.state&&history.state.pl) nrWarm();    // a link to a story, a refresh: at once
+else { setTimeout(()=>{ if(newOK()) nrLoad().catch(()=>{}); },2600); setTimeout(()=>{ const c=navigator.connection||{}; if(!c.saveData&&!/2g/.test(c.effectiveType||"")) nrWarm(); },6000); }
 const sceneOK=b=>!isNR()&&(!!(b.scenes||b.film)||!!b.scenesOwn&&(window.__OWN||isOwner())&&onIPhone());
 const SC={on:null,vis:false,got:{},js:null};   // on = the running scenes, vis = this story is being read with its pictures
 // Dec 27 (owner): every time a story is opened it starts on «Reading», at its first line, also when it was left on «Visualize». Only a page that is refreshed inside a story keeps

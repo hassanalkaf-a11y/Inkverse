@@ -21,9 +21,9 @@ for t in targets(sys.argv[1] if len(sys.argv)>1 else 'auto'):
     try:                                               # the new reader first: a real finger on the phone's screen
         W,H=[int(x) for x in sh('adb shell wm size').split(':')[-1].strip().split('x')];newreader(d,base,say,lambda _:sh(f'adb shell input swipe {int(W*.25)} {int(H*.5)} {int(W*.8)} {int(H*.5)} 180'))
     except Exception as e:say('the new reader stopped at',repr(e)[:400])
-    if os.environ.get('WHAT')=='reader':continue
     try:
-        say('entering from Google',d.js("var n=performance.getEntriesByType('navigation')[0];return {from:document.referrer,kind:n&&n.type,paint:performance.getEntriesByType('paint').map(function(p){return [p.name,Math.round(p.startTime)]}),loaded:n&&Math.round(n.loadEventEnd)}"));walk(d,base,say)
+        say('entering from Google',d.js("var n=performance.getEntriesByType('navigation')[0];return {from:document.referrer,kind:n&&n.type,paint:performance.getEntriesByType('paint').map(function(p){return [p.name,Math.round(p.startTime)]}),loaded:n&&Math.round(n.loadEventEnd)}"))
+        if os.environ.get('WHAT')=='old':walk(d,base,say)
         # the same first visit again with a counter in the page: nothing saved, a link from Google, forty seconds of waiting
         for k in range(2):
             d.goto('about:blank');d.c('Network.enable');d.c('Storage.clearDataForOrigin',origin=base.rstrip('/'),storageTypes='all');d.c('Network.clearBrowserCache')

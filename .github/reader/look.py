@@ -1,4 +1,4 @@
-# the new reader (reader.js) in Safari's engine, on the public site, as the owner's preview on an iPhone (?ns=1; no account, public stories only)
+# the new reader (reader.js) in Safari's engine, on the public site, as an ordinary reader without an account (public stories only)
 import sys,time,json
 from playwright.sync_api import sync_playwright
 from tools import *
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     SCROLL=False                                          # True: the backup (no story on the site has the key)
     def opened(id):
         if pg.url.startswith('http'):pg.evaluate("document.getElementById('reader').classList.contains('on')&&document.getElementById('rClose').onclick()");pg.wait_for_timeout(900);pg.goto('about:blank')
-        pg.goto(LIVE+'?ns=1');pg.wait_for_selector(f'.ban[data-id="{id}"]');pg.wait_for_timeout(5600);pg.evaluate("v=>BOOKS.forEach(b=>{b.scroll=v})",SCROLL);pg.locator(f'.ban[data-id="{id}"]').first.click();pg.wait_for_timeout(900);pg.locator('#modal [data-read]').click();pg.wait_for_function("R.type==='txt'");pg.wait_for_timeout(1300)
+        pg.goto(LIVE);pg.wait_for_selector(f'.ban[data-id="{id}"]');pg.wait_for_timeout(5600);pg.evaluate("v=>BOOKS.forEach(b=>{b.scroll=v})",SCROLL);pg.locator(f'.ban[data-id="{id}"]').first.click();pg.wait_for_timeout(900);pg.locator('#modal [data-read]').click();pg.wait_for_function("R.type==='txt'");pg.wait_for_timeout(1300)
     PG="""()=>{const c=plumeReader.pages,i=c.info,S=c.slides(),B=c.book,n=s=>s.replace(/\\s+/g,' ').trim(),E=[...document.querySelectorAll('.pgl')].reverse(),bad=[],got=[];let last=null;E.forEach(e=>e.classList.add('nr'));
  S.forEach((s,k)=>{if(s.k!=='page')return;const a=E[k].querySelector('.pgx'),ps=[...a.querySelectorAll('p')],o=a.getBoundingClientRect(),r=ps[ps.length-1].getBoundingClientRect();if(r.bottom>o.bottom+1)bad.push([s.n,'over',Math.round(r.bottom-o.bottom)]);s.p.parts.forEach((x,j)=>{const t=n(ps[j].textContent);if(last===x.b.i)got[got.length-1]+=' '+t;else got.push(t);last=x.b.i});const t=ps[ps.length-1].textContent.trim(),x=s.p.parts[s.p.parts.length-1];if(!/[.!؟?…][»”"'’)\\]]*$/.test(t)&&x.end<x.b.t.length)bad.push([s.n,'cut',t.slice(-16)])});
  const want=[];B.ch.forEach(x=>x.scenes.forEach(q=>q.forEach(b=>want.push(n(b.t)))));const T=document.querySelector('.pgt'),v=E[i.cur];return {slides:i.slides,pages:i.total,ms:Math.round(i.took),'every word once':want.length===got.length&&want.every((w,k)=>w===got[k]),bad,at:i.at,kind:i.kind,cur:i.cur,'left edge':Math.round(v.getBoundingClientRect().left),dissolve:getComputedStyle(v.querySelector('.pgi')).opacity,timeline:CSS.supports('animation-timeline','view()'),plain:!!document.querySelector('.pgs.plain'),fill:S.filter(s=>s.p).map(s=>+s.p.fill.toFixed(2))}}"""

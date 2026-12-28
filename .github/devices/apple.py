@@ -32,7 +32,7 @@ if d and d.s:
             d.call('POST',d.s+'/actions',{'actions':[{'type':'pointer','id':'f1','parameters':{'pointerType':'touch'},'actions':[P(.25,0),{'type':'pointerDown','button':0},P(.8,180),{'type':'pointerUp','button':0}]}]})
         try:newreader(d,here if t=='new' else LIVE,say,None if which=='mac' else finger)
         except Exception as e:say('the new reader stopped at',repr(e)[:400])
-        if os.environ.get('WHAT')=='reader':continue
+        if os.environ.get('WHAT')!='old':continue
         try:walk(d,here if t=='new' else LIVE,say)
         except Exception as e:say('stopped at',repr(e)[:400])
         if which=='ipad':
