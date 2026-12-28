@@ -1,4 +1,4 @@
-const CACHE="inkverse-v247";
+const CACHE="inkverse-v248";
 const STORE="inkverse-stories"; // story texts, covers and fonts: kept across app updates so stories open offline
 const SHELL=["./","index.html","thoughts.js","books.json","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
@@ -12,7 +12,7 @@ self.addEventListener("activate",e=>{e.waitUntil(Promise.all([
 const keep=u=>u.pathname.includes("/stories/")||/\.(jpg|jpeg|png|webp)$/i.test(u.pathname);
 const isImg=u=>/\.(jpg|jpeg|png|webp|avif|ico)$/i.test(u.pathname);
 // the picture scenes (scenes.js, scenes.json and the pictures) and replaced covers carry their version in the address
-const versioned=u=>u.searchParams.has("v")&&(u.pathname.includes("/stories/")||u.pathname.endsWith("/scenes.js"));
+const versioned=u=>u.searchParams.has("v")&&(u.pathname.includes("/stories/")||/\/(scenes|camera)\.js$/.test(u.pathname));
 const isFont=u=>u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
 // background work may never hold a worker longer than this, so an update can always take over
 const calm=p=>Promise.race([p.catch(()=>{}),new Promise(r=>setTimeout(r,20000))]);
