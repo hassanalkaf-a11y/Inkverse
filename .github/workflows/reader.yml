@@ -1,0 +1,20 @@
+# the new reader in Safari's engine, on the public site (owner's preview, no account)
+name: reader
+on:
+  push:
+    paths: [".github/reader/**", ".github/workflows/reader.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reader
+  cancel-in-progress: true
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q playwright pillow --break-system-packages 2>&1 | tail -1; python3 -m playwright install --with-deps webkit 2>&1 | tail -1; mkdir -p out
+          PYTHONPATH=.github/devices PYTHONDONTWRITEBYTECODE=1 timeout 600 python3 .github/reader/look.py 2>&1 || true
