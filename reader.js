@@ -7,12 +7,12 @@
      go(s)             to the saved place        moved()  the page was scrolled        end()  the story is being closed
      font()            the story's typeface is here (or has taken too long)
      cover()           the cover on the page, for its flight from the card and back
-   Two ways to read, one place (state["~look"].way, a switch in both): «pages» = pages.js, chapters like title cards and pages that turn
-   sideways; «scroll» = the page of a book below.
+   Every story opens in pages.js: chapters like title cards, and pages that turn sideways (the owner's word: no scrolling down). The page of a
+   book below, read by scrolling, waits as the backup: when pages.js cannot be had, or for a story with "scroll" in books.json (none so far).
    A place is a character, not a share of the page's height: s.at = [block, character, px from the top edge, the s.scroll it was saved with].
    s.scroll and s.progress go on being written as before: the library, the other devices and the old reader read them. */
 window.plumeReader=(()=>{
-const PAGES="pages.js?v=1";
+const PAGES="pages.js?v=2";
 const $=id=>document.getElementById(id), RD=$("reader"), S=$("rStage"), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const PAPER={paper:"#FAF7F0",sepia:"#ECDEC3",dark:"#120F18"}, FACE=["sch","ami","nas"], FAM={sch:"Scheherazade New",ami:"Amiri",nas:"Noto Naskh Arabic"};
 const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
@@ -106,9 +106,8 @@ const css=document.createElement("style"); css.id="nrcss"; css.textContent=`
 #reader.nr .nfc{margin-top:12px}
 #reader.nr .nro{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-right:8px;font-size:14.5px;font-weight:500}
 #reader.nr .nro .nsg{width:186px}
-#reader.nr .nwy .nsg button{font-size:14.5px}
 #reader.nr .nmore{display:block;width:100%;height:44px;margin-top:6px!important;font-size:14.5px;font-weight:500}
-#reader.nr .nsh:not([data-more="1"]) .nro:not(.nwy),#reader.nr .nsh[data-more="1"] .nmore{display:none}
+#reader.nr .nsh:not([data-more="1"]) .nro,#reader.nr .nsh[data-more="1"] .nmore{display:none}
 #reader.nr .nhd{padding:4px 10px 10px;font:700 22px/1.35 "Scheherazade New","Amiri",serif}
 #reader.nr .nls{max-height:52vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 #reader.nr .nls button{display:flex;width:100%;min-height:54px;align-items:center;justify-content:space-between;gap:14px;padding:8px 14px!important;border-radius:18px;text-align:start}
@@ -165,7 +164,6 @@ const ui=document.createElement("div"); ui.className="nrui"; ui.style.display="c
 <div class="ngl nsh" id="nrs" role="dialog" aria-label="شكل القراءة"><div class="nth" role="group" data-k="theme">${[["paper","ورق"],["sepia","سيبيا"],["dark","داكن"]].map(([v,n])=>`<button type="button" data-v="${v}">${n}</button>`).join("")}</div>
 <div class="nsz"><button type="button" data-z="-1" aria-label="أصغر" style="font-size:19px">أ</button><div aria-hidden="true">${"<i></i>".repeat(7)}</div><button type="button" data-z="1" aria-label="أكبر" style="font-size:32px">أ</button></div>
 ${seg("face",["شهرزاد","أميري","نسخ"],["شهرزاد","أميري","نسخ"],["font-family:'Scheherazade New','Amiri',serif;font-size:22px","font-family:'Amiri',serif;font-size:20px","font-family:'Noto Naskh Arabic','Amiri',serif;font-size:18px"])}
-<div class="nro nwy"><span>طريقة القراءة</span><div class="nsg" role="group" data-k="way"><button type="button" data-v="pages">صفحات</button><button type="button" data-v="scroll">تمرير</button></div></div>
 ${ROWS.map(([k,l,n,ic])=>`<div class="nro"><span>${l}</span>${seg(k,n,ic)}</div>`).join("")}<button type="button" class="nmore">المسافات والعرض</button></div>
 <div class="ngl nsh" id="nrc" role="dialog" aria-label="الفصول"><div class="nhd" id="nrh"></div><div class="nls" id="nrn"></div></div>
 <div class="ngl nhi" id="nrq" role="status">اضغط الصفحة تطلع لك الأدوات</div>`;
@@ -173,7 +171,6 @@ RD.appendChild(ui);
 const D=RD.dataset, bk=ui.querySelector(".nbk"); D.ui="0"; D.sheet=""; bk.classList.add("top");
 
 /* ---- the reader's settings ---- */
-const way=()=>cur().way==="scroll"?"scroll":"pages";
 const cur=()=>{ const l=state["~look"]; if(l&&l.theme) return l;
   // the first time: what was chosen in the old reader
   const old=store.get("rLight",null), n=+store.get("rFsN",12)||12, px=n*1.75/.96, F=[17,18.5,20,21.5,23.5,26,29];
@@ -182,7 +179,7 @@ let late=false;   // the typeface did not arrive in time: this opening goes on i
 const metaC=document.querySelector('meta[name="theme-color"]'), meta0=metaC&&metaC.content;
 function look(){ const l=cur(); D.theme=l.theme; D.size=l.size; D.face=late?"ami":FACE[l.face]; D.line=l.line; D.para=l.para; D.width=l.width; D.way=paged?"pages":"scroll";
   if(metaC&&RD.classList.contains("on")) metaC.content=paged?"#0B0911":PAPER[l.theme];
-  ui.querySelectorAll("[data-k]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(g.dataset.k==="way"?D.way:l[g.dataset.k])))));
+  ui.querySelectorAll("[data-k]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(l[g.dataset.k])))));
   ui.querySelectorAll(".nsz i").forEach((x,i)=>x.classList.toggle("on",i===l.size));
   ui.querySelector('[data-z="-1"]').disabled=l.size<=0; ui.querySelector('[data-z="1"]').disabled=l.size>=6; }
 // a change of the type keeps the line at the top of the page where it is; one change after another keeps the same word there (hold), so the text does not creep
@@ -198,21 +195,13 @@ function goPages(s){ const f=s.scroll||0; let at=null;
   const unseen=RD.classList.contains("prep"), sc=$("scrim"), b=story, id=R.id;
   pg=plumePages.open({host:RD,app:true,quiet:unseen,flown:unseen&&!at&&!!b.cover&&!b.coverInvert&&sc.classList.contains("on")&&$("modal").dataset.id===id,
     story:{title:b.title,tag:b.tag,cover:b.cover,coverInvert:b.coverInvert,coverAt:b.coverAt||AT[b.id]},text:words,place:at,size:cur().size,
-    onPlace:(p,_,i)=>{ if(!i.quiet&&R.id===id) placed(st(id),p,i); }, onSize:n=>{ const l={...cur(),size:n}; delete l.t; state["~look"]=l; save(); }, onBack:()=>$("rClose").onclick(), onSwitch:()=>swap("scroll")}); }
+    onPlace:(p,_,i)=>{ if(!i.quiet&&R.id===id) placed(st(id),p,i); }, onSize:n=>{ const l={...cur(),size:n}; delete l.t; state["~look"]=l; save(); }, onBack:()=>$("rClose").onclick()}); }
 // a page has turned: the place and how much has been read, as every other reader understands them
 function placed(s,p,i){ if(i.kind==="open") return; const B=pg?pg.book.blocks:[], len=B.reduce((n,b)=>n+(b.t||"").length,0)||1, done=i.kind==="end";
   const share=done?1:(B.reduce((n,b)=>b.i<p[0]?n+(b.t||"").length:n,0)+p[1])/len, T=len/36*43+B.length*23;        // about where that is on the old reader's page (his other devices)
   s.scroll=done?1:+Math.min(.985,Math.max(.001,(520+share*T-40)/Math.max(1,T+710-innerHeight+67))).toFixed(5); s.at=done?[B.length?B[B.length-1].i:0,0,16,1]:[p[0],p[1],16,s.scroll]; delete s.v;
   s.progress=done?100:Math.max(1,Math.min(98,Math.round(i.read*100))); s.lr=Date.now(); if(s.reread&&!done){ s.shelf="reading"; delete s.reread; }
   if(done){ s.shelf="done"; delete s.reread; } else if(s.shelf!=="done") s.shelf="reading"; save(); }
-const gone=(old,ms)=>{ if(old) setTimeout(()=>old.remove(),ms); };
-// from one way to the other, at the same words
-async function swap(v){ if(v===(paged?"pages":"scroll")||!story||!body&&!paged) return; const s=st(R.id), old=pg&&pg.root, id=R.id;
-  if(v==="pages"&&!(await pagesLoad())){ toast("ما قدرت أفتح الصفحات. تأكد من النت وجرّب مرة ثانية."); return; } if(R.id!==id||!RD.classList.contains("on")) return;
-  if(dirty) keep(); const l={...cur(),way:v}; delete l.t; state["~look"]=l; save(); hide();
-  if(v==="scroll"){ pg.dispose(); pg=null; paged=false; const w=words, b=story; art.textContent=""; look(); const el=document.createElement("div"); el.className="stbody"; head(art,b,true); art.appendChild(el); draw(el,b,w); go(s);
-    if(old&&!rbReduced()) old.animate([{opacity:1},{opacity:0}],{duration:320,easing:"ease-out",fill:"forwards"}); gone(old,340); }
-  else { if(!rbReduced()) art.animate([{opacity:1},{opacity:0}],{duration:220,easing:"ease-in",fill:"forwards"}); clearTimeout(timer); paged=true; look(); goPages(s); const a=art; setTimeout(()=>{ if(paged&&art===a) { a.textContent=""; a.getAnimations().forEach(x=>x.cancel()); } },420); } }
 
 /* ---- the typeface: fetched when the library is at rest, ready before the page is shown ---- */
 let sheet=null;
@@ -267,7 +256,7 @@ let ht=0; const hint=on=>{ clearTimeout(ht); const q=$("nrq"); q.classList.toggl
 S.addEventListener("click",e=>{ if(paged||!RD.classList.contains("nr")||R.type!=="txt"||e.target.closest("a,button")) return; const g=getSelection&&getSelection(); if(g&&!g.isCollapsed&&String(g).trim()) return; if(D.ui==="1") hide(); else show(); });
 $("nrb").onclick=()=>$("rClose").onclick(); $("nra").onclick=()=>open("aa"); $("nrl").onclick=()=>open("ch");
 $("nrs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.z){ const n=cur().size+ +b.dataset.z; if(n>=0&&n<=6) set("size",n); return; } if(b.classList.contains("nmore")){ $("nrs").dataset.more="1"; return; }
-  const k=b.parentElement.dataset.k; if(k==="way") swap(b.dataset.v); else if(k) set(k,k==="theme"?b.dataset.v:+b.dataset.v); };
+  const k=b.parentElement.dataset.k; if(k) set(k,k==="theme"?b.dataset.v:+b.dataset.v); };
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&RD.classList.contains("nr")&&RD.classList.contains("on")&&D.sheet){ e.stopImmediatePropagation(); hide(); } },true);
 
 /* ---- chapters: only a story that has them shows the button ---- */
@@ -278,7 +267,7 @@ $("nrn").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const h
   setTimeout(()=>{ still(); S.scrollTop+=h.getBoundingClientRect().top-S.getBoundingClientRect().top-86; from=S.scrollTop; top(); keep(); t.classList.remove("nfade"); t.classList.add("nback"); setTimeout(()=>t.classList.remove("nback"),280); },170); };
 
 /* ---- the story on the page ---- */
-function head(el,b,same){ story=b; art=el; if(!same){ if(pg){ pg.dispose(); pg=null; } RD.querySelectorAll(".pgs").forEach(x=>x.remove()); paged=way()==="pages"; }
+function head(el,b,same){ story=b; art=el; if(!same){ if(pg){ pg.dispose(); pg=null; } RD.querySelectorAll(".pgs").forEach(x=>x.remove()); paged=!b.scroll; }
   if(paged){ hide(); hint(false); body=end=null; look(); return; }                                                                            // the opening is a page of its own (goPages)
   hide(); cov=null; isFar=false; bk.classList.toggle("top",isTop=true); look();
   const h=document.createElement("div"); h.className="sthead";
@@ -299,11 +288,11 @@ function draw(el,b,text){ words=text; story=b; if(paged){ if(window.plumePages) 
   }
   body=el; $("nrl").hidden=heads().length<2; $("nrt").textContent=b.title;
   if(!store.get("nrHint",false)) setTimeout(()=>{ if(RD.classList.contains("on")&&body===el&&D.ui!=="1"){ store.set("nrHint",true); hint(true); } },1500); }
-function finish(){ if(pg){ pg.dispose(); gone(pg.root,420); pg=null; body=null; if(metaC) metaC.content=meta0; return; }
+function finish(){ if(pg){ const old=pg.root; pg.dispose(); setTimeout(()=>old.remove(),420); pg=null; body=null; if(metaC) metaC.content=meta0; return; }
   if(dirty) keep(); clearTimeout(timer); hide(); hint(false); if(metaC) metaC.content=meta0; }
 // the phone is turned, the window changes: the same line stays at the top
 let wide=S.clientWidth; new ResizeObserver(()=>{ const w=S.clientWidth; if(!w||w===wide) return; wide=w; if(paged||!RD.classList.contains("nr")||!RD.classList.contains("on")||R.type!=="txt"||!last) return; still(); if(S.scrollTop>0||last[0]>0||last[1]>0) seek(last); from=S.scrollTop; top(); }).observe(S);
 addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&dirty&&RD.classList.contains("on")) keep(); });
 const cover=()=>paged?RD.querySelector('.pgs .pgl[data-k="open"] img.stcover'):art&&art.querySelector(".stcover");
-return {head,body:draw,look,go,moved,end:finish,warm:()=>{ if(way()==="pages") pagesLoad(); return warm(); },font,cover,mark:()=>mark(),show,hide,part,swap,get paged(){ return paged; },get pages(){ return pg; }};
+return {head,body:draw,look,go,moved,end:finish,warm:()=>{ pagesLoad(); return warm(); },font,cover,mark:()=>mark(),show,hide,part,get paged(){ return paged; },get pages(){ return pg; }};
 })();

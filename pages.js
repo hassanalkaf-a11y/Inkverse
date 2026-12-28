@@ -5,13 +5,15 @@
    The text is the app's own story file, untouched: an empty line = a paragraph, "# " = a chapter, "***" = a new scene. Nothing is cut by hand:
    every page break is worked out when the story opens, from the screen, the size of the letters and the way the phone is held.
    How: the story is a row of sentences. Each paragraph is laid out once from each of its sentences on, unseen, in the real letters, which gives
-   the lines of any stretch of it. Then, for each scene, the breaks are chosen all together (not page by page) so that pages are evenly full,
-   end with a sentence, never on «قال:», and leave no single line behind.
+   the lines of any stretch of it. Then the breaks are chosen all together (not page by page) so that every page of the story holds as much as
+   the others, ends with a sentence, never on «قال:», and leaves no single line behind.
+   One frame for the whole story (the owner's wish): every page begins on the same line and ends on the same line, with the same edges. What a
+   page has less than the others (a line or so) goes between its paragraphs and, by a hair, between its lines.
    A place is [block, character], the same as in reader.js, so a page can always be found again on another screen or in other letters. */
 window.plumePages=(()=>{
 const css=document.createElement("style"); css.textContent=`
 .pgs{--bg:#0B0911;--ink:#DDD7E7;--soft:#9389A6;--ac:#C4AEF1;--g1:rgba(74,54,114,.54);--g2:rgba(38,27,60,.60);--r1:rgba(238,230,255,.60);--r2:rgba(200,180,240,.14);
- --fs:21.5px;--lh:1.8;--gap:.56;--side:32px;--top:84px;--foot:98px;--shift:0px;
+ --fs:21.5px;--ln:39px;--gp:12px;--down:0px;--ta:justify;--side:32px;--top:84px;--foot:98px;--shift:0px;
  position:fixed;inset:0;z-index:60;overflow:hidden;direction:rtl;background:radial-gradient(120% 78% at 50% 40%,#15111F 0,#0B0911 62%,#07060B 100%) #0B0911;color:var(--ink);font-family:"Scheherazade New","Amiri",serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .pgs *{box-sizing:border-box}
 .pgs button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -31,11 +33,11 @@ const css=document.createElement("style"); css.textContent=`
 }
 .pgw{position:absolute;inset:0}
 /* a page of text */
-.pgx,.pgm{font-size:var(--fs);line-height:calc(var(--fs)*var(--lh));text-align:start;text-wrap:wrap;hanging-punctuation:first;overflow-wrap:break-word;font-kerning:normal}
-.pgx{position:absolute;top:var(--top);bottom:var(--foot);right:calc((100% - var(--col))/2 - var(--shift));width:var(--col)}
+.pgx,.pgm{font-size:var(--fs);line-height:var(--ln);text-align:var(--ta);text-wrap:wrap;overflow-wrap:break-word;font-kerning:normal}
+.pgx{position:absolute;top:calc(var(--top) + var(--down) - var(--dl,0px)/2);bottom:var(--foot);line-height:calc(var(--ln) + var(--dl,0px));right:calc((100% - var(--col))/2 - var(--shift));width:var(--col)}
 .pgx p,.pgm p{margin:0}
-.pgx p+p{margin-top:calc(var(--fs)*var(--gap))}
-.pgx.deep{padding-top:calc(var(--fs)*var(--lh)*var(--sink))}
+.pgx p+p,.pgx p+i,.pgx i+p{margin-top:calc(var(--gp) + var(--dg,0px))}
+.pgx>i{display:block;height:var(--ln);background:radial-gradient(circle at 50% 50%,var(--soft) 0 1.7px,transparent 2.3px) 50% 50%/19px 100% no-repeat,radial-gradient(circle at 50% 50%,var(--soft) 0 1.7px,transparent 2.3px) calc(50% - 19px) 50%/19px 100% no-repeat,radial-gradient(circle at 50% 50%,var(--soft) 0 1.7px,transparent 2.3px) calc(50% + 19px) 50%/19px 100% no-repeat;opacity:.8}
 .pgx p.lat,.pgm p.lat{text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.1em;letter-spacing:.05em;color:var(--ac)}
 .pgx b{font-weight:inherit;color:var(--ac)}
 .pgm{position:absolute;top:0;right:0;width:var(--col);visibility:hidden;pointer-events:none;z-index:-1;contain:layout style}
@@ -133,11 +135,13 @@ function sentences(t){ const out=[], re=/([.!؟?…]+)([»”"'’)\]]*)(\s+|$)/
     if(end<t.length&&m[1]==="."&&w.replace(/[«(\["]/g,"").length<2) continue;                                      // «د. خالد», «1. »
     const h=t.slice(0,end), open=(h.match(/«/g)||[]).length>(h.match(/»/g)||[]).length, nx=t[end]||"";
     out.push({from,end,w:/^(…|\.{2,})/.test(m[1])||!!m[2]&&nx!==""&&!/[«"(]/.test(nx),q:open}); from=end; }
-  if(from<t.length) out.push({from,end:t.length,w:false,q:false}); return out; }
+  if(from<t.length) out.push({from,end:t.length,w:false,q:false});
+  // a long sentence may go over to the next page at a comma, when the pages would not be equal otherwise (com)
+  return out.flatMap(s=>{ if(s.end-s.from<64) return [s]; const r=[], c=/[،؛]\s+/g; let m, a=s.from; c.lastIndex=a+24; while((m=c.exec(t))&&m.index<s.end-24){ const e=m.index+m[0].length; if(e-a<24) continue; const h=t.slice(0,e); r.push({from:a,end:e,w:false,q:(h.match(/«/g)||[]).length>(h.match(/»/g)||[]).length,com:true}); a=e; } r.push({...s,from:a}); return r; }); }
 
 /* ---- pages ---- */
 const RG=document.createRange();
-function paginate(book,ms,G){            // G: {line,gap,room,sink} in px; ms: the unseen column, already in the right letters
+function paginate(book,ms,G){            // G: {line,gap,room} in px; ms: the unseen column, already in the right letters
   const P=[]; for(const c of book.ch) for(const s of c.scenes) for(const b of s){ if(!b.s) b.s=sentences(b.t); P.push(b); }
   const lat=b=>b.t.length<70&&/[A-Za-z]/.test(b.t)&&!/[\u0621-\u06FF]/.test(b.t.replace(/[،؛؟]/g,"")), rtl=b=>(b.t.match(/[A-Za-z]/g)||[]).length<=(b.t.match(/[\u0621-\u06FF]/g)||[]).length;
   const max=Math.max(1,Math.floor(G.room/G.line+.02));
@@ -152,21 +156,28 @@ function paginate(book,ms,G){            // G: {line,gap,room,sink} in px; ms: t
       const cut=best>word*.45?best:word; if(!cut) { b.L[i][i]=max; continue; } b.s=[...b.s.slice(0,i),{from:s.from,end:s.from+cut,w:true,q:true,mid:true},{...s,from:s.from+cut},...b.s.slice(i+1)]; }
     lay(long); }
   ms.textContent="";
-  const out=[];
-  book.ch.forEach((c,ci)=>{ c.pages=[]; c.scenes.forEach((sc,si)=>{
-    const U=[]; sc.forEach((b,p)=>b.s.forEach((s,i)=>U.push([p,i]))); const full=[0]; sc.forEach((b,p)=>full[p+1]=full[p]+b.L[0][b.s.length-1]);
-    const N=U.length, best=new Float64Array(N+1).fill(Infinity), prev=new Int32Array(N+1); best[0]=0;
-    const lines=(a,z)=>{ const [p,i]=U[a],[q,j]=U[z]; return p===q?sc[p].L[i][j]:sc[p].L[i][sc[p].s.length-1]+(full[q]-full[p+1])+sc[q].L[0][j]; };
-    const height=(a,z)=>lines(a,z)*G.line+(U[z][0]-U[a][0])*G.gap;
+  // each chapter as one row of sentences; a new scene inside it is a mark between two paragraphs (one line high)
+  const C=book.ch.map(c=>{ const sc=c.scenes.flat(), brk=new Set(c.scenes.slice(1).map(s=>s[0])), U=[], full=[0], cuts=[0]; sc.forEach((b,p)=>{ b.s.forEach((s,i)=>U.push([p,i])); full[p+1]=full[p]+b.L[0][b.s.length-1]; cuts[p+1]=cuts[p]+(brk.has(b)?1:0); });
+    const N=U.length, lines=(a,z)=>{ const [p,i]=U[a],[q,j]=U[z]; return p===q?sc[p].L[i][j]:sc[p].L[i][sc[p].s.length-1]+(full[q]-full[p+1])+sc[q].L[0][j]; };
+    const marks=(a,z)=>cuts[U[z][0]+1]-cuts[U[a][0]+1]+(U[a][1]===0&&brk.has(sc[U[a][0]])?1:0), height=(a,z)=>{ const m=marks(a,z); return (lines(a,z)+m)*G.line+(U[z][0]-U[a][0]+m)*G.gap; };
     const end=z=>{ if(z===N-1) return 0; const [p,i]=U[z], b=sc[p], last=i===b.s.length-1;
-      if(last){ const n=sc[p+1]; return /[:：]\s*$/.test(b.t)?70:/؟»?\s*$/.test(b.t)&&/^«/.test(n.t)&&n.t.split(/\s+/).length<5?7:0; }
-      const s=b.s[i]; let c=7; if(b.L[0][i]===1) c+=12; if(b.L[i+1][b.s.length-1]===1) c+=16; if(s.q) c+=5; if(s.w) c+=14; if(s.mid) c+=60; return c; };
-    for(let z=0;z<N;z++) for(let a=z;a>=0;a--){ const room=G.room-(a===0&&si===0?G.sink:0), h=height(a,z); if(h>room+.5&&a<z) break; if(best[a]===Infinity) continue;
-      const f=Math.min(1,h/room), tail=z===N-1, c=best[a]+(tail?(f<.24?40*(1-f/.24):0):150*(1-f)*(1-f)+(f<.6?60*(.6-f):0))+end(z)+1.5; if(c<best[z+1]){ best[z+1]=c; prev[z+1]=a; } }
-    const cut=[]; for(let z=N;z>0;z=prev[z]) cut.unshift([prev[z],z-1]);
-    cut.forEach(([a,z],k)=>{ const parts=[]; for(let p=U[a][0];p<=U[z][0];p++){ const b=sc[p], i=p===U[a][0]?U[a][1]:0, j=p===U[z][0]?U[z][1]:b.s.length-1; parts.push({b,from:b.s[i].from,end:b.s[j].end}); }
-      c.pages.push({parts,deep:si===0&&k===0&&height(a,z)<=G.room-G.sink+.5,first:k===0,at:[parts[0].b.i,parts[0].from],fill:height(a,z)/G.room}); }); });
-    out.push(...c.pages); });
+      if(last){ const n=sc[p+1]; return brk.has(n)?30:/[:：]\s*$/.test(b.t)?90:/؟»?\s*$/.test(b.t)&&/^«/.test(n.t)&&n.t.split(/\s+/).length<5?7:0; }
+      const s=b.s[i]; let c=s.com?26:5; if(b.L[0][i]===1) c+=10; if(b.L[i+1][b.s.length-1]===1) c+=14; if(s.q) c+=5; if(s.w) c+=14; if(s.mid) c+=60; return c; };
+    return {c,sc,U,N,lines,marks,height,ends:U.map((_,z)=>end(z))}; });
+  // what a page has less than the frame goes between its paragraphs and lines: up to «soft» nobody sees it, «most» is as far as it goes
+  const give=(x,a,z,l,g)=>{ const m=x.marks(a,z); return l*(x.lines(a,z)+m-1)+(x.U[z][0]-x.U[a][0]+m)*G.gap*g; }, soft=(x,a,z)=>6+give(x,a,z,.8,.55), most=(x,a,z)=>give(x,a,z,2,1.6);
+  // the best breaks of a chapter for a frame of this height
+  const cutUp=(x,F)=>{ const {N,height,ends}=x, best=new Float64Array(N+1).fill(Infinity), prev=new Int32Array(N+1); best[0]=0;
+    for(let z=0;z<N;z++) for(let a=z;a>=0;a--){ const h=height(a,z); if(h>F+.5&&a<z) break; if(best[a]===Infinity) continue;
+      const miss=F-h, sf=soft(x,a,z), mx=most(x,a,z), c=best[a]+(miss<0?60*(miss/G.line)**2:8*(Math.min(miss,mx)/sf)**2+(miss>mx?(z===N-1?35:60)*(miss-mx)/G.line:0))+ends[z]+1.2*(G.room-F)/G.line+1; if(c<best[z+1]){ best[z+1]=c; prev[z+1]=a; } }
+    const cut=[]; for(let z=N;z>0;z=prev[z]) cut.unshift([prev[z],z-1]); return {cost:N?best[N]:0,cut}; };
+  let F=G.room, won=null; for(let f=G.room;f>=G.room*.72;f-=G.line/4){ const r=C.map(x=>cutUp(x,f)), t=r.reduce((n,x)=>n+x.cost,0); if(!won||t<won.t-1e-6) won={t,r,F:f}; }
+  F=0; won.r.forEach((r,k)=>r.cut.forEach(([a,z])=>F=Math.max(F,C[k].height(a,z)))); F=Math.min(F,G.room);        // the fullest page gives the frame
+  const out=[]; out.frame=F;
+  C.forEach((x,k)=>{ const {c,sc,U,height,lines,marks}=x; c.pages=[]; won.r[k].cut.forEach(([a,z],i)=>{ const parts=[]; for(let p=U[a][0];p<=U[z][0];p++){ const b=sc[p], i=p===U[a][0]?U[a][1]:0, j=p===U[z][0]?U[z][1]:b.s.length-1; parts.push({b,from:b.s[i].from,end:b.s[j].end,mark:i===0&&marks(a,z)>0&&c.scenes.some((s,n)=>n&&s[0]===b)}); }
+      const h=height(a,z), miss=F-h, n=lines(a,z)+marks(a,z)-1, g=U[z][0]-U[a][0]+marks(a,z); let dl=0, dg=0;      // a page that has far less (the end of a chapter) keeps its shape
+      if(miss>0&&miss<=most(x,a,z)+n){ if(!g) dl=+(miss/Math.max(1,n)).toFixed(2); else { dl=Math.min(2,Math.round(miss/(n+4*g))); while((miss-n*dl)/g>G.gap*1.6&&dl<3) dl++; while(dl&&n*dl>miss) dl--; dg=(miss-n*dl)/g; } }
+      c.pages.push({parts,first:i===0,at:[parts[0].b.i,parts[0].from],fill:h/G.room,dl,dg,miss}); }); out.push(...c.pages); });
   return out;
 }
 
@@ -180,18 +191,19 @@ ${o.onSwitch?'<button type="button" class="gls sw">تمرير</button>':""}<div 
   let size=o.size??3, S=[], cur=0, mine=o.place||null, W=0, H=0, total=0, dead=false, timer=0, took=0; const chapters=book.ch.filter(c=>c.title!==null);
   // the room for the words on this screen. Bigger screens get larger letters and more air, never longer lines
   function room(){ W=root.clientWidth; H=root.clientHeight; const side=W>H&&H<560, wide=W>=1000&&!side, pad=W>=700&&!side&&!wide;
-    const F=(pad||wide?[18,20,22,24.5,27,30.5,35]:[17,18.5,20,21.5,23.5,26,29])[size], lh=1.8, v={"--fs":F+"px","--col":Math.round(Math.min(W-2*(W<360?24:side?70:32),F*(wide?26:pad?24.5:side?27:26)))+"px",
+    const F=(pad||wide?[18,20,22,24.5,27,30.5,35]:[17,18.5,20,21.5,23.5,26,29])[size], ln=Math.round(F*1.8), gp=Math.round(F*.56), v={"--fs":F+"px","--ln":ln+"px","--gp":gp+"px","--col":Math.round(Math.min(W-2*(W<360?24:side?70:32),F*(wide?26:pad?24.5:side?27:26)))+"px",
       "--top":Math.round(side?44:wide?Math.max(96,H*.15):Math.max(62,H*(pad?.125:.105)))+"px","--foot":Math.round(side?58:wide?Math.max(104,H*.16):Math.max(84,H*(pad?.13:.122)))+"px",
-      "--shift":wide?Math.round(Math.min(150,W*.07))+"px":"0px","--sink":side?0:pad||wide?1.6:1.9,"--t1":(side?38:wide?66:pad?60:44)+"px","--t2":(side?32:wide?50:pad?46:35)+"px","--t3":(wide||pad?21:17.5)+"px","--pb":Math.round(side?92:H*.12)+"px","--gb":Math.round(side?22:H*.095)+"px","--cv":Math.round(side?H*.34:Math.min(W*.66,H*.36,420))+"px"};
-    for(const k in v) root.style.setProperty(k,v[k]); const sa=getComputedStyle(root); return {line:F*lh,gap:F*.56,room:H-parseFloat(v["--top"])-parseFloat(v["--foot"]),sink:F*lh*v["--sink"]}; }
-  const words=(p,head)=>p.parts.map((x,k)=>{ let t=x.b.t.slice(x.from,x.end).trimEnd(), h=E(t); if(k===0&&head){ const m=/^\S+/.exec(t); if(m) h=`<b>${E(m[0])}</b>${E(t.slice(m[0].length))}`; } return `<p dir="${x.b.dir}"${x.b.lat?' class="lat"':""}>${h}</p>`; }).join("");
+      "--shift":wide?Math.round(Math.min(150,W*.07))+"px":"0px","--t1":(side?38:wide?66:pad?60:44)+"px","--t2":(side?32:wide?50:pad?46:35)+"px","--t3":(wide||pad?21:17.5)+"px","--pb":Math.round(side?92:H*.12)+"px","--gb":Math.round(side?22:H*.095)+"px","--cv":Math.round(side?H*.34:Math.min(W*.66,H*.36,420))+"px"};
+    v["--ta"]=parseFloat(v["--col"])/F>=13.8?"justify":"start";      // straight edges on both sides, but not with letters so large that holes would open between the words
+    for(const k in v) root.style.setProperty(k,v[k]); return {line:ln,gap:gp,room:H-parseFloat(v["--top"])-parseFloat(v["--foot"])}; }
+  const words=(p,head)=>p.parts.map((x,k)=>{ let t=x.b.t.slice(x.from,x.end).trimEnd(), h=E(t); if(k===0&&head){ const m=/^\S+/.exec(t); if(m) h=`<b>${E(m[0])}</b>${E(t.slice(m[0].length))}`; } return `${x.mark?"<i></i>":""}<p dir="${x.b.dir}"${x.b.lat?' class="lat"':""}>${h}</p>`; }).join("");
   const card=(k,inner,go)=>`<section class="pgl pgk" data-k="${k}"><div class="pgi"><div class="pgz"></div><div class="pgw"><div class="pgc">${inner}<div class="go">${go}</div></div></div></div></section>`;
   function build(){ const t0=performance.now(), G=room(), st=o.story; S=[]; const h=[];
-    paginate(book,ms,G); total=book.ch.reduce((n,c)=>n+c.pages.length,0);
+    const fr=paginate(book,ms,G).frame; root.style.setProperty("--down",Math.round((G.room-fr)*.45)+"px"); total=book.ch.reduce((n,c)=>n+c.pages.length,0);
     const go='<button type="button" class="gls" data-go>تابع</button>';
     h.push(card("open",`${st.cover?`<div class="pgv"${st.coverAt?` style="--at:${E(st.coverAt)}"`:""}><i><img src="${E(st.cover)}" alt="" class="${o.app?"stcover":""}${st.coverInvert?" inv":""}"></i></div>`:""}<h2>${E(st.title)}</h2>${book.sub?`<span>${E(book.sub.t)}</span>`:st.tag?`<span>${E(st.tag)}</span>`:""}`,go)); S.push({k:"open"});
     let n=0; book.ch.forEach((c,ci)=>{ if(c.title!==null){ h.push(card("intro",`${c.no?`<span class="no">${E(c.no)}</span>`:""}<h3>${E(c.title)}</h3>`,go)); S.push({k:"intro",c:ci,at:[c.at,0]}); }
-      c.pages.forEach((p,i)=>{ n++; h.push(`<section class="pgl" aria-label="صفحة ${n} من ${total}"><div class="pgi"><div class="pgw"><article class="pgx${p.deep?" deep":""}">${words(p,p.first)}</article></div></div></section>`); S.push({k:"page",c:ci,i,n,p,at:p.at}); }); });
+      c.pages.forEach((p,i)=>{ n++; h.push(`<section class="pgl" aria-label="صفحة ${n} من ${total}"><div class="pgi"><div class="pgw"><article class="pgx"${p.dl||p.dg?` style="--dl:${p.dl}px;--dg:${p.dg.toFixed(2)}px"`:""}>${words(p,p.first)}</article></div></div></section>`); S.push({k:"page",c:ci,i,n,p,at:p.at}); }); });
     h.push(card("end",`<h3>تمّت</h3>`,'<button type="button" class="gls" data-again>من البداية</button><button type="button" class="gls" data-close>رجوع</button>')); S.push({k:"end"});
     T.innerHTML=h.reverse().join(""); mid=-1; q(".pgf s").innerHTML=book.ch.map(c=>`<u style="flex-grow:${c.pages.length}"></u>`).join(""); q(".cl").hidden=chapters.length<2; took=performance.now()-t0; }
   const el=i=>T.children[S.length-1-i], jump=i=>{ T.scrollLeft=(S.length-1-i)*W; };     // the next page lies to the left
