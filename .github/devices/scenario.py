@@ -87,3 +87,12 @@ def newreader(d,base,say,finger=None):                 # finger(d): one swipe to
         a=d.js(PAGE)['cur'];d.js("document.querySelector('.pgs>.aa').click();return 1");time.sleep(.6)
         try:finger(d);time.sleep(2);say('a real finger: page',a,'to',d.js(PAGE)['cur'])
         except Exception as e:say('finger',repr(e)[:160])
+# the first seconds of a story, frame by frame: the old reader against the new one on the same machine
+def opening(d,base,say):
+    for q,n in(('?old=1','old'),('','new'),('?old=1','old'),('','new')):
+        d.goto(base+q);until(d,"return !!document.querySelector('.ban[data-id]')&&!document.getElementById('splash')",40);time.sleep(6);d.js("var e=document.querySelector('.ban[data-id=\"%s\"]');e.scrollIntoView({block:'center'});return 1"%K);time.sleep(1);d.js("document.querySelector('.ban[data-id=\"%s\"]').click();return 1"%K);time.sleep(2.5)
+        d.js("window.__f=[];window.__t0=performance.now();var l=0;requestAnimationFrame(function f(t){if(l)__f.push([Math.round(t-__t0),Math.round(t-l)]);l=t;if(t-__t0<7000)requestAnimationFrame(f)});setTimeout(function(){document.querySelector('#modal [data-read]').click()},30);return 1");time.sleep(1.6);d.shot('open-%s-a'%n);time.sleep(6.5)
+        F=d.js("return window.__f");R=[]
+        for a,z in((0,1000),(1000,3000),(3000,7000)):
+            v=sorted(x[1] for x in F if a<=x[0]<z);R.append([len(v),v[len(v)//2] if v else None,v[int(len(v)*.95)] if v else None,v[-1] if v else None])
+        say('the opening,',n,'reader: frames, half, 95%, longest ms in 0-1 s, 1-3 s, 3-7 s',R,d.js("return document.getElementById('reader').className"))

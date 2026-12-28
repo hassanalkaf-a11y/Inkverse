@@ -8,7 +8,7 @@ on:
     inputs:
       target: { description: "auto, new or live", default: "auto" }
       only: { description: "one device: mac, iphone, ipad or android (empty = all)", default: "" }
-      what: { description: "old = also the old reader with Visualize (?old=1)", default: "" }
+      what: { description: "old = also the old reader with Visualize (?old=1), opening = how smooth the first seconds are, old and new (Android)", default: "" }
 permissions:
   contents: read
 concurrency:

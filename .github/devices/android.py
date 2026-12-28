@@ -1,6 +1,6 @@
 import os,sys,time,json,urllib.request
 from tools import *
-from scenario import walk,newreader,WATCH,LOADS
+from scenario import walk,newreader,opening,WATCH,LOADS
 say(sh('adb shell dumpsys package com.android.chrome | grep -m1 versionName'),sh('adb shell wm size'),sh('adb shell wm density'));here=serve();sh('adb reverse tcp:8791 tcp:8791')
 snap=lambda f:sh(f'adb exec-out screencap -p > {f}')
 def attach(tag):
@@ -21,6 +21,10 @@ for t in targets(sys.argv[1] if len(sys.argv)>1 else 'auto'):
     try:                                               # the new reader first: a real finger on the phone's screen
         W,H=[int(x) for x in sh('adb shell wm size').split(':')[-1].strip().split('x')];newreader(d,base,say,lambda _:sh(f'adb shell input swipe {int(W*.25)} {int(H*.5)} {int(W*.8)} {int(H*.5)} 180'))
     except Exception as e:say('the new reader stopped at',repr(e)[:400])
+    if os.environ.get('WHAT')=='opening':
+        try:opening(d,base,say)
+        except Exception as e:say('the opening stopped at',repr(e)[:400])
+        continue
     try:
         say('entering from Google',d.js("var n=performance.getEntriesByType('navigation')[0];return {from:document.referrer,kind:n&&n.type,paint:performance.getEntriesByType('paint').map(function(p){return [p.name,Math.round(p.startTime)]}),loaded:n&&Math.round(n.loadEventEnd)}"))
         if os.environ.get('WHAT')=='old':walk(d,base,say)
