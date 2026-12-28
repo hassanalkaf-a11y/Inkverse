@@ -144,23 +144,30 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
 
   // a scene's paragraphs go into one section, in their own order, with everything that stands between them
   const all = [...body.querySelectorAll("p")], end = body.querySelector(".stend");
+  // where a sentence begins: a range over its first letter; the paragraphs themselves stay untouched
+  const letter = (ps, words) => { for (const p of ps) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(words) : -1; if (i < 0) continue; const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); return { p, m }; } return null; };
   const seenPics = new Set(), scenes = conf.scenes.flatMap(c => {
-    const a = all.findIndex(p => p.textContent.includes(c.from)), b = all.findIndex((p, i) => i >= a && p.textContent.includes(c.to));
-    if (a < 0 || b < 0 || !conf.pics[c.pic]) return [];
-    const own = all.slice(a, b + 1), run = [], part = document.createElement("section"); part.className = "im-scene";
-    for (let e = own[0]; e; e = e.nextElementSibling) { run.push(e); if (e === all[b]) break; }
-    own[0].before(part); part.append(...run);
-    if (!part.previousElementSibling) part.classList.add("first");
+    let own, part, mark = null;
+    if (c.at) {      // film: a picture that takes over in the middle of a paragraph. The words stay where they are, in the section of the scene before
+      const k = film && conf.pics[c.pic] && letter(all, c.at); part = k && k.p.closest(".im-scene"); if (!part) return [];
+      mark = k.m; own = [...part.querySelectorAll("p")]; own = own.slice(own.indexOf(k.p));
+    } else {
+      const a = all.findIndex(p => p.textContent.includes(c.from)), b = all.findIndex((p, i) => i >= a && p.textContent.includes(c.to));
+      if (a < 0 || b < 0 || !conf.pics[c.pic]) return [];
+      const run = []; own = all.slice(a, b + 1); part = document.createElement("section"); part.className = "im-scene";
+      for (let e = own[0]; e; e = e.nextElementSibling) { run.push(e); if (e === all[b]) break; }
+      own[0].before(part); part.append(...run);
+      if (!part.previousElementSibling) part.classList.add("first");
+    }
     if (part.nextElementSibling === end) { part.classList.add("last"); if (end) part.append(end); }
     // where the sentences that turn the view begin (a range over their first letter; the paragraphs themselves stay untouched)
     const marks = (c.stops || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue;
       const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1); if (k.pause) { p.classList.add("im-pause"); p.style.setProperty("--pause", k.pause); } return { m, all: !!k.all, cut: !!k.cut, x: k.x, y: k.y, when: k.when, over: k.over }; } return null; }).filter(Boolean);
     if (film) {
-      const f = film[c.pic] || {}, shots = (f.shots || []).map(k => { for (const p of own) for (const n of p.childNodes) { const i = n.nodeType === 3 ? n.data.indexOf(k.at) : -1; if (i < 0) continue; const m = document.createRange(); m.setStart(n, i); m.setEnd(n, i + 1);
-        if (k.pause) { p.classList.add("im-pause"); p.style.setProperty("--pause", k.pause); } return { ...k, m }; } return null; }).filter(Boolean);
-      if (shots.some(k => k.all)) part.classList.add("wide");
+      const f = film[c.pic] || {}, shots = (f.shots || []).map(k => { const l = letter(own, k.at); if (!l) return null; if (k.pause) { l.p.classList.add("im-pause"); l.p.style.setProperty("--pause", k.pause); } return { ...k, m: l.m }; }).filter(Boolean);
+      if (shots.length && shots[shots.length - 1].all) part.classList.add("wide");
       const cams = [], layers = [front].map(h => { const l = box("im-pic"), m = box("im-cam"); m.append(box("im-edge"), box("im-edge foot")); l.append(m); h.append(l); cams.push(m); return l; });
-      return [{ x: c.x, y: c.y, marks: [], part, pic: conf.pics[c.pic], layers, cams, shots, wide: { all: true, x: .5, w: .64, ...f.open }, near: f.open === false || seenPics.has(c.pic) || !seenPics.add(c.pic), soft: false, edges: [], end: true, imgs: [], keys: [], ready: false }];
+      return [{ x: c.x, y: c.y, marks: [], part, mark, when: c.when, pic: conf.pics[c.pic], layers, cams, shots, wide: { all: true, x: .5, w: .64, ...f.open }, near: f.open === false || seenPics.has(c.pic) || !seenPics.add(c.pic), soft: false, edges: [], end: true, imgs: [], keys: [], ready: false }];
     }
     // a scene has one view of its picture, and one more for every cut
     const views = [{ x: c.x, y: c.y, all: c.all, marks: [] }]; marks.forEach(k => { if (k.cut) views.push({ x: k.x, y: k.y, all: k.all, cut: k, marks: [] }); else views[views.length - 1].marks.push(k); });
@@ -211,7 +218,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
     gone = parseFloat(getComputedStyle(reader).getPropertyValue("--gone")) / 100; reader.style.setProperty("--cut", Math.round(H * (gone - .01)) + "px");
     const o = reader.getBoundingClientRect().top - scroll.scrollTop, last = scroll.scrollHeight - scroll.clientHeight - 2;   // where the text would start with nothing scrolled, and how far it can go
     scenes.forEach(s => {
-      const r = s.part.getBoundingClientRect(), next = s.part.nextElementSibling; s.top = r.top - o; s.bottom = r.bottom - o;
+      const r = s.part.getBoundingClientRect(), next = s.part.nextElementSibling; s.top = (s.mark ? s.mark.getBoundingClientRect() : r).top - o; s.bottom = r.bottom - o;
       // the picture comes in once the paragraph before has left the middle of the screen, and goes when its own last line has dissolved
       s.enter = s.cut ? s.cut.m.getBoundingClientRect().top - o - H * .72 : s.part.classList.contains("first") ? -1 : s.top - H * (joined(s.part.previousElementSibling) ? .90 : .26);
       s.leave = joined(next) ? s.bottom - H * .90 : next ? s.bottom - H * (gone + .38) : Infinity;
@@ -253,11 +260,11 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
   const draw = time => { frameAsk = 0; if (!alive || !on() || !H) return; const y = scroll.scrollTop; let now = null;
     // pictures: the one of this place first; once it is here, the next (and the one just left) if they are near. Far ones are let go
     let at0 = scenes.findIndex(s => y < s.leave); if (at0 < 0) at0 = scenes.length - 1; const here = scenes[at0];
-    scenes.forEach((s, i) => { if (s === here || Math.abs(i - at0) === 1 && (here.ready || here.fails) && y > s.enter - H * 2.5 && y < s.leave + H * 2) { if (y > s.enter - H * 2.5) load(s); }
+    scenes.forEach((s, i) => { if (s === here || (Math.abs(i - at0) === 1 && (here.ready || here.fails) || film && i === at0 + 2 && scenes[i - 1].ready && y > s.enter - H * 1.1) && y > s.enter - H * 2.5 && y < s.leave + H * 2) { if (y > s.enter - H * 2.5) load(s); }
       else if (s.ready && s !== cur && s !== old && (y < s.enter - H * 5 || y > s.leave + H * 4)) drop(s); });
     let before = null; for (const s of scenes) {
       if (y >= s.enter && y < s.leave) now = s.ready ? s : before && before.part === s.part && before.ready ? before : now;      // a new view that is still loading: the one before it stays
-      if (s.end) s.part.classList.toggle("past", s.ready && y >= s.leave); before = s; }
+      if (s.end && !film) s.part.classList.toggle("past", s.ready && y >= s.leave); before = s; }
     if (film) lens.aim(now, y); else { show(now); glide(cur, y, time); glide(old, y, time); }
     // controls: gone after 40px of reading on, back after 24px of scrolling back, always there at both ends and while the text size is open
     const max = scroll.scrollHeight - scroll.clientHeight; if (Math.abs(y - seen) > H * .8) turn = y; seen = y; turn = away ? Math.max(turn, y) : Math.min(turn, y);
@@ -266,7 +273,9 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
 
   /* ---- film: a sequence of close-ups out of one picture (the owner's brief, Dec 27: «Hidden Cinematic Viewport Transitions») ----
      shots.json: {picture: {open, shots: [{at, x, y, w}]}}. When the sentence that starts with "at" is being read, the camera shows the part of the picture round the point x, y
-     (0 .. 1) that is "w" of its width wide; {at, "all": true} steps back to the whole picture; "when" = height of the sentence on the screen at that moment.
+     (0 .. 1) that is "w" of its width wide; {at, "all": true} steps back to the whole picture (with x, y, w: to that much of it); "when" = height of the sentence on the screen at that moment.
+     {at, "dark": true} puts the light out until the next close-up (somebody lowers his camera); "in": true = out of the whole picture the camera goes in to this one instead of through the dark.
+     In scenes.json a film scene may say "at" instead of from / to: its picture takes over at that sentence, in the middle of a paragraph; "when" there = height of its first line when it does.
      A picture first shows itself whole, then the camera goes in to its first close-up while the dark closes round it ("open": false, or a picture that was there before, starts with the close-up).
      From one close-up to the next the light goes down, the camera is already on its way, and the new one comes out of the dark while the camera settles; when the two lie close
      together the camera simply glides over. All of it runs on time, never on the finger: transform and opacity only, handed to the compositor.
@@ -289,11 +298,11 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
     const edge = () => shot.s.cams.forEach(c => c.classList.toggle("whole", shot.k >= 0 && !!view(shot).all));
     const rested = () => { phase = "rest"; next(); };
     // out of the dark: the camera is still arriving from the side it came from
-    const rise = async from => { const no = ++turnNo; stop(); if (!want) { shot = null; phase = "dark"; put(null); return; }
-      const goal = want, s = goal.s, v = view(goal), f = v.f, other = !shot || shot.s !== s; phase = "dark"; shot = goal; cur = s; set(s.cams, "transform", T(f)); set(darks, "opacity", 1);
+    const rise = async from => { const no = ++turnNo; stop(); if (!want || view(want).dark) { shot = want; phase = "dark"; put(null); return; }
+      const goal = want, s = goal.s, v = view(goal), f = v.f, other = !shot || shot.s !== s || view(shot).dark; phase = "dark"; shot = goal; cur = s; set(s.cams, "transform", T(f)); set(darks, "opacity", 1);
       if (other) { put(s); await Promise.race([Promise.all(s.imgs.map(i => i.decode ? i.decode().catch(() => {}) : 0)), new Promise(r => setTimeout(r, 260))]); if (no !== turnNo || !alive) return; if (!same(want, goal)) return rise(from); }
       let a = f; if (!calm.matches) { const q = v.all ? 1.035 : .95; a = [W / 2 - (W / 2 - f[0]) * q, cy - (cy - f[1]) * q, f[2] * q];
-        if (from && from.s === s && !v.all && !view(from).all) { const o = view(from), dx = (v.x - o.x) * s.iw * f[2], dy = (v.y - o.y) * s.ih * f[2], d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, wp * .15) / d; a = [a[0] + dx * m, a[1] + dy * m, a[2]]; } }
+        if (from && from.s === s && !v.all && !view(from).all && !view(from).dark) { const o = view(from), dx = (v.x - o.x) * s.iw * f[2], dy = (v.y - o.y) * s.ih * f[2], d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, wp * .15) / d; a = [a[0] + dx * m, a[1] + dy * m, a[2]]; } }
       phase = "rise"; edge(); set(darks, "opacity", 0); set(irises, "transform", S(1));
       if (calm.matches) { play(darks, [{ opacity: 1 }, { opacity: 0 }], { duration: 280 }); return wait(300, rested); }
       play(s.cams, [{ transform: T(a) }, { transform: T(f) }], { duration: 2600, easing: "cubic-bezier(.14,.62,.2,1)" });
@@ -302,7 +311,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
       wait(v.all ? 1500 : 900, rested); };
     // into the dark: the light closes from the edges and the camera sets off towards the next close-up
     const dim = () => { const n = freeze(), from = shot, s = shot.s; ++turnNo; phase = "dim"; const t = calm.matches ? 160 : 130 + 470 * (1 - n.dark); let to = n.p;
-      if (!calm.matches && want && want.s === s && !view(want).all) { const v = view(want), dx = W / 2 - (n.p[0] + v.x * s.iw * n.p[2]), dy = cy - (n.p[1] + v.y * s.ih * n.p[2]), d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, wp * .15) / d; to = [n.p[0] + dx * m, n.p[1] + dy * m, n.p[2]]; }
+      if (!calm.matches && want && want.s === s && !view(want).all && !view(want).dark) { const v = view(want), dx = W / 2 - (n.p[0] + v.x * s.iw * n.p[2]), dy = cy - (n.p[1] + v.y * s.ih * n.p[2]), d = Math.hypot(dx, dy) || 1, m = Math.min(d * .12, wp * .15) / d; to = [n.p[0] + dx * m, n.p[1] + dy * m, n.p[2]]; }
       set(s.cams, "transform", T(to)); set(darks, "opacity", 1); set(irises, "transform", S(.88));
       play(s.cams, [{ transform: T(n.p) }, { transform: T(to) }], { duration: t, easing: "cubic-bezier(.55,0,.85,.6)" });
       play(darks, [{ opacity: n.dark }, { opacity: 1 }], { duration: t, easing: "cubic-bezier(.42,0,.68,1)" });
@@ -318,9 +327,9 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
     // two close-ups are neighbours when the second one is already partly in the frame of the first
     const beside = (a, b) => { const v = view(a), q = view(b), z = q.f[2]; return Math.hypot((v.x - q.x) * a.s.iw * z, (v.y - q.y) * a.s.ih * z) < wp * .78; };
     const next = () => { if (same(want, shot)) return; if (!shot || phase === "dark") return rise(null); if (phase === "dim") return;                          // it looks again once it is dark
-      if (want && want.s === shot.s && !calm.matches) { const a = !!view(shot).all, b = !!view(want).all;
+      if (want && want.s === shot.s && !view(want).dark && !calm.matches) { const a = !!view(shot).all, b = !!view(want).all;
         if (phase === "rise" && shot.k < 0) return;                                                                                             // the whole picture is seen first; rested() asks again
-        if (a !== b) { if (b || want.k === 0 || shot.k > want.k) return travel(true); } else if (phase !== "travel" && beside(shot, want)) return travel(false); }
+        if (a !== b) { if (b || want.k === 0 || shot.k > want.k || view(want).in) return travel(true); } else if (phase !== "travel" && beside(shot, want)) return travel(false); }
       dim(); };
     return {
       // the part above the text: 30 % of the screen, the story has the other 70 (his numbers, Dec 27, 22:58). A low screen (a small laptop, a phone on its side) gives it up to 240 px
@@ -334,11 +343,12 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
         scenes.forEach(s => { s.cams.forEach(c => { c.style.width = s.iw + "px"; c.style.height = s.ih + "px"; });
           const pose = v => { const z = wp / Math.min(1, asp * s.ih / s.iw, v.w * air) / s.iw; return [clip(W / 2 - v.x * s.iw * z, W / 2 + rx - s.iw * z, W / 2 - rx), clip(cy - (v.y == null ? .5 : v.y) * s.ih * z, cy + ry - s.ih * z, cy - ry), z]; };
           const z1 = Math.min(wp / s.iw, ry * 2 / s.ih);      // seen whole
-          s.wide.f = pose(s.wide); s.shots.forEach(v => { v.f = v.all ? [(W - s.iw * z1) / 2, cy - s.ih * z1 / 2, z1] : pose(v); }); });
-        // when: the sentence stands in the middle of the story's section. Never closer together than two lines
-        const low = hs / H, spot = w => H * (low + (1 - low) * .41 + (w - .70));
-        let at = -1; scenes.forEach((s, n) => { s.enter = n ? Math.max(s.top - H * (low + (1 - low) * .70), at + 84) : -1; at = s.enter;
-          s.shots.forEach((v, i) => { v.there = !i && s.near ? s.enter : Math.max(v.m.getBoundingClientRect().top - o - spot(v.when || (i ? .70 : .76)), at + (i ? 84 : n ? 56 : 13)); at = v.there; }); });
+          s.wide.f = pose(s.wide); s.shots.forEach(v => { v.f = v.dark ? null : v.all && !v.w ? [(W - s.iw * z1) / 2, cy - s.ih * z1 / 2, z1] : pose(v); }); });
+        // when: the sentence stands in the middle of the story's section. Never closer together than two lines; "dense" in scenes.json (a short story with many views): on a wide
+        // column, where a line holds twice the words, one line is enough
+        const low = hs / H, two = conf.dense && W >= 700 ? 46 : 84, spot = w => H * (low + (1 - low) * .41 + (w - .70));
+        let at = -1; scenes.forEach((s, n) => { s.enter = n ? Math.max(s.mark || s.when ? s.top - spot(s.when || .70) : s.top - H * (low + (1 - low) * .70), at + two) : -1; at = s.enter;
+          s.shots.forEach((v, i) => { v.there = !i && s.near ? s.enter : Math.max(v.m.getBoundingClientRect().top - o - spot(v.when || (i ? .70 : .76)), at + (i ? two : n ? two * 2 / 3 : 13)); at = v.there; }); });
         let end = last - 2; for (const s of [...scenes].reverse()) { for (const v of [...s.shots].reverse()) { v.there = Math.min(v.there, end); end = v.there - 40; } s.enter = Math.min(s.enter, end + (s.near ? 40 : 0)); end = s.enter - 40; }
         scenes.forEach((s, n) => { s.leave = scenes[n + 1] ? scenes[n + 1].enter : Infinity; });
         if (w0 === W && h0 === hs) return; w0 = W; h0 = hs; stop();
@@ -346,7 +356,7 @@ const start = ({ reader, scroll, body, conf, at, ended, film }) => {
         const cw = 260, tall2 = 2.7, ch = Math.round(cw * hs * tall2 / (W * 2)), px = new ImageData(cw, ch);
         for (let j = 0, i = 3; j < ch; j++) for (let k = 0; k < cw; k++, i += 4) { const d = Math.hypot(((k + .5) / cw - .5) * W * 2 / rx, ((j + .5) / ch - .5) * hs * tall2 / ry), e = Math.min(1, Math.max(0, (d - .70) / .29)); px.data[i] = Math.round(255 * e * e * (3 - 2 * e)); }
         irises.forEach(c => { c.width = cw; c.height = ch; c.getContext("2d").putImageData(px, 0, 0); Object.assign(c.style, { width: W * 2 + "px", height: hs * tall2 + "px", left: -W / 2 + "px", top: cy - hs * tall2 / 2 + "px" }); });
-        if (shot) { const v = view(shot); set(shot.s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "transform", S(1)); phase = "rest"; } },
+        if (shot && !view(shot).dark) { const v = view(shot); set(shot.s.cams, "transform", T(v.f)); set(darks, "opacity", 0); set(irises, "transform", S(1)); phase = "rest"; } },
       aim(s, y) { let k = -1; if (s) { if (s.near) k = 0; s.shots.forEach((v, i) => { if (y >= v.there - (want && want.s === s && want.k >= i ? 30 : 0)) k = Math.max(k, i); }); reader.classList.add("lit"); }
         const q = s ? { s, k } : null; if (!same(q, want)) { want = q; next(); } },
       reset() { ++turnNo; stop(); shot = want = null; phase = "dark"; put(null); set(darks, "opacity", 1); set(irises, "transform", S(1)); },

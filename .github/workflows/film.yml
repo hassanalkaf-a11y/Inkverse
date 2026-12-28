@@ -1,8 +1,9 @@
-# the film in Safari's engine (temporary: goes away once the film is approved)
+# the film in Safari's engine: every close-up of every story that has one
 name: film
 on:
   push:
     paths: [".github/film/**", ".github/workflows/film.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -10,6 +11,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   webkit:
+    strategy:
+      fail-fast: false
+      matrix: {story: [laqta-nadira, maataf-mulattakh, daeni-ashrah]}
+    name: ${{ matrix.story }}
+    env: {STORY: "${{ matrix.story }}"}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
